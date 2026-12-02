@@ -1,0 +1,1 @@
+var t={items:[],total:0},o=10,e=[10,20,50,100],s=`${"Mostrando"} {first} a {last} de {totalRecords} ${"registros"}`,c="flex justify-content-end flex-wrap",r="Acciones",l="No se han encontrado resultados";export{t as a,o as b,e as c,s as d,c as e,r as f,l as g};/**i18n:acaeaed71fb79b41da026502e30400c775304bdd26c2072644e5df2de0c4fc66*/

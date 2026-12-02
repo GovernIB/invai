@@ -1,0 +1,1 @@
+var e="El text supera la mida m\xE0xima permesa. Redueix-lo (els accents i el format tamb\xE9 ocupen espai).";export{e as a};/**i18n:acaeaed71fb79b41da026502e30400c775304bdd26c2072644e5df2de0c4fc66*/

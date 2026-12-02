@@ -1,0 +1,1 @@
+var e="El texto supera el tama\xF1o m\xE1ximo permitido. Red\xFAcelo (los acentos y el formato tambi\xE9n ocupan espacio).";export{e as a};/**i18n:acaeaed71fb79b41da026502e30400c775304bdd26c2072644e5df2de0c4fc66*/

@@ -1,0 +1,2 @@
+import{b as i,c as s}from"./chunk-QYHQ3I4W.js";import{V as t,ta as o}from"./chunk-HZFZ52ZS.js";var a=class e extends i{ENTITY_URI="responsible-type";cache=new Map;getAll(){return s(this.cache,"all",()=>this.http.get(this.url()))}clearCache(){this.cache.clear()}static \u0275fac=(()=>{let r;return function(c){return(r||(r=o(e)))(c||e)}})();static \u0275prov=t({token:e,factory:e.\u0275fac,providedIn:"root"})};export{a};
+/**i18n:acaeaed71fb79b41da026502e30400c775304bdd26c2072644e5df2de0c4fc66*/
