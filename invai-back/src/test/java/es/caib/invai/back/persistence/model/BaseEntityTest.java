@@ -29,7 +29,7 @@ class BaseEntityTest {
 
     @Test
     void onUpdate_backgroundJob_recordsTheLaunchingUsername() {
-        SecurityContextHolder.getContext().setAuthentication(new BackgroundJobAuthentication("u98441",
+        SecurityContextHolder.getContext().setAuthentication(BackgroundJobAuthentication.ofUser("u98441",
                 new UsernamePasswordAuthenticationToken("u98441", null, List.of())));
         TestEntity entity = new TestEntity();
 
@@ -41,7 +41,7 @@ class BaseEntityTest {
 
     @Test
     void onCreate_backgroundJob_recordsTheLaunchingUsername() {
-        SecurityContextHolder.getContext().setAuthentication(new BackgroundJobAuthentication("u98441",
+        SecurityContextHolder.getContext().setAuthentication(BackgroundJobAuthentication.ofUser("u98441",
                 new UsernamePasswordAuthenticationToken("u98441", null, List.of())));
         TestEntity entity = new TestEntity();
 
@@ -62,7 +62,7 @@ class BaseEntityTest {
 
     @Test
     void onUpdate_softDeletedEntity_leavesTheUpdateFieldsUntouched() {
-        SecurityContextHolder.getContext().setAuthentication(new BackgroundJobAuthentication("u98441",
+        SecurityContextHolder.getContext().setAuthentication(BackgroundJobAuthentication.ofUser("u98441",
                 new UsernamePasswordAuthenticationToken("u98441", null, List.of())));
         TestEntity entity = new TestEntity();
         entity.setDeletedAt(java.time.LocalDateTime.now());

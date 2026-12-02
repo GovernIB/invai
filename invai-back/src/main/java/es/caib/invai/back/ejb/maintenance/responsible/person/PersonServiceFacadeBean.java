@@ -53,8 +53,8 @@ public class PersonServiceFacadeBean implements PersonService {
     private static final int MAX_USERS_PER_BATCH = 100;
 
     /** E-mail addresses asked per Soffid call when loading the DIR3 of the primary group of the people (Soffid rejects long filters above ~100). */
-    @Value("${es.caib.invai.soffid.users-batch-size:50}")
-    private int usersBatchSize = 50;
+    @Value("${es.caib.invai.soffid.users-batch-size}")
+    private int usersBatchSize;
 
     /**
      * Mapper used to convert between Person domain models and their DTO representations.
@@ -380,7 +380,7 @@ public class PersonServiceFacadeBean implements PersonService {
                 .map(email -> email.trim().toLowerCase())
                 .distinct()
                 .toList();
-        int batchSize = Math.min(Math.max(usersBatchSize, 1), MAX_USERS_PER_BATCH);
+        int batchSize = Math.clamp(usersBatchSize, 1, MAX_USERS_PER_BATCH);
 
         Map<String, String> primaryGroupByEmail = new HashMap<>();
         for (int from = 0; from < emails.size(); from += batchSize) {

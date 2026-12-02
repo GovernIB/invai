@@ -12,6 +12,7 @@ import org.springframework.data.jpa.domain.Specification;
 
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -54,6 +55,8 @@ class CommissionSpecificationTest {
         lenient().when(cb.lower(any())).thenReturn(path);
         lenient().when(cb.like(any(), anyString())).thenReturn(predicate);
         lenient().when(cb.equal(any(), any())).thenReturn(predicate);
+        lenient().when(cb.greaterThanOrEqualTo(any(Expression.class), any(LocalDate.class))).thenReturn(predicate);
+        lenient().when(cb.lessThanOrEqualTo(any(Expression.class), any(LocalDate.class))).thenReturn(predicate);
         lenient().when(cb.isNull(any())).thenReturn(predicate);
         lenient().when(cb.isNotNull(any())).thenReturn(predicate);
         lenient().when(cb.or(any(Predicate.class), any(Predicate.class), any(Predicate.class))).thenReturn(predicate);
@@ -133,14 +136,42 @@ class CommissionSpecificationTest {
     }
 
     @Test
-    void filterByCriteria_withApprovalDate_addsEqualPredicate() {
+    void filterByCriteria_withApprovalDateFrom_keepsTheCommissionsApprovedThenOrLater() {
         CommissionCriteria criteria = new CommissionCriteria();
-        LocalDate date = LocalDate.of(2026, 1, 15);
-        criteria.setApprovalDate(date);
+        LocalDate from = LocalDate.of(2026, 1, 15);
+        criteria.setApprovalDateFrom(from);
 
         CommissionSpecification.filterByCriteria(criteria).toPredicate(root, query, cb);
 
-        verify(cb).equal(path, date);
+        verify(cb).greaterThanOrEqualTo(any(Expression.class), eq(from));
+        verify(cb, never()).lessThanOrEqualTo(any(Expression.class), any(LocalDate.class));
+    }
+
+    @Test
+    void filterByCriteria_withApprovalDateTo_keepsTheCommissionsApprovedThenOrEarlier() {
+        CommissionCriteria criteria = new CommissionCriteria();
+        LocalDate to = LocalDate.of(2026, 6, 30);
+        criteria.setApprovalDateTo(to);
+
+        CommissionSpecification.filterByCriteria(criteria).toPredicate(root, query, cb);
+
+        verify(cb).lessThanOrEqualTo(any(Expression.class), eq(to));
+        verify(cb, never()).greaterThanOrEqualTo(any(Expression.class), any(LocalDate.class));
+    }
+
+    @Test
+    void filterByCriteria_withBothApprovalDates_keepsTheOnesBetweenThemInclusive() {
+        CommissionCriteria criteria = new CommissionCriteria();
+        LocalDate from = LocalDate.of(2026, 1, 15);
+        LocalDate to = LocalDate.of(2026, 6, 30);
+        criteria.setApprovalDateFrom(from);
+        criteria.setApprovalDateTo(to);
+
+        CommissionSpecification.filterByCriteria(criteria).toPredicate(root, query, cb);
+
+        verify(cb).greaterThanOrEqualTo(any(Expression.class), eq(from));
+        verify(cb).lessThanOrEqualTo(any(Expression.class), eq(to));
+        verify(cb, never()).equal(any(), any(LocalDate.class));
     }
 
     @Test

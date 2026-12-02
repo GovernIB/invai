@@ -2,13 +2,13 @@
 	"info": {
 		"_postman_id": "b6f6a3b0-1a2e-4a2e-9a3d-invai0000001",
 		"name": "INVAI API - Interna (invai-back)",
-		"description": "Colección de verificación para los endpoints REST **internos** expuestos por el módulo `invai-back` (contexto `/invaiback`), más el punto de entrada público de login que también vive en este módulo.\n\nPara los endpoints **públicos** de `invai-api-externa` (contexto `/invaiapi/externa`), usa la colección hermana **INVAI API - Externa (invai-api-externa)**.\n\n## Autenticación\nLa API usa Spring Security con login OAuth2/OIDC (proveedor Soffid) y sesión basada en cookie `JSESSIONID`:\n- El endpoint `api/auth/login` es público (entrada al flujo de login).\n- `auth/**` solo requiere estar autenticado.\n- El resto de endpoints requieren el rol `ROLE_usuari-tipus-E`.\n\nPostman no puede completar el flujo de login OIDC por redirección automáticamente. Para probar los endpoints protegidos:\n1. Inicia sesión en la aplicación desde el navegador (o usa el Postman Interceptor/Postman Web con \"Capture cookies\" habilitado para el dominio).\n2. Copia el VALOR de la cookie `JSESSIONID` resultante y pégalo en la variable de colección `sessionCookie` (Collection > Variables). Todas las peticiones de esta colección ya incluyen un header `Cookie: JSESSIONID={{sessionCookie}}`, por lo que no hace falta editarlas una a una.\n3. Ajusta la variable de colección `baseUrl` al host/puerto/contexto real de tu despliegue.\n\n## Variables\nAjusta los IDs de las variables de colección (`admUnitCode`, `categoryId`, etc.) para que apunten a registros existentes en tu base de datos antes de ejecutar GET/PUT/DELETE/reactivate por ID.",
+		"description": "Colección de verificación para los endpoints REST **internos** expuestos por el módulo `invai-back` (contexto `/invaiback/api`), más el punto de entrada público de login que también vive en este módulo.\n\nPara los endpoints **públicos** de `invai-api-externa` (contexto `/invaiapi/externa`), usa la colección hermana **INVAI API - Externa (invai-api-externa)**.\n\n## Autenticación\nLa API usa Spring Security con login OAuth2/OIDC (proveedor Soffid) y sesión basada en cookie `JSESSIONID`:\n- El endpoint `auth/login` es público (entrada al flujo de login).\n- `auth/**` solo requiere estar autenticado.\n- El resto de endpoints requieren estar autenticado con alguno de los roles de INVAI (`INV_USER`, `INV_SISTEMES`, `INV_DESENVO`, `INV_SEGURETAT`, `INV_DADES`, `INV_WS`, `INV_ACCESIBILITAT` o `INV_SUPER`): cada endpoint admite los de su área, y el módulo de informes (`07 - Report`) todos, aunque cada rol solo ve, filtra y exporta las secciones que puede leer en las pestañas (un filtro o una columna de una sección no permitida da 403).\n\nPostman no puede completar el flujo de login OIDC por redirección automáticamente. Para probar los endpoints protegidos:\n1. Inicia sesión en la aplicación desde el navegador (o usa el Postman Interceptor/Postman Web con \"Capture cookies\" habilitado para el dominio).\n2. Copia el VALOR de la cookie `JSESSIONID` resultante y pégalo en la variable de colección `sessionCookie` (Collection > Variables). Todas las peticiones de esta colección ya incluyen un header `Cookie: JSESSIONID={{sessionCookie}}`, por lo que no hace falta editarlas una a una.\n3. Ajusta la variable de colección `baseUrl` al host/puerto/contexto real de tu despliegue.\n\n## Variables\nAjusta los IDs de las variables de colección (`admUnitCode`, `categoryId`, etc.) para que apunten a registros existentes en tu base de datos antes de ejecutar GET/PUT/DELETE/reactivate por ID.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"variable": [
 		{
 			"key": "baseUrl",
-			"value": "http://localhost:8080/invaiback",
+			"value": "http://localhost:8080/invaiback/api",
 			"type": "string"
 		},
 		{
@@ -317,6 +317,11 @@
 			"key": "appEmailVersionId",
 			"value": "",
 			"type": "string"
+		},
+		{
+			"key": "admUnitSyncId",
+			"value": "",
+			"type": "string"
 		}
 	],
 	"item": [
@@ -417,17 +422,16 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{baseUrl}}/api/auth/login",
+									"raw": "{{baseUrl}}/auth/login",
 									"host": [
 										"{{baseUrl}}"
 									],
 									"path": [
-										"api",
 										"auth",
 										"login"
 									]
 								},
-								"description": "Endpoint público de entrada al login (no requiere sesión). Devuelve un HTTP 302 hacia /invaiback/oauth2/authorization/soffid. Se recomienda abrir en el navegador en lugar de Postman para completar el flujo OIDC."
+								"description": "Endpoint público de entrada al login (no requiere sesión). Devuelve un HTTP 302 hacia /invaiback/api/oauth2/authorization/soffid. Se recomienda abrir en el navegador en lugar de Postman para completar el flujo OIDC."
 							},
 							"response": [],
 							"protocolProfileBehavior": {
@@ -25196,7 +25200,7 @@
 													}
 												],
 												"url": {
-													"raw": "{{baseUrl}}/commission?page=0&size=10&sort=id&name=&nameEs=&expedientNumber=&commissionType=&approvalDate=&statusId=&search=",
+													"raw": "{{baseUrl}}/commission?page=0&size=10&sort=id&name=&nameEs=&expedientNumber=&commissionType=&approvalDateFrom=&approvalDateTo=&statusId=&search=",
 													"host": [
 														"{{baseUrl}}"
 													],
@@ -25237,7 +25241,12 @@
 															"disabled": true
 														},
 														{
-															"key": "approvalDate",
+															"key": "approvalDateFrom",
+															"value": "",
+															"disabled": true
+														},
+														{
+															"key": "approvalDateTo",
 															"value": "",
 															"disabled": true
 														},
@@ -48285,6 +48294,67 @@
 							]
 						}
 					]
+				},
+				{
+					"name": "Validation Status",
+					"item": [
+						{
+							"name": "2XX",
+							"item": [
+								{
+									"name": "Validation Status - Get All",
+									"request": {
+										"method": "GET",
+										"header": [
+											{
+												"key": "Cookie",
+												"value": "JSESSIONID={{sessionCookie}}"
+											}
+										],
+										"url": {
+											"raw": "{{baseUrl}}/validation-status",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"validation-status"
+											]
+										},
+										"description": "Catálogo de estados de validación (VALIDATED, NOT_VALIDATED, MANUAL...), ordenado por nombre. Lo puede leer cualquier rol de INVAI."
+									},
+									"response": [],
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"type": "text/javascript",
+												"exec": [
+													"pm.test(\"Status code is 200\", function () {",
+													"    pm.response.to.have.status(200);",
+													"});",
+													"pm.test(\"Response is JSON\", function () {",
+													"    pm.response.to.be.json;",
+													"});",
+													"pm.test(\"Response time is below 3000ms\", function () {",
+													"    pm.expect(pm.response.responseTime).to.be.below(3000);",
+													"});",
+													"pm.test(\"Response is a non-empty array of validation status entries\", function () {",
+													"    var jsonData = pm.response.json();",
+													"    pm.expect(jsonData).to.be.an(\"array\");",
+													"    pm.expect(jsonData.length).to.be.above(0);",
+													"    pm.expect(jsonData[0]).to.have.property(\"id\");",
+													"    pm.expect(jsonData[0]).to.have.property(\"code\");",
+													"    pm.expect(jsonData[0]).to.have.property(\"name\");",
+													"    pm.expect(jsonData[0]).to.have.property(\"nameEs\");",
+													"});"
+												]
+											}
+										}
+									]
+								}
+							]
+						}
+					]
 				}
 			]
 		},
@@ -48936,7 +49006,8 @@
 											"value": "code"
 										}
 									]
-								}
+								},
+								"description": "Any role. Reads the local copy of the DIR3CAIB units (INV_ADM_UNIT), loaded by script 61 of V.1.0.8 and kept in line with DIR3CAIB by POST /adm-unit/sync: it no longer queries DIR3CAIB. The new requests of the folder '08 - Adm unit' cover the rest of the endpoints of the units."
 							},
 							"response": [],
 							"event": [
@@ -49007,7 +49078,8 @@
 											"value": "code"
 										}
 									]
-								}
+								},
+								"description": "Any role. Reads the local copy of the DIR3CAIB units (INV_ADM_UNIT), loaded by script 61 of V.1.0.8 and kept in line with DIR3CAIB by POST /adm-unit/sync: it no longer queries DIR3CAIB. The new requests of the folder '08 - Adm unit' cover the rest of the endpoints of the units."
 							},
 							"response": [],
 							"event": [
@@ -49035,6 +49107,3766 @@
 									}
 								}
 							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "07 - Report",
+			"item": [
+				{
+					"name": "2XX",
+					"item": [
+						{
+							"name": "Get application info (all filters available, disabled)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=id,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										},
+										{
+											"key": "prefix",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "applicationName",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "categoryIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "systemTypeIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "fieldIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "commissionIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "commissionApprovalDateFrom",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "commissionApprovalDateTo",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "admUnitCodes",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "statusIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "description",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "incomplete",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "responsibleIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "databaseIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "serverIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "environmentIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "quickSearch",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "responsibleTypeIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "responsibleSearch",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "authorizedPersonIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "authorizedSearch",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "systemIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "systemSearch",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "databaseSearch",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "hasDevelopment",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "providerSearch",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "technologySearch",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "identityProviderIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "ensSubjectIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "personalDataProcessingIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "measureTypeIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "ensRequirementIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "measureSearch",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "riskLevelIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "riskFieldIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "riskSearch",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "securityRoleIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "securityRoleName",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "securityRoleSystem",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "securityRoleSearch",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "webContextIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "webContextFieldIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "webContextUrl",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "webContextSearch",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "hasAccessibility",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "hasData",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "hasIntegration",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "integrationExternalSystemIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "integrationTechnologyIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "documentSearch",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "documentCategoryIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "documentSubcategoryIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "documentStatusIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "documentMimeTypeIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "linkTitle",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "linkDescription",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "linkCategoryIds",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "linkUrl",
+											"value": "",
+											"disabled": true
+										}
+									]
+								},
+								"description": "Every role. One row per application with the data of all its tabs, but only the fields that the export writes as columns (GET columns lists them; a name comes with its nameEs), except documents and links, which come with all their fields; everything else is null or an empty list. The sections the user cannot read in the tabs come back empty, and a filter of one of them is refused with a 403 (INV_SUPER reads everything). Enable the filters you want (they are all disabled). Every application is included (statusIds filters by the status of the application) and, in each tab, only its active records are shown. Filters by identifier accept several values (statusIds=1,2 or the repeated parameter): an application is included if it matches any of them. In the requests below only the parameters that illustrate each case are enabled; the rest of the filters can be added as well. The requests below are written for the data of the SQL seed scripts (scripts/bbdd/oracle, V.1.0.5): eight applications (INVAI, PORTAFIB, SEDEIB, ADIS, RIPEA, NOTIB, PACES, SIVAP), and their tests check the codes returned, so against other data they can fail. Ids and texts are the ones of the seed. Note: the page request (GET) receives the filters as URL parameters; the export (POST) receives them as JSON in the body."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Page shape is valid\", function () {",
+											"    var json = pm.response.json();",
+											"    pm.expect(json.content).to.be.an(\"array\");",
+											"    pm.expect(json.totalElements).to.be.a(\"number\");",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get application info (no filters)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=1&size=3&sort=id,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "size",
+											"value": "3"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										}
+									]
+								},
+								"description": "Without filters every application is included. page is the page index (0 is the first) and size the page size. With the seed data (8 applications) and sort=id, page 1 of size 3 holds the rows 4 to 6: ADIS, RIPEA and NOTIB, and the response says totalElements 8 and totalPages 3."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Page shape is valid\", function () {",
+											"    var json = pm.response.json();",
+											"    pm.expect(json.content).to.be.an(\"array\");",
+											"    pm.expect(json.totalElements).to.be.a(\"number\");",
+											"    pm.expect(json.number).to.eql(2);",
+											"    pm.expect(json.size).to.eql(50);",
+											"});",
+											"pm.test(\"Returns exactly ADIS, RIPEA, NOTIB (seed data)\", function () {",
+											"    var codes = pm.response.json().content.map(function (row) { return row.code; });",
+											"    pm.expect(codes).to.eql([\"ADIS\",\"RIPEA\",\"NOTIB\"]);",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get application info (statusIds)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=name,asc&statusIds=1",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "name,asc"
+										},
+										{
+											"key": "statusIds",
+											"value": "1"
+										}
+									]
+								},
+								"description": "statusIds filters by the status of the application (1 = active, 2 = inactive, 3 = deprecated), as in the main list. The 8 seed applications are all active, so statusIds=2 or 3 returns an empty page. The records of the lists of each tab are always the active ones."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Page shape is valid\", function () {",
+											"    var json = pm.response.json();",
+											"    pm.expect(json.content).to.be.an(\"array\");",
+											"    pm.expect(json.totalElements).to.be.a(\"number\");",
+											"});",
+											"pm.test(\"Returns at least ADIS, INVAI, NOTIB, PACES, PORTAFIB, RIPEA, SEDEIB, SIVAP (seed data)\", function () {",
+											"    var codes = pm.response.json().content.map(function (row) { return row.code; });",
+											"    pm.expect(codes).to.include.members([\"ADIS\",\"INVAI\",\"NOTIB\",\"PACES\",\"PORTAFIB\",\"RIPEA\",\"SEDEIB\",\"SIVAP\"]);",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get application info (quickSearch)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=id,asc&quickSearch=social",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										},
+										{
+											"key": "quickSearch",
+											"value": "social"
+										}
+									]
+								},
+								"description": "Free-text search identical to the one of the main list: code, prefix, name, description, category, system type, field, commission, status, organic unit (by name, against DIR3CAIB), servers, databases, environments and responsible or authorized people. In the seed, \"social\" finds the applications of the category and field \"Serveis Socials\": ADIS and SIVAP."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Page shape is valid\", function () {",
+											"    var json = pm.response.json();",
+											"    pm.expect(json.content).to.be.an(\"array\");",
+											"    pm.expect(json.totalElements).to.be.a(\"number\");",
+											"});",
+											"pm.test(\"Returns at least ADIS, SIVAP (seed data)\", function () {",
+											"    var codes = pm.response.json().content.map(function (row) { return row.code; });",
+											"    pm.expect(codes).to.include.members([\"ADIS\",\"SIVAP\"]);",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get application info (categoryIds, systemTypeIds, admUnitCodes)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=id,asc&categoryIds=1&systemTypeIds=1&admUnitCodes=A04027006",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										},
+										{
+											"key": "categoryIds",
+											"value": "1"
+										},
+										{
+											"key": "systemTypeIds",
+											"value": "1"
+										},
+										{
+											"key": "admUnitCodes",
+											"value": "A04027006"
+										}
+									]
+								},
+								"description": "Filters of the application: category 1 (Serveis Socials), system type 1 (Aplicació Web) and organic unit A04027006. In the seed that is ADIS and SIVAP. Other filters of the same kind: fieldIds, commissionIds, commissionApprovalDateFrom and commissionApprovalDateTo (the applications whose commission was approved between both dates, inclusive; either one can be omitted), prefix, applicationName and description."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Page shape is valid\", function () {",
+											"    var json = pm.response.json();",
+											"    pm.expect(json.content).to.be.an(\"array\");",
+											"    pm.expect(json.totalElements).to.be.a(\"number\");",
+											"});",
+											"pm.test(\"Returns exactly ADIS, SIVAP (seed data)\", function () {",
+											"    var codes = pm.response.json().content.map(function (row) { return row.code; });",
+											"    pm.expect(codes).to.eql([\"ADIS\",\"SIVAP\"]);",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get application info (responsibleTypeIds, responsibleSearch)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=id,asc&responsibleTypeIds=5&responsibleSearch=canet",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										},
+										{
+											"key": "responsibleTypeIds",
+											"value": "5"
+										},
+										{
+											"key": "responsibleSearch",
+											"value": "canet"
+										}
+									]
+								},
+								"description": "Applications with at least one active responsible of type 5 (Responsable manteniment) whose first name, last name or e-mail contains \"canet\" (Miguel Canet Cortés). In the seed: ADIS, RIPEA, NOTIB and PACES. authorizedPersonIds and authorizedSearch do the same for the authorized people."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Page shape is valid\", function () {",
+											"    var json = pm.response.json();",
+											"    pm.expect(json.content).to.be.an(\"array\");",
+											"    pm.expect(json.totalElements).to.be.a(\"number\");",
+											"});",
+											"pm.test(\"Returns exactly ADIS, RIPEA, NOTIB, PACES (seed data)\", function () {",
+											"    var codes = pm.response.json().content.map(function (row) { return row.code; });",
+											"    pm.expect(codes).to.eql([\"ADIS\",\"RIPEA\",\"NOTIB\",\"PACES\"]);",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get application info (systemSearch, databaseSearch)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=id,asc&systemSearch=srv-app-01&databaseSearch=srv-bd-01",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										},
+										{
+											"key": "systemSearch",
+											"value": "srv-app-01"
+										},
+										{
+											"key": "databaseSearch",
+											"value": "srv-bd-01"
+										}
+									]
+								},
+								"description": "systemSearch searches the server, instance and version of the system; databaseSearch the server, environment and service of the database. Both must match (AND): SRV-APP-01 hosts the systems of SIVAP and PACES, and SRV-BD-01 the database of SIVAP, so only SIVAP is returned. systemIds and databaseIds also exist, to filter by specific ones."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Page shape is valid\", function () {",
+											"    var json = pm.response.json();",
+											"    pm.expect(json.content).to.be.an(\"array\");",
+											"    pm.expect(json.totalElements).to.be.a(\"number\");",
+											"});",
+											"pm.test(\"Returns exactly SIVAP (seed data)\", function () {",
+											"    var codes = pm.response.json().content.map(function (row) { return row.code; });",
+											"    pm.expect(codes).to.eql([\"SIVAP\"]);",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get application info (technologySearch, providerSearch)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=id,asc&technologySearch=spring&providerSearch=plexus",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										},
+										{
+											"key": "technologySearch",
+											"value": "spring"
+										},
+										{
+											"key": "providerSearch",
+											"value": "plexus"
+										}
+									]
+								},
+								"description": "Applications with an active technology that contains \"spring\" (Spring Boot 3.2.5) and an active provider that contains \"plexus\" (Plexus Tech). In the seed: NOTIB, PACES and SIVAP. Filters of different tabs are combined with AND."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Page shape is valid\", function () {",
+											"    var json = pm.response.json();",
+											"    pm.expect(json.content).to.be.an(\"array\");",
+											"    pm.expect(json.totalElements).to.be.a(\"number\");",
+											"});",
+											"pm.test(\"Returns exactly NOTIB, PACES, SIVAP (seed data)\", function () {",
+											"    var codes = pm.response.json().content.map(function (row) { return row.code; });",
+											"    pm.expect(codes).to.eql([\"NOTIB\",\"PACES\",\"SIVAP\"]);",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get application info (riskLevelIds, measureSearch, securityRoleSearch)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=id,asc&riskLevelIds=1&measureSearch=xifratge&securityRoleSearch=sivap",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										},
+										{
+											"key": "riskLevelIds",
+											"value": "1"
+										},
+										{
+											"key": "measureSearch",
+											"value": "xifratge"
+										},
+										{
+											"key": "securityRoleSearch",
+											"value": "sivap"
+										}
+									]
+								},
+								"description": "Each filter looks at the active records of its subtab: risk level 1 (Alt), security measures (type or ENS requirement: \"Xifratge\") and security roles (name or description: SIVAP_USER_ROLE). Only SIVAP has the Security tab filled in. There are also filters for the ENS classification (identityProviderIds, ensSubjectIds, personalDataProcessingIds) and the web contexts (webContextIds, webContextFieldIds, webContextUrl)."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Page shape is valid\", function () {",
+											"    var json = pm.response.json();",
+											"    pm.expect(json.content).to.be.an(\"array\");",
+											"    pm.expect(json.totalElements).to.be.a(\"number\");",
+											"});",
+											"pm.test(\"Returns exactly SIVAP (seed data)\", function () {",
+											"    var codes = pm.response.json().content.map(function (row) { return row.code; });",
+											"    pm.expect(codes).to.eql([\"SIVAP\"]);",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get application info (integrationTechnologyIds)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=id,asc&integrationTechnologyIds=1",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										},
+										{
+											"key": "integrationTechnologyIds",
+											"value": "1"
+										}
+									]
+								},
+								"description": "Applications with an active integration connection that uses technology 1 (Spring Boot). The only connection of the seed is SIVAP -> PORTAFIB. It has no external system, so integrationExternalSystemIds=1 (Soffid) would return an empty page."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Page shape is valid\", function () {",
+											"    var json = pm.response.json();",
+											"    pm.expect(json.content).to.be.an(\"array\");",
+											"    pm.expect(json.totalElements).to.be.a(\"number\");",
+											"});",
+											"pm.test(\"Returns exactly SIVAP (seed data)\", function () {",
+											"    var codes = pm.response.json().content.map(function (row) { return row.code; });",
+											"    pm.expect(codes).to.eql([\"SIVAP\"]);",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get application info (documentSearch, documentCategoryIds, documentMimeTypeIds, linkUrl)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=id,asc&documentSearch=manual&documentCategoryIds=2&documentMimeTypeIds=1&linkUrl=https",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										},
+										{
+											"key": "documentSearch",
+											"value": "manual"
+										},
+										{
+											"key": "documentCategoryIds",
+											"value": "2"
+										},
+										{
+											"key": "documentMimeTypeIds",
+											"value": "1"
+										},
+										{
+											"key": "linkUrl",
+											"value": "https"
+										}
+									]
+								},
+								"description": "Applications with an active document whose title contains \"manual\", of category 2 (Manuals), whose current file is a PDF (MIME type 1), and with an active link whose URL contains \"https\". The seed has no documents or links, so the page is empty until some are created. There are also filters by documentSubcategoryIds, documentStatusIds and linkCategoryIds."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Page shape is valid\", function () {",
+											"    var json = pm.response.json();",
+											"    pm.expect(json.content).to.be.an(\"array\");",
+											"    pm.expect(json.totalElements).to.be.a(\"number\");",
+											"});",
+											"pm.test(\"Returns exactly no applications (seed data)\", function () {",
+											"    var codes = pm.response.json().content.map(function (row) { return row.code; });",
+											"    pm.expect(codes).to.eql([]);",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get application info (hasData, hasIntegration, hasAccessibility)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=id,asc&hasData=false&hasIntegration=false&hasAccessibility=true",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										},
+										{
+											"key": "hasData",
+											"value": "false"
+										},
+										{
+											"key": "hasIntegration",
+											"value": "false"
+										},
+										{
+											"key": "hasAccessibility",
+											"value": "true"
+										}
+									]
+								},
+								"description": "The flags hasDevelopment, hasAccessibility, hasData and hasIntegration tell whether the tab has data right now: true means it has, false means it does not, and without the parameter nothing is filtered. Here: no data in Data (the seed has none), no integration, but with Accessibility. In the seed that is PACES: SIVAP also has Accessibility, but it has an integration connection. In Data the default URLs (derived from the code) do not count as data; in Integration one active connection is enough."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Page shape is valid\", function () {",
+											"    var json = pm.response.json();",
+											"    pm.expect(json.content).to.be.an(\"array\");",
+											"    pm.expect(json.totalElements).to.be.a(\"number\");",
+											"});",
+											"pm.test(\"Returns exactly PACES (seed data)\", function () {",
+											"    var codes = pm.response.json().content.map(function (row) { return row.code; });",
+											"    pm.expect(codes).to.eql([\"PACES\"]);",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get application info (incomplete)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=id,asc&incomplete=true",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										},
+										{
+											"key": "incomplete",
+											"value": "true"
+										}
+									]
+								},
+								"description": "Same as the filter of the main list: applications with some tab left blank. In the seed, SIVAP is the application with every tab filled in, so incomplete=false should return it and incomplete=true the rest. It is one of the most expensive queries, because it is evaluated application by application."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Page shape is valid\", function () {",
+											"    var json = pm.response.json();",
+											"    pm.expect(json.content).to.be.an(\"array\");",
+											"    pm.expect(json.totalElements).to.be.a(\"number\");",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get application info (statusIds, categoryIds, technologySearch, hasIntegration, hasData)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=name,asc&statusIds=1&categoryIds=1&technologySearch=spring&hasIntegration=true&hasData=false",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "name,asc"
+										},
+										{
+											"key": "statusIds",
+											"value": "1"
+										},
+										{
+											"key": "categoryIds",
+											"value": "1"
+										},
+										{
+											"key": "technologySearch",
+											"value": "spring"
+										},
+										{
+											"key": "hasIntegration",
+											"value": "true"
+										},
+										{
+											"key": "hasData",
+											"value": "false"
+										}
+									]
+								},
+								"description": "Active applications of category 1 (Serveis Socials) with some \"spring\" technology, with integration and without data in the Data tab. In the seed only SIVAP: ADIS is in the category but has no technology. All the filters are combined with AND and the response is still one row per application."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Page shape is valid\", function () {",
+											"    var json = pm.response.json();",
+											"    pm.expect(json.content).to.be.an(\"array\");",
+											"    pm.expect(json.totalElements).to.be.a(\"number\");",
+											"});",
+											"pm.test(\"Returns exactly SIVAP (seed data)\", function () {",
+											"    var codes = pm.response.json().content.map(function (row) { return row.code; });",
+											"    pm.expect(codes).to.eql([\"SIVAP\"]);",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get application info (categoryIds, statusIds, serverIds)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=id,asc&categoryIds=1,9&statusIds=1,2&serverIds=1,2",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										},
+										{
+											"key": "categoryIds",
+											"value": "1,9"
+										},
+										{
+											"key": "statusIds",
+											"value": "1,2"
+										},
+										{
+											"key": "serverIds",
+											"value": "1,2"
+										}
+									]
+								},
+								"description": "Filters by identifier accept several values: the application is included if it matches ANY of them (category 1 or 9, status 1 or 2, server 1 or 2); different filters are combined with AND. In the seed: category 1 or 9 leaves ADIS, SIVAP and PACES, and server 1 (SRV-APP-01) or 2 (SRV-BD-01) leaves SIVAP and PACES. In the URL, the values go separated by commas (categoryIds=1,2) or in a repeated parameter (categoryIds=1&categoryIds=2). In the export body they are a JSON array: \"categoryIds\": [1, 9]."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"Page shape is valid\", function () {",
+											"    var json = pm.response.json();",
+											"    pm.expect(json.content).to.be.an(\"array\");",
+											"    pm.expect(json.totalElements).to.be.a(\"number\");",
+											"});",
+											"pm.test(\"Returns exactly PACES, SIVAP (seed data)\", function () {",
+											"    var codes = pm.response.json().content.map(function (row) { return row.code; });",
+											"    pm.expect(codes).to.eql([\"PACES\",\"SIVAP\"]);",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get report columns",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"var columns = pm.response.json();",
+											"pm.test(\"Every column has a key and a name\", function () {",
+											"    pm.expect(columns).to.be.an(\"array\").that.is.not.empty;",
+											"    columns.forEach(function (column) {",
+											"        pm.expect(column.key).to.be.a(\"string\").that.is.not.empty;",
+											"        pm.expect(column.name).to.be.a(\"string\").that.is.not.empty;",
+											"    });",
+											"});",
+											"pm.test(\"The keys are not repeated and the first column is the id\", function () {",
+											"    var keys = columns.map(function (column) { return column.key; });",
+											"    pm.expect(new Set(keys).size).to.eql(keys.length);",
+											"    pm.expect(keys[0]).to.eql(\"id\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/columns",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"columns"
+									]
+								},
+								"description": "Every role. Lists the columns that the user can request in the columns field of the export body (only the ones of the sections they can read in the tabs, each with its section) (POST /report/application/export): the key and its header in the language of the request (name), in the order of the CSV. The keys are the ones to send in columns, for example [\"id\", \"code\", \"name\"]."
+							},
+							"response": []
+						},
+						{
+							"name": "Export application info CSV (all filters and columns available)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/export?sort=id,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"export"
+									],
+									"query": [
+										{
+											"key": "sort",
+											"value": "id,asc"
+										}
+									]
+								},
+								"description": "Every role (a column or a filter of a section the user cannot read is refused with a 403; without columns, every column the user can read is written). Downloads ALL the applications (unpaged) as a CSV: UTF-8 with BOM, ; as separator and \\r\\n line breaks, which is what Excel expects. The body is a JSON object with two optional parts: filters (the same names as the parameters of the page request: statusIds, technologySearch, hasData, incomplete...; the ones by identifier are arrays, for example [1, 2]: any of them matches; with all of them null nothing is filtered: here is the full list to fill in the ones you want) and columns (list of the keys of the CSV columns, for example [\"id\",\"code\",\"name\",\"status\"]; with [] or without it every column is written). With an empty body or {} everything is exported. incompleteApplicationIds and quickSearchAdmUnitCodes are not sent: the server computes them. Of the paging only sort is used, in the URL. The valid keys of columns are returned by the request \"Get report columns\". A column key that does not exist, or a body property that is not a filter (for example a misspelled name), returns 400 instead of exporting everything unfiltered. To save the file: arrow next to Send > \"Send and Download\", or \"Save Response\" > \"Save as file\" in the response panel. The tests check the headers, the BOM, that every row has as many cells as the header and that no id is repeated.",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"filters\": {\n        \"prefix\": null,\n        \"applicationName\": null,\n        \"categoryIds\": null,\n        \"systemTypeIds\": null,\n        \"fieldIds\": null,\n        \"commissionIds\": null,\n        \"commissionApprovalDateFrom\": null,\n        \"commissionApprovalDateTo\": null,\n        \"admUnitCodes\": null,\n        \"statusIds\": null,\n        \"description\": null,\n        \"incomplete\": null,\n        \"responsibleIds\": null,\n        \"databaseIds\": null,\n        \"serverIds\": null,\n        \"environmentIds\": null,\n        \"quickSearch\": null,\n        \"responsibleTypeIds\": null,\n        \"responsibleSearch\": null,\n        \"authorizedPersonIds\": null,\n        \"authorizedSearch\": null,\n        \"systemIds\": null,\n        \"systemSearch\": null,\n        \"databaseSearch\": null,\n        \"hasDevelopment\": null,\n        \"providerSearch\": null,\n        \"technologySearch\": null,\n        \"identityProviderIds\": null,\n        \"ensSubjectIds\": null,\n        \"personalDataProcessingIds\": null,\n        \"measureTypeIds\": null,\n        \"ensRequirementIds\": null,\n        \"measureSearch\": null,\n        \"riskLevelIds\": null,\n        \"riskFieldIds\": null,\n        \"riskSearch\": null,\n        \"securityRoleIds\": null,\n        \"securityRoleName\": null,\n        \"securityRoleSystem\": null,\n        \"securityRoleSearch\": null,\n        \"webContextIds\": null,\n        \"webContextFieldIds\": null,\n        \"webContextUrl\": null,\n        \"webContextSearch\": null,\n        \"hasAccessibility\": null,\n        \"hasData\": null,\n        \"hasIntegration\": null,\n        \"integrationExternalSystemIds\": null,\n        \"integrationTechnologyIds\": null,\n        \"documentSearch\": null,\n        \"documentCategoryIds\": null,\n        \"documentSubcategoryIds\": null,\n        \"documentStatusIds\": null,\n        \"documentMimeTypeIds\": null,\n        \"linkTitle\": null,\n        \"linkDescription\": null,\n        \"linkCategoryIds\": null,\n        \"linkUrl\": null\n    },\n    \"columns\": []\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"It is a CSV attachment\", function () {",
+											"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\");",
+											"    pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\");",
+											"    pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"informe-aplicacions.csv\");",
+											"});",
+											"pm.test(\"Starts with the UTF-8 byte order mark (so Excel reads the accents)\", function () {",
+											"    pm.expect(Array.from(pm.response.stream.slice(0, 3))).to.eql([0xEF, 0xBB, 0xBF]);",
+											"});",
+											"",
+											"// Reads the CSV the way Excel does: ; between cells, \"...\" around cells with ; quotes or line breaks",
+											"function parse(text) {",
+											"    var rows = [], row = [], cell = \"\", quoted = false;",
+											"    for (var i = 0; i < text.length; i++) {",
+											"        var ch = text[i];",
+											"        if (quoted) {",
+											"            if (ch === '\"') { if (text[i + 1] === '\"') { cell += '\"'; i++; } else { quoted = false; } }",
+											"            else { cell += ch; }",
+											"        } else if (ch === '\"') { quoted = true; }",
+											"        else if (ch === \";\") { row.push(cell); cell = \"\"; }",
+											"        else if (ch === \"\\r\") { }",
+											"        else if (ch === \"\\n\") { row.push(cell); rows.push(row); row = []; cell = \"\"; }",
+											"        else { cell += ch; }",
+											"    }",
+											"    if (cell !== \"\" || row.length) { row.push(cell); rows.push(row); }",
+											"    return rows;",
+											"}",
+											"var rows = parse(pm.response.text().replace(/^\\uFEFF/, \"\"));",
+											"pm.test(\"There is a header and every row has as many cells as the header\", function () {",
+											"    pm.expect(rows.length).to.be.above(0);",
+											"    var columns = rows[0].length;",
+											"    pm.expect(columns).to.be.above(40);",
+											"    rows.forEach(function (r, n) { pm.expect(r.length, \"row \" + n).to.eql(columns); });",
+											"});",
+											"pm.test(\"One row per application: no id is repeated\", function () {",
+											"    var ids = rows.slice(1).map(function (r) { return r[0]; });",
+											"    pm.expect(new Set(ids).size).to.eql(ids.length);",
+											"});",
+											"console.log(\"CSV rows (without the header): \" + (rows.length - 1));"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Export application info CSV (statusIds, technologySearch, hasData and selected columns)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/export?sort=name,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"export"
+									],
+									"query": [
+										{
+											"key": "sort",
+											"value": "name,asc"
+										}
+									]
+								},
+								"description": "Downloads as CSV the applications with status 1 or 2, with some \"spring\" technology and without data in the Data tab. In the seed: NOTIB, PACES and SIVAP. The body separates filters (the same names as in the page request; the ones by identifier are arrays, for example \"statusIds\": [1, 2]) from columns (the columns written in the CSV; without them every column is written); sort goes in the URL. Use \"Send and Download\" to save the file and open it in Excel.",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"filters\": {\n        \"statusIds\": [\n            1,\n            2\n        ],\n        \"technologySearch\": \"spring\",\n        \"hasData\": false\n    },\n    \"columns\": [\n        \"id\",\n        \"code\",\n        \"name\",\n        \"status\",\n        \"technologies\"\n    ]\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"It is a CSV attachment\", function () {",
+											"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\");",
+											"    pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\");",
+											"    pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"informe-aplicacions.csv\");",
+											"});",
+											"pm.test(\"Starts with the UTF-8 byte order mark (so Excel reads the accents)\", function () {",
+											"    pm.expect(Array.from(pm.response.stream.slice(0, 3))).to.eql([0xEF, 0xBB, 0xBF]);",
+											"});",
+											"",
+											"// Reads the CSV the way Excel does: ; between cells, \"...\" around cells with ; quotes or line breaks",
+											"function parse(text) {",
+											"    var rows = [], row = [], cell = \"\", quoted = false;",
+											"    for (var i = 0; i < text.length; i++) {",
+											"        var ch = text[i];",
+											"        if (quoted) {",
+											"            if (ch === '\"') { if (text[i + 1] === '\"') { cell += '\"'; i++; } else { quoted = false; } }",
+											"            else { cell += ch; }",
+											"        } else if (ch === '\"') { quoted = true; }",
+											"        else if (ch === \";\") { row.push(cell); cell = \"\"; }",
+											"        else if (ch === \"\\r\") { }",
+											"        else if (ch === \"\\n\") { row.push(cell); rows.push(row); row = []; cell = \"\"; }",
+											"        else { cell += ch; }",
+											"    }",
+											"    if (cell !== \"\" || row.length) { row.push(cell); rows.push(row); }",
+											"    return rows;",
+											"}",
+											"var rows = parse(pm.response.text().replace(/^\\uFEFF/, \"\"));",
+											"pm.test(\"There is a header and every row has as many cells as the header\", function () {",
+											"    pm.expect(rows.length).to.be.above(0);",
+											"    var columns = rows[0].length;",
+											"    pm.expect(columns).to.eql(5);",
+											"    rows.forEach(function (r, n) { pm.expect(r.length, \"row \" + n).to.eql(columns); });",
+											"});",
+											"pm.test(\"One row per application: no id is repeated\", function () {",
+											"    var ids = rows.slice(1).map(function (r) { return r[0]; });",
+											"    pm.expect(new Set(ids).size).to.eql(ids.length);",
+											"});",
+											"console.log(\"CSV rows (without the header): \" + (rows.length - 1));",
+											"pm.test(\"Returns exactly NOTIB, PACES, SIVAP (seed data)\", function () {",
+											"    var codes = rows.slice(1).map(function (r) { return r[1]; });",
+											"    pm.expect(codes).to.eql([\"NOTIB\", \"PACES\", \"SIVAP\"]);",
+											"});"
+										]
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "4XX",
+					"item": [
+						{
+							"name": "Get application info (without session)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID=invalid-session"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=id,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										}
+									]
+								},
+								"description": "With a session cookie that does not exist the server does not recognize the user and answers 401. The cookie is fixed in the header (it does not use sessionCookie) so the result does not depend on your login."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });",
+											"pm.test(\"No report data is leaked\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"\\\"content\\\"\");",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get report columns (without session)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID=invalid-session"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/columns",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"columns"
+									]
+								},
+								"description": "Without a valid session the list of columns is not returned either: 401."
+							},
+							"response": []
+						},
+						{
+							"name": "Get application info (non-numeric id filter)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+											"pm.test(\"It answers with the standard error payload\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.error).to.be.a(\"string\").that.is.not.empty;",
+											"    pm.expect(body.message).to.be.a(\"string\").that.is.not.empty;",
+											"});",
+											"pm.test(\"No report data is returned\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"\\\"content\\\"\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=id,asc&statusIds=abc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										},
+										{
+											"key": "statusIds",
+											"value": "abc"
+										}
+									]
+								},
+								"description": "INV_SUPER session. A filter by identifier receives a value that is not a number: 400, nothing is returned. Every value of a list must be a number (statusIds=1,2)."
+							},
+							"response": []
+						},
+						{
+							"name": "Get application info (invalid boolean filter)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+											"pm.test(\"It answers with the standard error payload\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.error).to.be.a(\"string\").that.is.not.empty;",
+											"    pm.expect(body.message).to.be.a(\"string\").that.is.not.empty;",
+											"});",
+											"pm.test(\"No report data is returned\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"\\\"content\\\"\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/all?page=0&size=20&sort=id,asc&hasData=maybe",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"all"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "id,asc"
+										},
+										{
+											"key": "hasData",
+											"value": "maybe"
+										}
+									]
+								},
+								"description": "INV_SUPER session. A true/false filter (hasData, hasIntegration, hasAccessibility, hasDevelopment, incomplete) receives something else: 400, nothing is returned."
+							},
+							"response": []
+						},
+						{
+							"name": "Export application info CSV (method not allowed)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 405\", function () { pm.response.to.have.status(405); });",
+											"pm.test(\"The Allow header tells which method is accepted\", function () {",
+											"    pm.expect(pm.response.headers.get(\"Allow\") || \"\").to.include(\"POST\");",
+											"});",
+											"pm.test(\"It answers with the standard error payload\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.error).to.be.a(\"string\").that.is.not.empty;",
+											"    pm.expect(body.message).to.be.a(\"string\").that.is.not.empty;",
+											"});",
+											"pm.test(\"No report data is returned\", function () {",
+											"    pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.not.include(\"text/csv\");",
+											"    pm.expect(pm.response.text()).to.not.include(\"\\\"content\\\"\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/export",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"export"
+									]
+								},
+								"description": "INV_SUPER session. The export is a POST: calling it with GET (for example from the browser address bar) answers 405 (Method Not Allowed) with an Allow header that says POST, instead of a 500."
+							},
+							"response": []
+						},
+						{
+							"name": "Export application info CSV (without session)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID=invalid-session"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/export?sort=id,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"export"
+									],
+									"query": [
+										{
+											"key": "sort",
+											"value": "id,asc"
+										}
+									]
+								},
+								"description": "Same as the page request without session, for the export: without a valid session, 401 and no data.",
+								"body": {
+									"mode": "raw",
+									"raw": "{}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });",
+											"pm.test(\"No report data is leaked\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"\\\"content\\\"\");",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Export application info CSV (malformed body)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/export?sort=id,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"export"
+									],
+									"query": [
+										{
+											"key": "sort",
+											"value": "id,asc"
+										}
+									]
+								},
+								"description": "The body is not valid JSON: 400 with the generic malformed-body message, without the detail of the parser error.",
+								"body": {
+									"mode": "raw",
+									"raw": "{ \"statusId\": ",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+											"pm.test(\"It is not a CSV\", function () {",
+											"    pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.not.include(\"text/csv\");",
+											"});"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Export application info CSV (unknown column)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+											"pm.test(\"It answers with the standard error payload\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.error).to.be.a(\"string\").that.is.not.empty;",
+											"    pm.expect(body.message).to.be.a(\"string\").that.is.not.empty;",
+											"});",
+											"pm.test(\"It is not a CSV\", function () {",
+											"    pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.not.include(\"text/csv\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/export?sort=id,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"export"
+									],
+									"query": [
+										{
+											"key": "sort",
+											"value": "id,asc"
+										}
+									]
+								},
+								"description": "INV_SUPER session. columns has a key that is not a column of the report: 400 with the message that says so, and no CSV. The valid keys are returned by \"Get report columns\".",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"filters\": {},\n    \"columns\": [\n        \"id\",\n        \"nope\"\n    ]\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Export application info CSV (unknown filter)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+											"pm.test(\"It answers with the standard error payload\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.error).to.be.a(\"string\").that.is.not.empty;",
+											"    pm.expect(body.message).to.be.a(\"string\").that.is.not.empty;",
+											"});",
+											"pm.test(\"It is not a CSV\", function () {",
+											"    pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.not.include(\"text/csv\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/export?sort=id,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"export"
+									],
+									"query": [
+										{
+											"key": "sort",
+											"value": "id,asc"
+										}
+									]
+								},
+								"description": "INV_SUPER session. filters has a property that is not a filter (here a misspelled technologySearch): 400 instead of exporting everything unfiltered.",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"filters\": {\n        \"technologySerch\": \"java\"\n    }\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Export application info CSV (filter outside filters)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+											"pm.test(\"It answers with the standard error payload\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.error).to.be.a(\"string\").that.is.not.empty;",
+											"    pm.expect(body.message).to.be.a(\"string\").that.is.not.empty;",
+											"});",
+											"pm.test(\"It is not a CSV\", function () {",
+											"    pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.not.include(\"text/csv\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/export?sort=id,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"export"
+									],
+									"query": [
+										{
+											"key": "sort",
+											"value": "id,asc"
+										}
+									]
+								},
+								"description": "INV_SUPER session. A filter written at the top level of the body instead of inside filters: 400 instead of exporting everything unfiltered. The body only accepts filters and columns.",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"statusIds\": [\n        1\n    ]\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Export application info CSV (wrong type in a filter)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+											"pm.test(\"It answers with the standard error payload\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.error).to.be.a(\"string\").that.is.not.empty;",
+											"    pm.expect(body.message).to.be.a(\"string\").that.is.not.empty;",
+											"});",
+											"pm.test(\"It is not a CSV\", function () {",
+											"    pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.not.include(\"text/csv\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/export?sort=id,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"export"
+									],
+									"query": [
+										{
+											"key": "sort",
+											"value": "id,asc"
+										}
+									]
+								},
+								"description": "INV_SUPER session. statusIds must be an array of numbers: a text is refused with 400.",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"filters\": {\n        \"statusIds\": \"abc\"\n    }\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Export application info CSV (columns is not a list)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+											"pm.test(\"It answers with the standard error payload\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.error).to.be.a(\"string\").that.is.not.empty;",
+											"    pm.expect(body.message).to.be.a(\"string\").that.is.not.empty;",
+											"});",
+											"pm.test(\"It is not a CSV\", function () {",
+											"    pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.not.include(\"text/csv\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/export?sort=id,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"export"
+									],
+									"query": [
+										{
+											"key": "sort",
+											"value": "id,asc"
+										}
+									]
+								},
+								"description": "INV_SUPER session. columns must be an array of keys ([\"id\"]), not a text: 400.",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"columns\": \"id\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Export application info CSV (unsupported content type)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 415\", function () { pm.response.to.have.status(415); });",
+											"pm.test(\"It answers with the standard error payload\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.error).to.be.a(\"string\").that.is.not.empty;",
+											"    pm.expect(body.message).to.be.a(\"string\").that.is.not.empty;",
+											"});",
+											"pm.test(\"It is not a CSV\", function () {",
+											"    pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.not.include(\"text/csv\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									},
+									{
+										"key": "Content-Type",
+										"value": "text/plain"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/export?sort=id,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"export"
+									],
+									"query": [
+										{
+											"key": "sort",
+											"value": "id,asc"
+										}
+									]
+								},
+								"description": "INV_SUPER session. The body is sent as text/plain instead of application/json: 415 (Unsupported Media Type).",
+								"body": {
+									"mode": "raw",
+									"raw": "{}",
+									"options": {
+										"raw": {
+											"language": "text"
+										}
+									}
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get report columns (method not allowed)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 405\", function () { pm.response.to.have.status(405); });",
+											"pm.test(\"The Allow header tells which method is accepted\", function () {",
+											"    pm.expect(pm.response.headers.get(\"Allow\") || \"\").to.include(\"GET\");",
+											"});",
+											"pm.test(\"It answers with the standard error payload\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.error).to.be.a(\"string\").that.is.not.empty;",
+											"    pm.expect(body.message).to.be.a(\"string\").that.is.not.empty;",
+											"});",
+											"pm.test(\"No report data is returned\", function () {",
+											"    pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.not.include(\"text/csv\");",
+											"    pm.expect(pm.response.text()).to.not.include(\"\\\"content\\\"\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/report/application/columns",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"report",
+										"application",
+										"columns"
+									]
+								},
+								"description": "INV_SUPER session. The list of columns is a GET: calling it with POST answers 405 (Method Not Allowed) with an Allow header that says GET, instead of a 500."
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "08 - Adm unit",
+			"description": "Organizational (administrative) units: the list read from the local copy of the DIR3CAIB tree, the detail of a unit and the synchronization with DIR3CAIB. Run the 2XX requests in order: the ones about a synchronization use the one that 'Synchronize administrative units' has just launched.",
+			"item": [
+				{
+					"name": "2XX",
+					"item": [
+						{
+							"name": "Get administrative units (default)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"It is a page of units\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.content).to.be.an(\"array\");",
+											"    pm.expect(body).to.have.property(\"totalElements\");",
+											"    pm.expect(body).to.have.property(\"totalPages\");",
+											"});",
+											"pm.test(\"Only department level or below, and each unit has its data\", function () {",
+											"    var units = pm.response.json().content;",
+											"    pm.expect(units).to.not.be.empty;",
+											"    units.forEach(function (unit) {",
+											"        pm.expect(unit.code).to.be.a(\"string\").that.is.not.empty;",
+											"        pm.expect(unit.name).to.be.a(\"string\").that.is.not.empty;",
+											"        pm.expect(unit.level).to.be.at.least(2);",
+											"        pm.expect(unit.state.code).to.be.oneOf([\"V\", \"E\", \"A\", \"T\"]);",
+											"        pm.expect(unit.state.name).to.be.a(\"string\").that.is.not.empty;",
+											"        pm.expect(unit.version).to.be.a(\"number\");",
+											"    });",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit?page=0&size=20&sort=name,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "name,asc"
+										}
+									]
+								},
+								"description": "Any role. The list that backs the unit picker of the application form, read from the local copy of the DIR3CAIB tree (INV_ADM_UNIT): it does not query DIR3CAIB. Without minLevel it lists the units at department (Conselleria) level or below, so the root is not in it. Seed: the units come from script 61 of V.1.0.8 (the DIR3CAIB tree of 2026-11-23 in every state: root A04003003, 1477 units) and are kept in line with DIR3CAIB by POST /adm-unit/sync. Each unit carries its state and its DIR3CAIB version. Without state it lists the units in every state (V valid, E extinct, A annulled, T transitory); narrow it with state."
+							},
+							"response": []
+						},
+						{
+							"name": "Get administrative units (search and state)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"It is a page of units\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.content).to.be.an(\"array\");",
+											"    pm.expect(body).to.have.property(\"totalElements\");",
+											"    pm.expect(body).to.have.property(\"totalPages\");",
+											"});",
+											"pm.test(\"Every unit is valid and matches the search\", function () {",
+											"    pm.response.json().content.forEach(function (unit) {",
+											"        pm.expect(unit.state.code).to.eql(\"V\");",
+											"        pm.expect(unit.state.name).to.be.oneOf([\"Vigent\", \"Vigente\"]);",
+											"        pm.expect((unit.name + \" \" + unit.code).toLowerCase()).to.include(\"salut\");",
+											"    });",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit?search=salut&state=V&page=0&size=20&sort=code",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit"
+									],
+									"query": [
+										{
+											"key": "search",
+											"value": "salut"
+										},
+										{
+											"key": "state",
+											"value": "V"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "code"
+										}
+									]
+								},
+								"description": "Any role. search is matched, ignoring case, against the name shown for the unit (the Catalan one, or the Spanish one if the unit has none) or its code; state is the DIR3CAIB state code (V = valid). Seed: the units come from script 61 of V.1.0.8 (the DIR3CAIB tree of 2026-11-23 in every state: root A04003003, 1477 units) and are kept in line with DIR3CAIB by POST /adm-unit/sync. "
+							},
+							"response": []
+						},
+						{
+							"name": "Get administrative units (every state, sorted by state)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"It is a page of units\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.content).to.be.an(\"array\");",
+											"    pm.expect(body).to.have.property(\"totalElements\");",
+											"});",
+											"pm.test(\"Every unit has the text of one of the four states, and they come sorted by state\", function () {",
+											"    var units = pm.response.json().content;",
+											"    var states = units.map(function (unit) { return unit.state.code; });",
+											"    states.forEach(function (state) { pm.expect(state).to.be.oneOf([\"V\", \"E\", \"A\", \"T\"]); });",
+											"    units.forEach(function (unit) { pm.expect(unit.state.name).to.be.a(\"string\").that.is.not.empty; });",
+											"    pm.expect(states).to.eql(states.slice().sort());",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit?minLevel=1&page=0&size=50&sort=state",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit"
+									],
+									"query": [
+										{
+											"key": "minLevel",
+											"value": "1"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "50"
+										},
+										{
+											"key": "sort",
+											"value": "state"
+										}
+									]
+								},
+								"description": "Any role. Without state the units of every state are listed; minLevel=1 includes the root. Sorted by state, the ones that are not valid (A, E, T) come before the valid ones (V), so the first page shows them if there are any. The state filter takes the code DIR3CAIB gives the unit (V valid, E extinct, A annulled, T transitory), and the unit carries its state as an object, state, with the code (code) and its text in the language of Accept-Language (name, Catalan by default). The local copy keeps the units in every state (the synchronization reads the whole tree). The screen of the organizational units uses it."
+							},
+							"response": []
+						},
+						{
+							"name": "Get administrative units (extinct only)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"It is a page of units\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.content).to.be.an(\"array\");",
+											"    pm.expect(body).to.have.property(\"totalElements\");",
+											"});",
+											"pm.test(\"Every unit is extinct\", function () {",
+											"    pm.response.json().content.forEach(function (unit) {",
+											"        pm.expect(unit.state.code).to.eql(\"E\");",
+											"        pm.expect(unit.state.name).to.be.oneOf([\"Extingida\", \"Extinguida\"]);",
+											"    });",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit?state=E&minLevel=1&page=0&size=50&sort=code",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit"
+									],
+									"query": [
+										{
+											"key": "state",
+											"value": "E"
+										},
+										{
+											"key": "minLevel",
+											"value": "1"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "50"
+										},
+										{
+											"key": "sort",
+											"value": "code"
+										}
+									]
+								},
+								"description": "Any role. state=E lists only the extinct units (also A for annulled, T for transitory). The page is empty if the local copy has not been synchronized yet, because the first load only had the valid units. The state filter takes the code DIR3CAIB gives the unit (V valid, E extinct, A annulled, T transitory), and the unit carries its state as an object, state, with the code (code) and its text in the language of Accept-Language (name, Catalan by default). The local copy keeps the units in every state (the synchronization reads the whole tree). "
+							},
+							"response": []
+						},
+						{
+							"name": "Get administrative units (including the root, minLevel)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"It is a page of units\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.content).to.be.an(\"array\");",
+											"    pm.expect(body).to.have.property(\"totalElements\");",
+											"    pm.expect(body).to.have.property(\"totalPages\");",
+											"});",
+											"pm.test(\"The root unit is in the list, at level 1\", function () {",
+											"    var root = pm.response.json().content.find(function (unit) { return unit.code === \"A04003003\"; });",
+											"    pm.expect(root, \"root unit A04003003\").to.exist;",
+											"    pm.expect(root.level).to.eql(1);",
+											"    pm.expect(root.parentCode).to.eql(\"A99999999\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit?minLevel=1&search=govern&page=0&size=20&sort=level",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit"
+									],
+									"query": [
+										{
+											"key": "minLevel",
+											"value": "1"
+										},
+										{
+											"key": "search",
+											"value": "govern"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "level"
+										}
+									]
+								},
+								"description": "Any role. minLevel=1 widens the list to the root of the tree, which the list of the application form leaves out. The screen of the organizational units uses it. Seed: the units come from script 61 of V.1.0.8 (the DIR3CAIB tree of 2026-11-23 in every state: root A04003003, 1477 units) and are kept in line with DIR3CAIB by POST /adm-unit/sync. "
+							},
+							"response": []
+						},
+						{
+							"name": "Get administrative units (children of a unit, parentCode)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"It is a page of units\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.content).to.be.an(\"array\");",
+											"    pm.expect(body).to.have.property(\"totalElements\");",
+											"    pm.expect(body).to.have.property(\"totalPages\");",
+											"});",
+											"pm.test(\"Every unit is a direct child of the one asked for\", function () {",
+											"    pm.response.json().content.forEach(function (unit) {",
+											"        pm.expect(unit.parentCode).to.eql(pm.collectionVariables.get(\"admUnitCode\"));",
+											"    });",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit?parentCode={{admUnitCode}}&minLevel=1&page=0&size=100&sort=name",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit"
+									],
+									"query": [
+										{
+											"key": "parentCode",
+											"value": "{{admUnitCode}}"
+										},
+										{
+											"key": "minLevel",
+											"value": "1"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "100"
+										},
+										{
+											"key": "sort",
+											"value": "name"
+										}
+									]
+								},
+								"description": "Any role. parentCode returns only the direct children of a unit, which is what the tree of the screen asks for when a row is expanded. It uses the collection variable admUnitCode. minLevel=1 is sent so that the children are not cut by the department level. Seed: the units come from script 61 of V.1.0.8 (the DIR3CAIB tree of 2026-11-23 in every state: root A04003003, 1477 units) and are kept in line with DIR3CAIB by POST /adm-unit/sync. "
+							},
+							"response": []
+						},
+						{
+							"name": "Get administrative units tree (default)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"It is an object whose admUnit holds the top units, each one with its children\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.admUnit).to.be.an(\"array\");",
+											"    body.admUnit.forEach(function (unit) {",
+											"        pm.expect(unit.code).to.be.a(\"string\").that.is.not.empty;",
+											"        pm.expect(unit.children).to.be.an(\"array\");",
+											"    });",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/tree",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"tree"
+									],
+									"query": [
+									]
+								},
+								"description": "Only INV_SUPER. Tree of the units for the screen of the organic units: it returns every top unit (by default the departments, level 2), not paged, inside an object, in the list admUnit, and each one carries all the units below it in children, nested; every level is ordered by name. It takes the filters of GET /adm-unit (search, state, parentCode, minLevel). Seed: the units come from script 61 of V.1.0.8."
+							},
+							"response": []
+						},
+						{
+							"name": "Get administrative units tree (search)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"It is an object whose admUnit holds the top units, each one with its children\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.admUnit).to.be.an(\"array\");",
+											"    body.admUnit.forEach(function (unit) {",
+											"        pm.expect(unit.code).to.be.a(\"string\").that.is.not.empty;",
+											"        pm.expect(unit.children).to.be.an(\"array\");",
+											"    });",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/tree?search=salut&state=V",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"tree"
+									],
+									"query": [
+										{
+											"key": "search",
+											"value": "salut"
+										},
+										{
+											"key": "state",
+											"value": "V"
+										}
+									]
+								},
+								"description": "Only INV_SUPER. A unit that meets the filters is returned with the units above it (down to minLevel, which defaults to the department level), and the units below it only if they meet the filters too, so that every result hangs from its parents."
+							},
+							"response": []
+						},
+						{
+							"name": "Get administrative unit detail",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"var unit = pm.response.json();",
+											"pm.test(\"It is the unit asked for, with its data\", function () {",
+											"    pm.expect(unit.code).to.eql(pm.collectionVariables.get(\"admUnitCode\"));",
+											"    pm.expect(unit.name).to.be.a(\"string\").that.is.not.empty;",
+											"    pm.expect(unit.state.code).to.be.a(\"string\");",
+											"    pm.expect(unit.state.name).to.be.a(\"string\");",
+											"    pm.expect(unit.version).to.be.a(\"number\");",
+											"});",
+											"pm.test(\"The ancestors go from the root down to the parent\", function () {",
+											"    pm.expect(unit.ancestors).to.be.an(\"array\");",
+											"    var levels = unit.ancestors.map(function (a) { return a.level; });",
+											"    levels.forEach(function (level, i) { pm.expect(level).to.eql(i + 1); });",
+											"    if (unit.ancestors.length > 0) {",
+											"        pm.expect(unit.ancestors[0].code).to.eql(\"A04003003\");",
+											"        pm.expect(unit.ancestors[unit.ancestors.length - 1].code).to.eql(unit.parentCode);",
+											"    }",
+											"});",
+											"pm.test(\"Every child is one level below and points to this unit\", function () {",
+											"    pm.expect(unit.children).to.be.an(\"array\");",
+											"    unit.children.forEach(function (child) {",
+											"        pm.expect(child.parentCode).to.eql(unit.code);",
+											"        pm.expect(child.level).to.eql(unit.level + 1);",
+											"    });",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/{{admUnitCode}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"{{admUnitCode}}"
+									]
+								},
+								"description": "INV_SUPER only. The detail of the unit in the collection variable admUnitCode: its data, the units above it (ancestors, from the root down to its parent) and its valid direct children (state V) ordered by name; the extinct, annulled and transitory ones are not listed. The applications of a unit are not here: ask for them with GET /adm-unit/{{admUnitCode}}/applications. Seed: the units come from script 61 of V.1.0.8 (the DIR3CAIB tree of 2026-11-23 in every state: root A04003003, 1477 units) and are kept in line with DIR3CAIB by POST /adm-unit/sync. "
+							},
+							"response": []
+						},
+						{
+							"name": "Get applications of a unit",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"var body = pm.response.json();",
+											"pm.test(\"It is a page of applications\", function () {",
+											"    pm.expect(body.content).to.be.an(\"array\");",
+											"    pm.expect(body).to.have.property(\"totalElements\");",
+											"    pm.expect(body).to.have.property(\"totalPages\");",
+											"});",
+											"pm.test(\"Every application is assigned to that unit\", function () {",
+											"    body.content.forEach(function (application) {",
+											"        pm.expect(application.id).to.be.a(\"number\");",
+											"        pm.expect(application.name).to.be.a(\"string\").that.is.not.empty;",
+											"        pm.expect(application.admUnit).to.be.an(\"object\");",
+											"        pm.expect(application.admUnit.code).to.eql(pm.collectionVariables.get(\"admUnitCode\"));",
+											"    });",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/{{admUnitCode}}/applications?page=0&size=20&sort=name,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"{{admUnitCode}}",
+										"applications"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "name,asc"
+										}
+									]
+								},
+								"description": "INV_SUPER only. The applications whose administrative unit is exactly the one in the collection variable admUnitCode (the ones of its child units are not included), as the list of applications gives them, paginated and ordered by name. The unit is not looked up: the applications of a unit that a synchronization removed or extinguished are still listed, with admUnit null if it is gone. The filters of GET /application (applicationName, statusId, quickSearch...) narrow it down; admUnitCode as a parameter is ignored in favour of the one in the route. The applications of the seed (script 33 of V.1.0.5) use A04013522, A04027006 and A04027054; the default admUnitCode of the collection may have none, in which case the page is empty."
+							},
+							"response": []
+						},
+						{
+							"name": "Get applications of a unit (filtered by name)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"var body = pm.response.json();",
+											"pm.test(\"It is a page of applications\", function () {",
+											"    pm.expect(body.content).to.be.an(\"array\");",
+											"    pm.expect(body).to.have.property(\"totalElements\");",
+											"    pm.expect(body).to.have.property(\"totalPages\");",
+											"});",
+											"pm.test(\"The name filter and the unit of the route are both met\", function () {",
+											"    body.content.forEach(function (application) {",
+											"        pm.expect(application.name.toLowerCase()).to.include(\"a\");",
+											"        pm.expect(application.admUnit.code).to.eql(pm.collectionVariables.get(\"admUnitCode\"));",
+											"    });",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/{{admUnitCode}}/applications?applicationName=a&page=0&size=20",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"{{admUnitCode}}",
+										"applications"
+									],
+									"query": [
+										{
+											"key": "applicationName",
+											"value": "a"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										}
+									]
+								},
+								"description": "INV_SUPER only. Same list narrowed with applicationName, a part of the name of the application. The unit of the route still decides which applications are candidates, even if admUnitCode is also sent as a parameter."
+							},
+							"response": []
+						},
+						{
+							"name": "Get applications of a unit (code that is not a unit)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"var body = pm.response.json();",
+											"pm.test(\"It is a page of applications\", function () {",
+											"    pm.expect(body.content).to.be.an(\"array\");",
+											"    pm.expect(body).to.have.property(\"totalElements\");",
+											"    pm.expect(body).to.have.property(\"totalPages\");",
+											"});",
+											"pm.test(\"Nothing is assigned to it\", function () {",
+											"    pm.expect(body.content).to.be.empty;",
+											"    pm.expect(body.totalElements).to.eql(0);",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/NOT-A-UNIT/applications?page=0&size=20",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"NOT-A-UNIT",
+										"applications"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										}
+									]
+								},
+								"description": "INV_SUPER only. A code that no unit has is not an error here: nobody is assigned to it, so the page is empty (an application that kept the code of a removed unit would still be listed)."
+							},
+							"response": []
+						},
+						{
+							"name": "Synchronize administrative units",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"var sync = pm.response.json();",
+											"pm.collectionVariables.set(\"admUnitSyncId\", String(sync.id));",
+											"pm.test(\"It finished OK, launched by hand\", function () {",
+											"    pm.expect(sync.result).to.eql(\"OK\");",
+											"    pm.expect(sync.type).to.eql(\"MANUAL\");",
+											"    pm.expect(sync.failureReason).to.be.null;",
+											"    pm.expect(sync.executedBy).to.be.a(\"string\").that.is.not.empty;",
+											"});",
+											"pm.test(\"It has its start time and its end time, in order\", function () {",
+											"    pm.expect(sync.startedAt).to.be.a(\"string\");",
+											"    pm.expect(sync.finishedAt).to.be.a(\"string\");",
+											"    pm.expect(new Date(sync.finishedAt).getTime()).to.be.at.least(new Date(sync.startedAt).getTime());",
+											"});",
+											"pm.test(\"It counts what it added, modified and removed\", function () {",
+											"    [\"addedCount\", \"modifiedCount\", \"removedCount\"].forEach(function (counter) {",
+											"        pm.expect(sync[counter]).to.be.a(\"number\").that.is.at.least(0);",
+											"    });",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/sync",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"sync"
+									]
+								},
+								"description": "INV_SUPER only. Reads the tree from DIR3CAIB, compares it with the local copy (INV_ADM_UNIT), registers the differences and leaves the copy equal to DIR3CAIB. The execution is registered with its start time when the request arrives and closed with its end time, OK or KO. It CALLS DIR3CAIB and CHANGES the local copy: run it only against an environment where that is acceptable. Script 61 is loaded with a few deliberate differences (demonstration data), so the first synchronization reports some of every kind: added, modified and removed. If DIR3CAIB can't be queried it answers 400 and the execution stays registered as KO with its reason; only one synchronization can run at a time. The id of the execution is saved in the collection variable admUnitSyncId, which the requests that follow use."
+							},
+							"response": []
+						},
+						{
+							"name": "Get last synchronization",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"var sync = pm.response.json();",
+											"pm.test(\"It is the synchronization that was just launched\", function () {",
+											"    pm.expect(String(sync.id)).to.eql(pm.collectionVariables.get(\"admUnitSyncId\"));",
+											"    pm.expect(sync.result).to.be.oneOf([\"RUNNING\", \"OK\", \"KO\"]);",
+											"    pm.expect(sync.startedAt).to.be.a(\"string\");",
+											"});",
+											"pm.test(\"It has an end time unless it is still running, and a reason only if it was KO\", function () {",
+											"    if (sync.result === \"RUNNING\") { pm.expect(sync.finishedAt).to.be.null; } else { pm.expect(sync.finishedAt).to.be.a(\"string\"); }",
+											"    if (sync.result === \"KO\") { pm.expect(sync.failureReason).to.be.a(\"string\").that.is.not.empty; } else { pm.expect(sync.failureReason).to.be.null; }",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/sync/last",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"sync",
+										"last"
+									]
+								},
+								"description": "INV_SUPER only. The synchronization that was launched last, whatever its result (RUNNING, OK or KO), with its start and end time, who launched it (MANUAL or AUTOMATED) and, if it was KO, the reason. It answers 204 if none has ever been launched. Run it after 'Synchronize administrative units', which is the one it finds."
+							},
+							"response": []
+						},
+						{
+							"name": "Get synchronization differences",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"It is a page of units\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.content).to.be.an(\"array\");",
+											"    pm.expect(body).to.have.property(\"totalElements\");",
+											"    pm.expect(body).to.have.property(\"totalPages\");",
+											"});",
+											"pm.test(\"Every difference says which unit it is about and what kind it is\", function () {",
+											"    pm.response.json().content.forEach(function (diff) {",
+											"        pm.expect(diff.unitCode).to.be.a(\"string\").that.is.not.empty;",
+											"        pm.expect(diff.unitName).to.be.a(\"string\").that.is.not.empty;",
+											"        pm.expect(diff.type).to.be.oneOf([\"ADDED\", \"REMOVED\", \"MODIFIED\"]);",
+											"        if (diff.type === \"MODIFIED\") { pm.expect(diff.field).to.be.oneOf([\"NAME\", \"NAME_COOFFICIAL\", \"PARENT_CODE\", \"LEVEL\", \"STATE\", \"VERSION\"]); }",
+											"        else { pm.expect(diff.field).to.be.null; pm.expect(diff.oldValue).to.be.null; pm.expect(diff.newValue).to.be.null; }",
+											"    });",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/sync/{{admUnitSyncId}}/differences?page=0&size=50",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"sync",
+										"{{admUnitSyncId}}",
+										"differences"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "50"
+										}
+									]
+								},
+								"description": "INV_SUPER only. The differences that the synchronization in the collection variable admUnitSyncId found, in the order they were found: a row per unit ADDED or REMOVED and a row per field MODIFIED (NAME, NAME_COOFFICIAL, PARENT_CODE, LEVEL, STATE, VERSION), with its old and new value. The page is empty if the local copy already matched DIR3CAIB."
+							},
+							"response": []
+						},
+						{
+							"name": "Get synchronization differences (modified only)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+											"pm.test(\"It is a page of units\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.content).to.be.an(\"array\");",
+											"    pm.expect(body).to.have.property(\"totalElements\");",
+											"    pm.expect(body).to.have.property(\"totalPages\");",
+											"});",
+											"pm.test(\"Every difference is a modification of a field, with a different value\", function () {",
+											"    pm.response.json().content.forEach(function (diff) {",
+											"        pm.expect(diff.type).to.eql(\"MODIFIED\");",
+											"        pm.expect(diff.field).to.be.a(\"string\");",
+											"        pm.expect(diff.oldValue).to.not.eql(diff.newValue);",
+											"    });",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/sync/{{admUnitSyncId}}/differences?type=MODIFIED&page=0&size=50",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"sync",
+										"{{admUnitSyncId}}",
+										"differences"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "MODIFIED"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "50"
+										}
+									]
+								},
+								"description": "INV_SUPER only. Only the differences of one kind: type is ADDED, REMOVED or MODIFIED. Here, the fields that changed in units that were already there."
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "4XX",
+					"item": [
+						{
+							"name": "Get administrative units (without session)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });",
+											"pm.test(\"Nothing of the units is leaked\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"\\\"content\\\"\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID=invalid-session"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit?page=0&size=20",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										}
+									]
+								},
+								"description": "With a session cookie that does not exist the server does not recognize the user and answers 401. The cookie is fixed in the header (it does not use sessionCookie) so the result does not depend on your login."
+							},
+							"response": []
+						},
+						{
+							"name": "Get administrative unit detail (without session)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });",
+											"pm.test(\"Nothing of the units is leaked\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"\\\"ancestors\\\"\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID=invalid-session"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/{{admUnitCode}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"{{admUnitCode}}"
+									]
+								},
+								"description": "No valid session: 401. The cookie is fixed in the header, so the result does not depend on your login."
+							},
+							"response": []
+						},
+						{
+							"name": "Get applications of a unit (without session)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });",
+											"pm.test(\"No application is leaked\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"\\\"content\\\"\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID=invalid-session"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/{{admUnitCode}}/applications",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"{{admUnitCode}}",
+										"applications"
+									]
+								},
+								"description": "No valid session: 401. The cookie is fixed in the header, so the result does not depend on your login."
+							},
+							"response": []
+						},
+						{
+							"name": "Get last synchronization (without session)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID=invalid-session"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/sync/last",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"sync",
+										"last"
+									]
+								},
+								"description": "No valid session: 401. The cookie is fixed in the header, so the result does not depend on your login."
+							},
+							"response": []
+						},
+						{
+							"name": "Get synchronization differences (without session)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });",
+											"pm.test(\"Nothing of the units is leaked\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"\\\"content\\\"\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID=invalid-session"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/sync/1/differences",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"sync",
+										"1",
+										"differences"
+									]
+								},
+								"description": "No valid session: 401. The cookie is fixed in the header, so the result does not depend on your login."
+							},
+							"response": []
+						},
+						{
+							"name": "Get administrative unit detail (unknown code)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+											"pm.test(\"It answers with the standard error payload\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.error).to.be.a(\"string\").that.is.not.empty;",
+											"    pm.expect(body.message).to.be.a(\"string\").that.is.not.empty;",
+											"});",
+											"pm.test(\"Nothing of the units is leaked\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"\\\"ancestors\\\"\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/NOT-A-UNIT",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"NOT-A-UNIT"
+									]
+								},
+								"description": "INV_SUPER session. No unit has that code: 400 with the standard error payload."
+							},
+							"response": []
+						},
+						{
+							"name": "Get synchronization differences (unknown synchronization)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+											"pm.test(\"It answers with the standard error payload\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.error).to.be.a(\"string\").that.is.not.empty;",
+											"    pm.expect(body.message).to.be.a(\"string\").that.is.not.empty;",
+											"});",
+											"pm.test(\"Nothing of the units is leaked\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"\\\"content\\\"\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/sync/999999999/differences?page=0&size=50",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"sync",
+										"999999999",
+										"differences"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "50"
+										}
+									]
+								},
+								"description": "INV_SUPER session. No synchronization has that id: 400 with the standard error payload."
+							},
+							"response": []
+						},
+						{
+							"name": "Get synchronization differences (invalid type)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+											"pm.test(\"It answers with the standard error payload\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.error).to.be.a(\"string\").that.is.not.empty;",
+											"    pm.expect(body.message).to.be.a(\"string\").that.is.not.empty;",
+											"});",
+											"pm.test(\"Nothing of the units is leaked\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"\\\"content\\\"\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/sync/{{admUnitSyncId}}/differences?type=DELETED",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"sync",
+										"{{admUnitSyncId}}",
+										"differences"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "DELETED"
+										}
+									]
+								},
+								"description": "INV_SUPER session. type is not one of ADDED, REMOVED or MODIFIED: 400, nothing is returned."
+							},
+							"response": []
+						},
+						{
+							"name": "Get synchronization differences (non-numeric id)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+											"pm.test(\"It answers with the standard error payload\", function () {",
+											"    var body = pm.response.json();",
+											"    pm.expect(body.error).to.be.a(\"string\").that.is.not.empty;",
+											"    pm.expect(body.message).to.be.a(\"string\").that.is.not.empty;",
+											"});",
+											"pm.test(\"Nothing of the units is leaked\", function () {",
+											"    pm.expect(pm.response.text()).to.not.include(\"\\\"content\\\"\");",
+											"});"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID={{sessionCookie}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/sync/abc/differences",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"sync",
+										"abc",
+										"differences"
+									]
+								},
+								"description": "INV_SUPER session. The id of the synchronization is not a number: 400, nothing is returned."
+							},
+							"response": []
+						},
+						{
+							"name": "Synchronize administrative units (without session)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test(\"Status code is 401\", function () { pm.response.to.have.status(401); });"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Cookie",
+										"value": "JSESSIONID=invalid-session"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/adm-unit/sync",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"adm-unit",
+										"sync"
+									]
+								},
+								"description": "No valid session: 401, and nothing is registered nor changed. The cookie is fixed in the header, so the result does not depend on your login."
+							},
+							"response": []
 						}
 					]
 				}

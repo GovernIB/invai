@@ -39,9 +39,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 		info = @Info(
 				title = "INVAI – API INTERNA",
 				description = "Servei de gestió de l'inventari d'aplicacions informàtiques de les Illes Balears (INVAI).",
-				version = "1.0.5"
+				version = "1.0.8"
 		),
-		servers = @Server(url = "/invaiback")
+		servers = @Server(url = "/invaiback/api")
 )
 public class InvaiBackApplication extends SpringBootServletInitializer {
 

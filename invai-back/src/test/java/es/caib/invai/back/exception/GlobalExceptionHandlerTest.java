@@ -7,12 +7,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.MessageSource;
 import org.springframework.core.MethodParameter;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -24,7 +26,9 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import jakarta.persistence.PersistenceException;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -262,7 +266,7 @@ class GlobalExceptionHandlerTest {
     void handleResourceNotFoundExceptions_noResourceFoundException_returns404WithGenericMessage() {
         when(messageSource.getMessage(eq("exception.resource.notfound"), eq(null), any(Locale.class)))
                 .thenReturn("Resource not found");
-        NoResourceFoundException ex = new NoResourceFoundException(org.springframework.http.HttpMethod.GET, "interna/");
+        NoResourceFoundException ex = new NoResourceFoundException(HttpMethod.GET, "interna/");
 
         ResponseEntity<ValidationErrorResponse> response = handler.handleResourceNotFoundExceptions(ex);
 
@@ -346,6 +350,33 @@ class GlobalExceptionHandlerTest {
         assertEquals(HttpStatus.UNSUPPORTED_MEDIA_TYPE, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals("The content type of the request is not supported", response.getBody().getMessage());
+    }
+
+    // --- handleMethodNotAllowedExceptions ---
+
+    @Test
+    void handleMethodNotAllowedExceptions_returns405WithTheAllowedMethodsAndWithoutLeakingTheDetail() {
+        when(messageSource.getMessage(eq("exception.request.methodnotallowed"), eq(null), any(Locale.class)))
+                .thenReturn("The HTTP method of the request is not allowed");
+        HttpRequestMethodNotSupportedException ex = new HttpRequestMethodNotSupportedException("GET", List.of("POST"));
+
+        ResponseEntity<ValidationErrorResponse> response = handler.handleMethodNotAllowedExceptions(ex);
+
+        assertEquals(HttpStatus.METHOD_NOT_ALLOWED, response.getStatusCode());
+        assertEquals(Set.of(HttpMethod.POST), response.getHeaders().getAllow());
+        assertNotNull(response.getBody());
+        assertEquals("The HTTP method of the request is not allowed", response.getBody().getMessage());
+    }
+
+    @Test
+    void handleMethodNotAllowedExceptions_withoutKnownMethods_stillReturns405WithoutAllowHeader() {
+        when(messageSource.getMessage(eq("exception.request.methodnotallowed"), eq(null), any(Locale.class)))
+                .thenReturn("The HTTP method of the request is not allowed");
+
+        ResponseEntity<ValidationErrorResponse> response = handler.handleMethodNotAllowedExceptions(new HttpRequestMethodNotSupportedException("GET"));
+
+        assertEquals(HttpStatus.METHOD_NOT_ALLOWED, response.getStatusCode());
+        assertEquals(Set.of(), response.getHeaders().getAllow());
     }
 
     // --- handleUnexpectedExceptions (catch-all) ---

@@ -82,7 +82,13 @@ public interface Constants {
     /**
      * Fallback literal name string assigned to system-driven historical lifecycle audit events.
      */
-    String SYSTEM_USER_FALLBACK = "SYSTEM";
+    String  SYSTEM_USER_FALLBACK = "SYSTEM";
+
+    /**
+     * Developer-facing message (not a message key) of the error raised when a background job of a user is created
+     * without the user's login authentication, which would turn it into a job of the system.
+     */
+    String MSG_JOB_USER_WITHOUT_LOGIN = "A job of a user needs the user's login authentication";
 
     /**
      * Server type lookup discriminator code identifying servers intended to host database engines.
@@ -133,6 +139,9 @@ public interface Constants {
 
     /** Client-facing message for a request whose Content-Type the resource does not accept (e.g. an upload that is not multipart/form-data). */
     String ERR_UNSUPPORTED_MEDIA_TYPE = "exception.request.unsupportedmediatype";
+
+    /** Client-facing message for a request whose HTTP method the resource does not accept (e.g. a GET on an endpoint that is a POST). */
+    String ERR_METHOD_NOT_ALLOWED = "exception.request.methodnotallowed";
 
     // --- 2. CATEGORY VALIDATIONS ---
     String VALIDATION_CATEGORY_NAME_ES_REQUIRED = "validation.category.nameEs.required";
@@ -366,6 +375,7 @@ public interface Constants {
     String ERR_APP_SOFFID_ROLES_UNAVAILABLE = "exception.application.soffidrolesunavailable";
     String ERR_DIR3AUDIT_SESSION = "exception.dir3audit.session";
     String ERR_DIR3AUDIT_SOFFID = "exception.dir3audit.soffid";
+    String ERR_DIR3AUDIT_SERVICE_ACCOUNT = "exception.dir3audit.serviceaccount";
     String ERR_APPLICATION_CODE_SIZE = "exception.application.codesize";
     String ERR_APPLICATION_NAME_OVERFLOW = "exception.application.name.overflow";
     String ERR_APPLICATION_PREFIX_OVERFLOW = "exception.application.prefix.overflow";
@@ -394,6 +404,9 @@ public interface Constants {
     String ERR_ADMUNIT_DIR3_UNAVAILABLE = "exception.admunit.dir3.unavailable";
     String ERR_ADMUNIT_NOT_FOUND = "exception.admunit.notfound";
     String ERR_ADMUNIT_ABOVE_DEPARTMENT_LEVEL = "exception.admunit.abovedepartmentlevel";
+    String ERR_ADMUNIT_SYNC_IN_PROGRESS = "exception.admunit.sync.inprogress";
+    String ERR_ADMUNIT_SYNC_FAILED = "exception.admunit.sync.failed";
+    String ERR_ADMUNIT_SYNC_NOT_FOUND = "exception.admunit.sync.notfound";
 
     // --- COMMISSION ERRORS ---
     String ERR_COMMISSION_ACTIVE = "exception.commission.active";
@@ -451,6 +464,9 @@ public interface Constants {
     String ERR_APP_SECURITY_NOT_ACTIVE = "exception.appsecurity.notactive";
     String ERR_APP_SECURITY_NOT_FOUND = "exception.appsecurity.notfound";
     String ERR_APP_SECURITY_ALREADY_EXISTS = "exception.appsecurity.alreadyexists";
+
+    // --- REPORT ERRORS ---
+    String ERR_REPORT_UNKNOWN_COLUMN = "exception.report.unknowncolumn";
 
     // --- APPLICATION ACCESSIBILITY ERRORS ---
     String ERR_APP_ACCESSIBILITY_NOT_ACTIVE = "exception.appaccessibility.notactive";

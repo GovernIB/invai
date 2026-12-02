@@ -29,6 +29,18 @@ public interface Dir3BackgroundAuditService {
     Dir3MismatchAuditStatusOutputDTO start(String startedBy);
 
     /**
+     * Launches the audit in the background on behalf of the system, for the scheduler: there is no user, so
+     * the changes are attributed to the system and the calls to {@code invai-api-interna} carry the token of
+     * the integration account. Like {@link #start}, it returns immediately and starts nothing if an audit is
+     * already running. If the integration account can't get a token, the audit ends {@code FAILED} with the
+     * reason, which is read with {@link #getStatus()}.
+     *
+     * @return the status of the audit that is running (just started, or already in progress)
+     * @since 1.0.8
+     */
+    Dir3MismatchAuditStatusOutputDTO startScheduled();
+
+    /**
      * @return the progress of the running audit, or the outcome of the last one; {@code IDLE} if
      * none has been launched since the application started
      */

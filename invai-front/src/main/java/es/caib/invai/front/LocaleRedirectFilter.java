@@ -23,14 +23,14 @@ public class LocaleRedirectFilter implements Filter {
         var isLocalized = false;
 
         for (String locale : SUPPORTED_LOCALES) {
-            if (path.startsWith("/invaifront/" + locale + "/")) {
+            if (path.startsWith("/invaiback/" + locale + "/")) {
                 isLocalized = true;
                 break;
             }
         }
 
         if (!isLocalized) {
-            httpResponse.sendRedirect("/invaifront/ca/");
+            httpResponse.sendRedirect("/invaiback/ca/");
         } else {
             chain.doFilter(request, response);
         }

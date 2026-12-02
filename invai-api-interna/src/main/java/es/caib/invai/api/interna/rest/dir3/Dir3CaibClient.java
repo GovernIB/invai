@@ -41,7 +41,18 @@ public class Dir3CaibClient {
     private Dir3CaibConfig dir3CaibConfig;
 
     /**
-     * Fetches the full, flattened tree of organizational units under the given root code.
+     * A date older than any unit. DIR3CAIB only returns the valid units (state {@code V}) when it is not
+     * given a date of update, and it does not filter by state when it is given one: it selects the units
+     * imported after the date of update, and drops those whose date of extinction or annulment is before
+     * the date of synchronization. With both dates this old nothing is left out.
+     */
+    private static final String ALL_STATES_SINCE = "1900-01-01";
+
+    /**
+     * Fetches the full, flattened tree of organizational units under the given root code, in every
+     * state: valid ({@code V}), extinct ({@code E}), annulled ({@code A}) and transitory ({@code T}).
+     * Each unit carries its own state in {@code codigoEstadoEntidad}. The root unit can come back more
+     * than once, identical, so callers must take a unit once per code.
      *
      * @param rootCode   the root unit's code
      * @param coOfficial whether to prefer the co-official denomination when one exists
@@ -54,6 +65,8 @@ public class Dir3CaibClient {
                     .uri(uriBuilder -> uriBuilder.path(dir3CaibConfig.getTreePath())
                             .queryParam("codigo", rootCode)
                             .queryParam("denominacionCooficial", coOfficial)
+                            .queryParam("fechaActualizacion", ALL_STATES_SINCE)
+                            .queryParam("fechaSincronizacion", ALL_STATES_SINCE)
                             .build())
                     .retrieve()
                     .toEntity(new ParameterizedTypeReference<List<UnidadRest>>() {

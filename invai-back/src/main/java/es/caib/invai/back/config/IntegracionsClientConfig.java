@@ -11,6 +11,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.reactive.function.client.ClientRequest;
 import org.springframework.web.reactive.function.client.ExchangeFilterFunction;
+import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.netty.http.client.HttpClient;
 
@@ -25,7 +26,9 @@ import java.util.Objects;
  * Requests made inside an authenticated HTTP request carry the user's token. Background jobs
  * (identified by a {@link BackgroundJobAuthentication} on their thread) have no session, so they
  * carry the access token of the user who launched them, renewed as it expires (see
- * {@link UserSessionTokenProvider}). Anything else is sent without credentials and rejected by
+ * {@link UserSessionTokenProvider}). Scheduled jobs (a {@link BackgroundJobAuthentication#ofSystem
+ * system} one) have no user at all, so they carry the token of the integration account (see
+ * {@link ServiceAccountTokenProvider}). Anything else is sent without credentials and rejected by
  * the callee.
  * </p>
  *
@@ -37,6 +40,9 @@ public class IntegracionsClientConfig {
     /** Base URL of the {@code invai-api-interna} module. */
     @Value("${es.caib.invai.integracions.base-url}")
     private String baseUrl;
+
+    /** Most bytes of an answer that the client buffers: 4 MB, to fit the whole tree of units. */
+    static final int MAX_IN_MEMORY_SIZE_BYTES = 4 * 1024 * 1024;
 
     /** Maximum time, in seconds, to connect to {@code invai-api-interna}. */
     @Value("${es.caib.invai.integracions.connect-timeout-seconds}")
@@ -55,6 +61,10 @@ public class IntegracionsClientConfig {
     @Autowired
     private UserSessionTokenProvider userSessionTokenProvider;
 
+    /** Source of the integration account's token, used by scheduled jobs. */
+    @Autowired
+    private ServiceAccountTokenProvider serviceAccountTokenProvider;
+
     /**
      * Builds the {@link WebClient} used by {@code SoffidClient}/{@code Dir3CaibClient}/
      * {@code DataApiClient}, pre-configured with the {@code invai-api-interna} base URL, explicit
@@ -71,15 +81,31 @@ public class IntegracionsClientConfig {
         return WebClient.builder()
                 .baseUrl(baseUrl)
                 .clientConnector(new ReactorClientHttpConnector(httpClient))
+                .exchangeStrategies(exchangeStrategies())
                 .filter(bearerTokenFilter())
+                .build();
+    }
+
+    /**
+     * Raises the limit of what the client buffers from an answer, which is 256 KB by default. The tree
+     * of organizational units that {@code invai-api-interna} returns for the synchronization (every unit,
+     * in every state) is over 1 MB of JSON, and with the default limit the answer is cut off. It is the
+     * same limit that {@code invai-api-interna} applies to what it reads from DIR3CAIB.
+     *
+     * @return the strategies with the raised in-memory limit
+     */
+    ExchangeStrategies exchangeStrategies() {
+        return ExchangeStrategies.builder()
+                .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(MAX_IN_MEMORY_SIZE_BYTES))
                 .build();
     }
 
     /**
      * Adds an {@code Authorization: Bearer} header to every outbound request so
      * {@code invai-api-interna} can validate it against the same {@code jwk-set-uri}: the current
-     * session's OIDC ID token for a user request, or the launching user's access token (renewed
-     * when about to expire) when the calling thread runs a background job. Leaves the request
+     * session's OIDC ID token for a user request, the launching user's access token (renewed
+     * when about to expire) when the calling thread runs a background job, or the integration
+     * account's access token when it runs a scheduled job. Leaves the request
      * untouched otherwise, letting the callee reject it as unauthenticated.
      *
      * @return the configured {@link ExchangeFilterFunction}
@@ -88,9 +114,11 @@ public class IntegracionsClientConfig {
         return (request, next) -> {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             if (auth instanceof BackgroundJobAuthentication job) {
-                String userToken = userSessionTokenProvider.getAccessToken(job.getUserAuthentication());
+                String jobToken = job.isSystem()
+                        ? serviceAccountTokenProvider.getAccessToken()
+                        : userSessionTokenProvider.getAccessToken(job.getUserAuthentication());
                 ClientRequest authorized = ClientRequest.from(request)
-                        .headers(headers -> headers.setBearerAuth(userToken))
+                        .headers(headers -> headers.setBearerAuth(jobToken))
                         .build();
                 return next.exchange(authorized);
             }

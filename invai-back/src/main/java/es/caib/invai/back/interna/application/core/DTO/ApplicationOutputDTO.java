@@ -1,6 +1,6 @@
 package es.caib.invai.back.interna.application.core.DTO;
 
-import es.caib.invai.back.interna.catalog.admUnit.DTO.AdmUnitOutputDTO;
+import es.caib.invai.back.interna.admUnit.DTO.AdmUnitOutputDTO;
 import es.caib.invai.back.interna.maintenance.general.category.DTO.CategoryOutputDTO;
 import es.caib.invai.back.interna.maintenance.general.field.DTO.FieldOutputDTO;
 import es.caib.invai.back.interna.maintenance.general.systemType.DTO.SystemTypeOutputDTO;

@@ -39,6 +39,15 @@ public interface ApplicationService {
     Page<ApplicationOutputDTO> getAll(ApplicationCriteria criteria, Pageable pageable);
 
     /**
+     * Finds the identifiers of the applications that are incomplete: those where any tab is missing
+     * or has a required field left blank (the same rule {@code criteria.incomplete} filters by).
+     *
+     * @return the identifiers of the incomplete applications
+     * @since 1.0.8
+     */
+    List<Long> findIncompleteApplicationIds();
+
+    /**
      * Creates a new application record in the inventory based on the input data.
      * Performs uniqueness validations for both the code and the prefix.
      *

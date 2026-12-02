@@ -1,7 +1,7 @@
 package es.caib.invai.back.ejb.application.core;
 
 import es.caib.invai.back.exception.BusinessRuleException;
-import es.caib.invai.back.interna.catalog.admUnit.DTO.AdmUnitOutputDTO;
+import es.caib.invai.back.interna.admUnit.DTO.AdmUnitOutputDTO;
 import es.caib.invai.back.interna.application.core.DTO.ApplicationInputDTO;
 import es.caib.invai.back.interna.application.core.DTO.ApplicationDetailOutputDTO;
 import es.caib.invai.back.interna.application.core.DTO.ApplicationOutputDTO;
@@ -35,7 +35,7 @@ import es.caib.invai.back.service.facade.application.security.risk.AppSecurityRi
 import es.caib.invai.back.service.facade.application.security.webContext.AppWebContextService;
 import es.caib.invai.back.service.facade.application.system_database.database.AppDatabaseService;
 import es.caib.invai.back.service.facade.application.system_database.system.AppSystemService;
-import es.caib.invai.back.service.facade.catalog.admUnit.AdmUnitService;
+import es.caib.invai.back.service.facade.admUnit.AdmUnitService;
 import es.caib.invai.back.service.mapper.application.core.ApplicationMapper;
 import es.caib.invai.back.service.model.application.integration.core.AppIntegration;
 import es.caib.invai.back.service.model.catalog.status.StatusEnum;
@@ -260,11 +260,7 @@ public class ApplicationServiceFacadeBean implements ApplicationService {
 
         Boolean incompleteFilter = Objects.nonNull(criteria) ? criteria.getIncomplete() : null;
         if (Objects.nonNull(incompleteFilter)) {
-            List<Long> incompleteIds = applicationRepository.findAll(null, Pageable.unpaged()).stream()
-                    .map(Application::getId)
-                    .filter(this::isIncomplete)
-                    .toList();
-            criteria.setIncompleteApplicationIds(incompleteIds);
+            criteria.setIncompleteApplicationIds(findIncompleteApplicationIds());
         }
 
         Page<Application> domainPage = applicationRepository.findAll(criteria, pageable);
@@ -275,6 +271,16 @@ public class ApplicationServiceFacadeBean implements ApplicationService {
             dto.setAdmUnit(admUnitsByCode.get(application.getAdmUnitCode()));
             return dto;
         });
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @Transactional(readOnly = true)
+    public List<Long> findIncompleteApplicationIds() {
+        return applicationRepository.findAll(null, Pageable.unpaged()).stream()
+                .map(Application::getId)
+                .filter(this::isIncomplete)
+                .toList();
     }
 
     /**
@@ -353,7 +359,13 @@ public class ApplicationServiceFacadeBean implements ApplicationService {
         }
 
         Utils.sanitize(inputDTO);
-        admUnitService.validateAdmUnitCode(inputDTO.getAdmUnitCode());
+
+        // Only a new code is validated: an application whose unit was later removed or extinguished by a
+        // synchronization must still be editable while keeping that code.
+        String oldAdmUnitCode = existing.getAdmUnitCode();
+        if (!Objects.equals(oldAdmUnitCode, inputDTO.getAdmUnitCode())) {
+            admUnitService.validateAdmUnitCode(inputDTO.getAdmUnitCode());
+        }
 
         if (applicationRepository.existsByCodeAndIdNot(inputDTO.getCode(), id)) {
             throw new BusinessRuleException(Constants.ERR_CODE_OWNED_BY_OTHER);
@@ -362,7 +374,6 @@ public class ApplicationServiceFacadeBean implements ApplicationService {
             throw new BusinessRuleException(Constants.ERR_PREFIX_OWNED_BY_OTHER);
         }
 
-        String oldAdmUnitCode = existing.getAdmUnitCode();
         applicationMapper.updateModelFromInput(inputDTO, existing);
         Application updatedModel = applicationRepository.update(existing, id);
 

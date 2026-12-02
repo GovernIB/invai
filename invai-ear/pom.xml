@@ -4,7 +4,7 @@
     <parent>
         <groupId>es.caib.invai</groupId>
         <artifactId>invai</artifactId>
-        <version>1.0.7</version>
+        <version>1.0.8</version>
     </parent>
 
     <artifactId>invai-ear</artifactId>
@@ -59,7 +59,7 @@
                             <groupId>es.caib.invai</groupId>
                             <artifactId>invai-back</artifactId>
                             <bundleFileName>invai-back.war</bundleFileName>
-                            <contextRoot>/invaiback</contextRoot>
+                            <contextRoot>/invaiback/api</contextRoot>
                         </webModule>
                         <webModule>
                             <groupId>es.caib.invai</groupId>
@@ -70,7 +70,7 @@
                         <webModule>
                             <groupId>es.caib.invai</groupId>
                             <artifactId>invai-front</artifactId>
-                            <contextRoot>/invaifront</contextRoot>
+                            <contextRoot>/invaiback</contextRoot>
                             <bundleFileName>invai-front.war</bundleFileName>
                         </webModule>
                     </modules>
