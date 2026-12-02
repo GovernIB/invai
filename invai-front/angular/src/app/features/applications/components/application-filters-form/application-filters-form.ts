@@ -53,7 +53,8 @@ export interface ApplicationFilterLabels {
 export class ApplicationFiltersForm {
   form = input.required<ApplicationFiltersFormGroup>();
   labels = input.required<ApplicationFilterLabels>();
-  dir3 = input.required<AdministrativeUnitSearchState>();
+  // Without it there is no administrative unit filter: a list already bound to one unit omits it.
+  dir3 = input<AdministrativeUnitSearchState | null>(null);
   dir3Action = output<AdministrativeUnitSearchAction>();
   options = input<Partial<ApplicationSelectOptions> | null>(null);
   infrastructureOptions = input<Partial<ApplicationInfrastructureFilterOptions> | null>(null);

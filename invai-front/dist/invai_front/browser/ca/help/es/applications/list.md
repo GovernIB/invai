@@ -79,7 +79,7 @@ cambiar de página y elegir cuántas filas se ven (10 por defecto).
 
 ![Menú de acciones de una fila abierto, con las opciones Consultar y Editar](imgs/row-actions.webp)
 
-Para abrir una aplicación, haga doble clic en la fila, o sitúese en ella con <kbd>Tab</kbd> y pulse
+Para abrir una aplicación, haga un clic en la fila, o sitúese en ella con <kbd>Tab</kbd> y pulse
 <kbd>Intro</kbd>: se abre su ficha, en la pestaña **General**. Los tres puntos del final de la fila
 abren el menú de la aplicación:
 

@@ -111,6 +111,24 @@ describe('ApplicationSecuritySection', () => {
     15_000,
   );
 
+  it('sets the risk and measure dialog labels apart from their controls', () => {
+    state.editing.set(true);
+    for (const kind of ['risk', 'measure'] as const) {
+      harness().openCreateDialog(kind);
+      fixture.detectChanges();
+
+      const labels = Array.from(
+        document.querySelectorAll<HTMLLabelElement>('.application-security-dialog__form label'),
+      );
+      expect(labels).toHaveLength(3);
+      for (const label of labels) {
+        const style = getComputedStyle(label);
+        expect(style.display).toBe('block');
+        expect(style.marginBottom).toBe('0.25rem');
+      }
+    }
+  });
+
   it('applies filters from page zero, retains them on paging and cancels obsolete responses', () => {
     const component = fixture.componentInstance as unknown as {
       roleFilters: FormGroup;
@@ -165,6 +183,39 @@ describe('ApplicationSecuritySection', () => {
       }),
     );
     expect(component.roles().items).toEqual([]);
+  });
+
+  it('shows the applied role filters as chips and takes one out from the first page', () => {
+    const component = fixture.componentInstance as unknown as {
+      roleFilters: FormGroup;
+      applyRoleFilters(): void;
+      onPageChange(kind: string, event: object): void;
+    };
+    const service = TestBed.inject(ApplicationSecurityRolesService);
+    const chipTexts = () =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll('app-active-filters .active-filters__text'),
+      ).map((chip) => (chip as HTMLElement).textContent?.replace(/\s+/g, ' ').trim());
+    expect(chipTexts()).toEqual(['Sistema: weblogic']);
+
+    component.roleFilters.patchValue({ securityRoleName: ' INV_ ' });
+    component.applyRoleFilters();
+    component.onPageChange('role', { first: 10, rows: 10 });
+    fixture.detectChanges();
+    expect(chipTexts()).toEqual(['Codi: INV_', 'Sistema: weblogic']);
+
+    (
+      fixture.nativeElement.querySelector(
+        'app-active-filters button[aria-label="Treu el filtre Sistema: weblogic"]',
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(component.roleFilters.getRawValue()).toEqual({ securityRoleName: ' INV_ ', system: '' });
+    expect(service.getPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 0, securityRoleName: 'INV_', system: undefined }),
+    );
+    expect(chipTexts()).toEqual(['Codi: INV_']);
   });
 
   it('searches roles from the toolbar and reveals the code and system filters on demand', async () => {

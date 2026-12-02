@@ -15,6 +15,10 @@
   border-bottom: 2px solid transparent;
 }
 
+.application-detail-tab__icon {
+  font-size: 0.875rem;
+}
+
 .application-detail-tab--active {
   color: var(--p-primary-color, #2563eb);
   border-bottom-color: currentColor;

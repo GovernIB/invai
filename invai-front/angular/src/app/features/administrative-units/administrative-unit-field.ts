@@ -24,9 +24,10 @@ import { AdministrativeUnitSearchAction, AdministrativeUnitSearchState } from '.
         <label class="text-xs text-muted-color" [id]="inputId() + '-label'" [for]="inputId()">{{ label() }}</label>
         <ng-container [ngTemplateOutlet]="selectField" />
       }
+      <!-- Loading is shown and announced only in the open panel's footer; showing it here too
+           pushed the form down while the panel opened and announced it twice. -->
       <div [id]="inputId() + '-status'" aria-live="polite">
         @if (invalid()) { <p class="text-sm text-red-600 m-0">{{ requiredError }}</p> }
-        @if (state().loading()) { <p class="text-sm m-0">{{ loadingLabel }}</p> }
       </div>
     </div>
     <ng-template #selectField>

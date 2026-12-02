@@ -11,10 +11,13 @@ import { ApplicationStatusCode } from '../../applications.model';
 import { ApplicationDocumentStatusCatalogService } from '../../services/application-document-status-catalog.service';
 import { ApplicationDocumentationService } from '../../services/application-documentation.service';
 import { ApplicationsService } from '../../services/applications.service';
-import { documentationLabel } from '../detail/sections/documentation/application-documentation.utils';
+import {
+  documentationLabel,
+  sortCategoryOptionsByTab,
+} from '../detail/sections/documentation/application-documentation.utils';
 
 // Everything the document page needs: the document with its versions, its application, and the
-// categories and states it can be changed to. Only an active application lets a document that is
+// categories, in the order of the tabs of the application, and states it can be changed to. Only an active application lets a document that is
 // not deleted be changed; a document of another application is not found.
 @Injectable({ providedIn: 'root' })
 export class ApplicationDocumentDetailLoader {
@@ -43,7 +46,7 @@ export class ApplicationDocumentDetailLoader {
             canManage: application.status !== ApplicationStatusCode.INACTIVE && !document.deletedAt,
           },
           document,
-          categories: this.withDocumentCategory(categories, document),
+          categories: this.withDocumentCategory(sortCategoryOptionsByTab(categories), document),
           statuses,
         };
       }),

@@ -116,7 +116,7 @@ describe('ApplicationsTable', () => {
     const buttons = renderRows();
     const emit = vi.spyOn(fixture.componentInstance.onSelectAction, 'emit');
     buttons[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    buttons[0].querySelector('.pi')!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    buttons[0].querySelector('.pi')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(emit).not.toHaveBeenCalled();
     buttons[0].closest('tr')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     expect(emit).toHaveBeenCalledOnce();

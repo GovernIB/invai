@@ -15,6 +15,9 @@ export const CATEGORY_DELETE_SUCCESS_TITLE = $localize`Categoria eliminada`;
 export const CATEGORY_DELETE_SUCCESS_DETAIL = $localize`La categoria s'ha eliminat correctament.`;
 export const CATEGORY_SAVE_ERROR_DETAIL = $localize`No s'ha pogut desar la categoria.`;
 export const CATEGORY_DELETE_ERROR_DETAIL = $localize`No s'ha pogut eliminar la categoria.`;
+export const CATEGORY_RESTORE_SUCCESS_TITLE = $localize`Categoria restaurada`;
+export const CATEGORY_RESTORE_SUCCESS_DETAIL = $localize`La categoria s'ha restaurat correctament.`;
+export const CATEGORY_RESTORE_ERROR_DETAIL = $localize`No s'ha pogut restaurar la categoria.`;
 export const CATEGORY_DELETE_DIALOG_TITLE = $localize`Eliminar la categoria?`;
 export const CATEGORY_DELETE_DIALOG_MESSAGE = (name: string) =>
   $localize`Estàs a punt d'eliminar «${name}:categoryName:».`;

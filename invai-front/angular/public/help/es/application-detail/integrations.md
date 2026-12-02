@@ -21,7 +21,7 @@ En la ficha de la aplicación, elija la pestaña **Integraciones** (vea
 - Los tres puntos de cada fila, en edición: **Consultar**, **Editar** y **Dar de baja**.
 - **Vuelve a cargar las integraciones**: vuelve a intentar cargar los datos de la pestaña.
 
-En consulta, haga doble clic o pulse <kbd>Intro</kbd> en la fila para abrir **Consultar conexión**.
+En consulta, haga un clic o pulse <kbd>Intro</kbd> en la fila para abrir **Consultar conexión**.
 
 #### Tabla de resultados
 

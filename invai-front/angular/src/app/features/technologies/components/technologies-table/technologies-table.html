@@ -45,7 +45,7 @@
       <tr
         class="invai-table-consultable-row"
         tabindex="0"
-        (dblclick)="onRowActivate($event, TechnologyTableAction.View, rowData)"
+        (click)="onRowActivate($event, TechnologyTableAction.View, rowData)"
         (keydown.enter)="onRowActivate($event, TechnologyTableAction.View, rowData)"
       >
         @for (column of columns; track column.key) {

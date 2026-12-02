@@ -16,7 +16,7 @@
   (submitForm)="onSubmit()"
 >
   <form
-    class="invai-dialog-form-grid invai-grid grid-cols-1 gap-5 md:grid-cols-12"
+    class="application-security-dialog__form invai-dialog-form-grid invai-grid grid-cols-1 gap-5 md:grid-cols-12"
     [formGroup]="form()"
     (ngSubmit)="onSubmit()"
     novalidate
@@ -82,7 +82,11 @@
         }
       </div>
       <div class="md:col-span-4">
-        <span id="application-security-dialog-role-system-label">{{ labels.system }}</span>
+        <span
+          id="application-security-dialog-role-system-label"
+          class="application-security-dialog__label"
+          >{{ labels.system }}</span
+        >
         <p
           class="invai-form-static-value"
           aria-labelledby="application-security-dialog-role-system-label"
@@ -91,7 +95,11 @@
         </p>
       </div>
       <div class="md:col-span-8">
-        <span id="application-security-dialog-role-description-label">{{ labels.description }}</span>
+        <span
+          id="application-security-dialog-role-description-label"
+          class="application-security-dialog__label"
+          >{{ labels.description }}</span
+        >
         <p
           class="invai-form-static-value"
           aria-labelledby="application-security-dialog-role-description-label"

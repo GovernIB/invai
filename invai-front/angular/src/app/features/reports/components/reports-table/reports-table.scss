@@ -1,0 +1,106 @@
+app-reports-table {
+  display: block;
+
+  .invai-table-loading-container {
+    position: relative;
+  }
+
+  .invai-table-loading-shield {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    background: transparent;
+    cursor: progress;
+  }
+
+  .invai-table-refresh-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    overflow: hidden;
+    opacity: 0;
+    background: color-mix(in srgb, var(--p-primary-color) 18%, transparent);
+    animation: invai-table-indicator-show 0s linear 150ms forwards;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      width: 38%;
+      content: '';
+      background: var(--p-primary-color);
+      transform: translateX(-100%);
+      animation: invai-table-indicator-move 1.15s ease-in-out 150ms infinite;
+    }
+  }
+
+  .invai-scrollable-table {
+    .p-datatable-table {
+      min-width: 100%;
+    }
+
+    .p-datatable-thead > tr > th,
+    .p-datatable-tbody > tr > td {
+      white-space: normal;
+    }
+
+    .p-datatable-thead > tr > th {
+      vertical-align: middle;
+    }
+  }
+
+  .invai-table-header-content {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+
+    p-sorticon {
+      flex: 0 0 auto;
+      margin-left: auto;
+    }
+  }
+
+  .invai-table-header-label {
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .reports-table-list {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .invai-table-refresh-indicator::after {
+      width: 100%;
+      transform: none;
+      animation: none;
+    }
+
+    .invai-table-skeleton-row .p-skeleton::after {
+      animation: none;
+    }
+  }
+}
+
+@keyframes invai-table-indicator-show {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes invai-table-indicator-move {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(265%);
+  }
+}

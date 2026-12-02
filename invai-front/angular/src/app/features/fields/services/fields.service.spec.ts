@@ -1,10 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { SoftDeleteStatus } from '@models/soft-delete-status.model';
 
 import { FieldsService } from './fields.service';
 
-const FIELDS_URL = '/invaiback/field';
+const FIELDS_URL = '/invaiback/api/field';
 
 describe('FieldsService', () => {
   let service: FieldsService;
@@ -101,6 +102,57 @@ describe('FieldsService', () => {
     expect(secondResult).toHaveBeenCalledWith(
       expect.objectContaining({ content: [{ id: 2, name: 'Transversal' }] }),
     );
+  });
+
+  it('sends the filters, the status and the quick search as the back-end criteria', () => {
+    service
+      .getAll({
+        page: 0,
+        size: 10,
+        name: 'Dep',
+        nameEs: 'Dep ES',
+        statusId: SoftDeleteStatus.INACTIVE,
+        search: ' trans ',
+      })
+      .subscribe();
+
+    const request = httpTesting.expectOne((req) => req.url === FIELDS_URL);
+    const params = request.request.params;
+    expect(params.get('name')).toBe('Dep');
+    expect(params.get('nameEs')).toBe('Dep ES');
+    expect(params.get('statusId')).toBe('2');
+    expect(params.get('search')).toBe('trans');
+    expect(params.has('quickSearch')).toBe(false);
+    request.flush(page([]));
+  });
+
+  it('keeps the active and the inactive field pages apart in the cache', () => {
+    const inactiveResult = vi.fn();
+
+    service.getAll({ page: 0, size: 10, statusId: SoftDeleteStatus.ACTIVE }).subscribe();
+    httpTesting
+      .expectOne((req) => req.url === FIELDS_URL && req.params.get('statusId') === '1')
+      .flush(page([{ id: 1, name: 'Departamental' }]));
+
+    service
+      .getAll({ page: 0, size: 10, statusId: SoftDeleteStatus.INACTIVE })
+      .subscribe(inactiveResult);
+    httpTesting
+      .expectOne((req) => req.url === FIELDS_URL && req.params.get('statusId') === '2')
+      .flush(page([{ id: 2, name: 'Antic' }]));
+
+    expect(inactiveResult).toHaveBeenCalledWith(
+      expect.objectContaining({ content: [{ id: 2, name: 'Antic' }] }),
+    );
+  });
+
+  it('does not cache quick searches', () => {
+    service.getAll({ page: 0, size: 10, search: 'trans' }).subscribe();
+    service.getAll({ page: 0, size: 10, search: 'trans' }).subscribe();
+
+    const requests = httpTesting.match((req) => req.url === FIELDS_URL);
+    expect(requests).toHaveLength(2);
+    requests.forEach((request) => request.flush(page([])));
   });
 
   it('retries loading fields after a failed cached request', () => {
@@ -215,6 +267,26 @@ describe('FieldsService', () => {
     expect(refreshedResult).toHaveBeenCalledWith(
       expect.objectContaining({ content: [{ id: 1, name: 'B' }] }),
     );
+  });
+
+  it('reactivates a field and clears the cached pages', () => {
+    const result = vi.fn();
+    const refreshedResult = vi.fn();
+
+    service.getAll().subscribe();
+    httpTesting.expectOne(FIELDS_URL).flush(page([{ id: 1, name: 'A' }]));
+
+    service.reactivate(1).subscribe(result);
+    const request = httpTesting.expectOne(`${FIELDS_URL}/reactivate/1`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toBeNull();
+    request.flush({ id: 1, name: 'A', nameEs: 'A ES', deletedAt: null });
+
+    service.getAll().subscribe(refreshedResult);
+    httpTesting.expectOne(FIELDS_URL).flush(page([{ id: 1, name: 'A' }]));
+
+    expect(result).toHaveBeenCalledWith(expect.objectContaining({ id: 1, deletedAt: null }));
+    expect(refreshedResult).toHaveBeenCalledWith(expect.objectContaining({ totalElements: 1 }));
   });
 
   it('deletes a field', () => {

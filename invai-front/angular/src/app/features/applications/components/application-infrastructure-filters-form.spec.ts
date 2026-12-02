@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { searchFilterDesktopRows } from '@components/search-filters/search-filter-grid.testing';
 import { Select } from 'primeng/select';
 
 import {
@@ -38,6 +39,11 @@ describe('application infrastructure filter forms', () => {
       'application-servers-filter-environment',
       'application-servers-filter-server',
     ]);
+    expect(desktopRows(fixture)).toEqual([
+      [2, 4, 4, 2],
+      [4, 6, 2],
+    ]);
+    expectStatusLast(fixture, 'application-servers-filter-status');
   });
 
   it('renders accessible database catalog and status selectors', async () => {
@@ -69,8 +75,25 @@ describe('application infrastructure filter forms', () => {
       'application-databases-filter-environment',
       'application-databases-filter-database',
     ]);
+    expect(desktopRows(fixture)).toEqual([
+      [2, 4, 2, 4],
+      [2, 2, 2, 4, 2],
+    ]);
+    expectStatusLast(fixture, 'application-databases-filter-status');
   });
 });
+
+function desktopRows<TComponent>(fixture: ComponentFixture<TComponent>): number[][] {
+  return searchFilterDesktopRows((fixture.nativeElement as HTMLElement).querySelector('form')!);
+}
+
+function expectStatusLast<TComponent>(
+  fixture: ComponentFixture<TComponent>,
+  statusId: string,
+): void {
+  const form = (fixture.nativeElement as HTMLElement).querySelector('form')!;
+  expect(form.lastElementChild?.querySelector(`label[for="${statusId}"]`)).not.toBeNull();
+}
 
 function selects<TComponent>(fixture: ComponentFixture<TComponent>): Select[] {
   return fixture.debugElement

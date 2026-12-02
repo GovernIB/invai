@@ -1,0 +1,15 @@
+export const ADMINISTRATIVE_UNIT_DETAIL_TEXTS = {
+  fallbackTitle: $localize`:@@administrativeUnitDetailFallbackTitle:Unitat orgànica`,
+  loadError: $localize`:@@administrativeUnitDetailLoadError:No s'ha pogut carregar la unitat orgànica.`,
+  basicData: $localize`:@@administrativeUnitDetailBasicData:Dades bàsiques`,
+  code: $localize`:@@administrativeUnitDetailCode:Codi`,
+  name: $localize`:@@administrativeUnitDetailName:Denominació`,
+  state: $localize`:@@administrativeUnitDetailState:Estat`,
+  hierarchy: $localize`:@@administrativeUnitDetailHierarchy:Jerarquia`,
+  level: $localize`:@@administrativeUnitDetailLevel:Nivell jeràrquic`,
+  department: $localize`:@@administrativeUnitDetailDepartment:Unitat orgànica arrel`,
+  parent: $localize`:@@administrativeUnitDetailParent:Unitat orgànica superior`,
+  none: $localize`:@@administrativeUnitDetailNone:Cap`,
+  tree: $localize`:@@administrativeUnitDetailTree:Arbre d'unitats orgàniques`,
+  applications: $localize`:@@administrativeUnitDetailApplications:Aplicacions associades`,
+};

@@ -2,11 +2,12 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from './support/auth.fixture';
 import { apiUrl, expectApiJsonResponse, failApiRequest } from './support/http';
+import { dialogFooterButton } from './support/ui';
 
 // The audit checks every active application against Soffid for real, which takes a few seconds;
 // the page polls its status every 3 seconds.
 const POLL_INTERVAL_MS = 3000;
-const AUDIT_API = '/invaiback/application/dir3/check-all';
+const AUDIT_API = '/invaiback/api/application/dir3/check-all';
 const STATUS_API = `${AUDIT_API}/status`;
 const AUDIT_LABEL = 'Validar DIR3 de totes';
 const AUDITING = /^Validant DIR3/;
@@ -36,7 +37,7 @@ async function openList(page: Page): Promise<AuditRequests> {
     const method = request.method();
     if (url.pathname === AUDIT_API && method === 'PUT') requests.starts++;
     else if (url.pathname === STATUS_API && method === 'GET') requests.statusReads++;
-    else if (url.pathname === '/invaiback/application' && method === 'GET') {
+    else if (url.pathname === '/invaiback/api/application' && method === 'GET') {
       requests.listRequests.push(url);
     }
   });
@@ -238,7 +239,7 @@ test('leaves a structured 400 on launch to the server error dialog only', async 
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('alert')).toHaveText('La sessió no es pot renovar.');
   await expect(toast(page)).toHaveCount(0);
-  await dialog.getByRole('button', { name: "Tanca el missatge d'error" }).click();
+  await dialogFooterButton(dialog, "Tanca el missatge d'error").click();
   await expect(dialog).toBeHidden();
 
   await expect(auditButton(page)).toHaveAccessibleName(AUDIT_LABEL);

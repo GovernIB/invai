@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SectionActionsComponent } from './section-actions.component';
@@ -225,5 +226,29 @@ describe('SectionActionsComponent', () => {
     expect(buttons.indexOf(email!)).toBeLessThan(buttons.indexOf(add!));
     email!.click();
     expect(emitted).toHaveBeenCalledOnce();
+  });
+
+  it('puts the buttons a list projects before its own, in the same group', async () => {
+    @Component({
+      imports: [SectionActionsComponent],
+      template: `
+        <app-section-actions>
+          <button before-buttons type="button" aria-label="Desplega tots els grups">+</button>
+        </app-section-actions>
+      `,
+    })
+    class HostComponent {}
+
+    const host = TestBed.createComponent(HostComponent);
+    host.detectChanges();
+    await host.whenStable();
+
+    const buttons = [
+      ...(host.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
+        '.section-actions__buttons button',
+      ),
+    ].map((button) => button.getAttribute('aria-label'));
+    expect(buttons[0]).toBe('Desplega tots els grups');
+    expect(buttons).toContain('Afegeix');
   });
 });

@@ -3,7 +3,7 @@ import type { BrowserContext, Page } from '@playwright/test';
 
 const canonicalAppOrigin = 'https://invai.plexus.services';
 const apiSessionCookieName = 'JSESSIONID';
-const apiSessionCookiePath = '/invaiback';
+const apiSessionCookiePath = '/invaiback/api';
 const authMePath = `${apiSessionCookiePath}/auth/me`;
 const idpNavigationTimeout = 60_000;
 

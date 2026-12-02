@@ -75,7 +75,7 @@
           },
           {
             "label": "Dades",
-            "icon": "pi pi-database",
+            "icon": "pi pi-table",
             "document": "application-detail/data.md"
           },
           {
@@ -185,7 +185,7 @@
       },
       {
         "label": "Integracions",
-        "icon": "pi pi-sitemap",
+        "icon": "pi pi-share-alt",
         "document": "maintenances/integrations.md"
       },
       {

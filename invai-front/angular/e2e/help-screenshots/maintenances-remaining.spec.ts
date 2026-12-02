@@ -64,7 +64,7 @@ for (const capture of [true, false]) {
   test(`${capture ? 'captures' : 'validates'} document category detail`, async ({ page }) => {
     test.setTimeout(120_000);
     const locale = await openApp(page);
-    const api = '/invaiback/documentation/category';
+    const api = '/invaiback/api/documentation/category';
     const category = await expectApiJsonResponse<{ id: number }>(await page.request.post(apiUrl(page, api), {
       data: { name: 'Manuals (exemple)', nameEs: 'Manuales (ejemplo)', parentId: null },
     }), 'create disposable help category');

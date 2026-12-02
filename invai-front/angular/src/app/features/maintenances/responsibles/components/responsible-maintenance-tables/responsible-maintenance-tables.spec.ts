@@ -29,12 +29,12 @@ describe('ResponsibleCompaniesTable', () => {
     fixture.detectChanges();
   });
 
-  it('opens consultation on double click and Enter', () => {
+  it('opens consultation on a single click and Enter', () => {
     const actions: number[] = [];
     fixture.componentInstance.onSelectAction.subscribe(({ action }) => actions.push(action));
     const row = fixture.nativeElement.querySelector('tbody tr') as HTMLTableRowElement;
 
-    row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    row.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 
     expect(actions).toEqual([
@@ -48,7 +48,7 @@ describe('ResponsibleCompaniesTable', () => {
     fixture.componentInstance.onSelectAction.subscribe(({ action }) => actions.push(action));
     const button = fixture.nativeElement.querySelector('tbody button') as HTMLButtonElement;
 
-    button.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 
     expect(actions).toEqual([]);

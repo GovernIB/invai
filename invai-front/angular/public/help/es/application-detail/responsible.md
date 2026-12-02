@@ -29,8 +29,8 @@ En el panel **Autorizados**:
 
 Los tres puntos de cada fila abren el menú del registro:
 
-- **Consultar**: muestra todos los datos de la persona en una ventana. También se abre con doble
-  clic o con <kbd>Intro</kbd> en la fila.
+- **Consultar**: muestra todos los datos de la persona en una ventana. También se abre con un clic
+  o con <kbd>Intro</kbd> en la fila.
 - **Editar** y **Dar de baja**, en edición.
 - **Confirmar discrepancia DIR3**, en edición, para un responsable de personal CAIB con el DIR3
   pendiente de validar.

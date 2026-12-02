@@ -19,8 +19,16 @@ class HostComponent {
 
   constructor() {
     resetDocumentCategoryPermissionsForm(fb, this.form, [
-      { roleId: 1, roleName: 'Administració funcional', read: true, upload: true, modify: true, delete: true },
+      {
+        roleId: 1,
+        roleName: 'Administració funcional',
+        read: true,
+        upload: true,
+        modify: true,
+        delete: true,
+      },
       { roleId: 4, roleName: 'Consulta', read: true, upload: false, modify: false, delete: false },
+      { roleId: 9, roleName: 'INV_SUPER', read: true, upload: true, modify: true, delete: true },
     ]);
   }
 }
@@ -112,6 +120,15 @@ describe('DocumentCategoryPermissionsTable', () => {
     expect(checkboxes.every((input) => input.disabled)).toBe(true);
   });
 
+  it('leaves INV_SUPER, which has every permission, out of the table but keeps it in the form', () => {
+    expect(
+      [...root().querySelectorAll('tbody th[scope="row"]')].map((th) => th.textContent?.trim()),
+    ).toEqual(['Administració funcional', 'Consulta']);
+    expect(root().textContent).not.toContain('INV_SUPER');
+    expect(host.form.length).toBe(3);
+    expect(host.form.at(2).getRawValue()).toMatchObject({ roleName: 'INV_SUPER', delete: true });
+  });
+
   it('stripes the rows', () => {
     expect(root().querySelector('p-table')?.classList).toContain('p-datatable-striped');
   });
@@ -121,7 +138,9 @@ describe('DocumentCategoryPermissionsTable', () => {
     await render();
 
     const cell = root().querySelector('tbody td')!;
-    expect(cell.textContent?.trim()).toBe("Cap rol de l'aplicació té permisos en aquesta categoria.");
+    expect(cell.textContent?.trim()).toBe(
+      "Cap rol de l'aplicació té permisos en aquesta categoria.",
+    );
     expect(cell.getAttribute('colspan')).toBe('6');
     expect(root().querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
   });

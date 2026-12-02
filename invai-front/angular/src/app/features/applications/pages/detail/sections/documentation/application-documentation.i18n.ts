@@ -33,6 +33,9 @@ export const APPLICATION_ATTACHMENTS_TEXTS = {
   documentTypeFilter: $localize`:@@applicationAttachmentsFilterDocumentType:Tipus de document`,
   categoryFilter: $localize`:@@applicationAttachmentsFilterCategory:Categoria`,
   subcategoryFilter: $localize`:@@applicationAttachmentsFilterSubcategory:Subcategoria`,
+  withoutSubcategory: $localize`:@@applicationAttachmentsWithoutSubcategory:Sense subcategoria`,
+  expandAllGroups: $localize`:@@applicationAttachmentsExpandAllGroups:Desplega tots els grups d'adjunts`,
+  collapseAllGroups: $localize`:@@applicationAttachmentsCollapseAllGroups:Plega tots els grups d'adjunts`,
   caption: $localize`:@@applicationAttachmentsCaption:Adjunts de l'aplicació`,
   empty: $localize`:@@applicationAttachmentsEmpty:No hi ha cap adjunt.`,
   rowActions: (title: string) =>

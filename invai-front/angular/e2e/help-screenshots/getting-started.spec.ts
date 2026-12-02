@@ -72,22 +72,17 @@ test('the header, with example data for the user', async ({ page }) => {
   );
 });
 
-test('the side menu with the submenu of the maintenances open', async ({ page }) => {
+test('the side menu with the sections of the maintenances open', async ({ page }) => {
   const locale = await openApp(page);
   const sidebar = page.getByRole('navigation', { name: uiText(locale, 'Navegació lateral') });
 
-  // The item and its link share the name; the link is what opens the submenu.
-  await sidebar
-    .locator('a[aria-haspopup="true"]')
-    .filter({ hasText: uiText(locale, 'Manteniments') })
-    .click();
-  const submenu = sidebar.locator('.p-tieredmenu-submenu');
-  await expect(submenu).toBeVisible();
-  // The submenu opens over the page; without the page behind, the image shows only the menu.
-  await page.addStyleTag({ content: 'main { visibility: hidden; }' });
+  const maintenances = sidebar.getByRole('button', { name: uiText(locale, 'Manteniments') });
+  await maintenances.click();
+  await expect(maintenances).toHaveAttribute('aria-expanded', 'true');
+  await expect(sidebar.locator('.sidebar-submenu')).toBeVisible();
 
   await saveHelpImage(page, sidebar, locale, 'getting-started/imgs/sidebar.webp', {
-    area: [sidebar.locator('button').first(), sidebar.locator('.p-tieredmenu-root-list'), submenu],
+    area: [sidebar.locator('button').first(), sidebar.locator('.sidebar-menu')],
     margin: 8,
   });
 });

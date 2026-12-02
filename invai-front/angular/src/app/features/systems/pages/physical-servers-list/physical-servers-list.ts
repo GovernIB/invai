@@ -70,6 +70,12 @@ import {
   PHYSICAL_SERVERS_SAVE_ERROR_DETAIL,
   PHYSICAL_SERVERS_SERVER_TYPE_LOAD_ERROR_DETAIL,
 } from './physical-servers-list.i18n';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
+import { ActiveFilterField } from '@models/active-filter.model';
+import { ActiveFiltersState } from '@shared/classes/active-filters-state';
+import { fnOptionsFilterFormat, fnSoftDeleteStatusFilterField } from '@shared/utils/active-filters.utils';
+import { PHYSICAL_SERVER_FILTER_LABELS } from '../../components/physical-server-filters-form/physical-server-filters-form';
+import { PhysicalServerFiltersFormControls } from '../../forms/physical-server-filters-form.factory';
 
 const DEFAULT_PAGE_SIZE = 10;
 const QUICK_SEARCH_DEBOUNCE_MS = 400;
@@ -78,6 +84,7 @@ const QUICK_SEARCH_DEBOUNCE_MS = 400;
   standalone: true,
   selector: 'app-physical-servers-list',
   imports: [
+    ActiveFiltersComponent,
     ConfirmationDialogComponent,
     InfrastructureTable,
     PhysicalServerDialog,
@@ -145,9 +152,24 @@ export class PhysicalServersList implements OnInit {
   };
   private appliedFilters = this.filtersForm.getRawValue();
   private appliedStatusFilter = this.appliedFilters.status;
+  private readonly ACTIVE_FILTER_FIELDS: ActiveFilterField<keyof PhysicalServerFiltersFormControls>[] = [
+    { key: 'name', label: PHYSICAL_SERVER_FILTER_LABELS.name },
+    {
+      key: 'environmentId',
+      label: PHYSICAL_SERVER_FILTER_LABELS.environment,
+      format: fnOptionsFilterFormat(() => this.environmentOptions(), 'id'),
+    },
+    fnSoftDeleteStatusFilterField(PHYSICAL_SERVER_FILTER_LABELS.status),
+  ];
+  private readonly activeFilters = new ActiveFiltersState(
+    () => this.ACTIVE_FILTER_FIELDS,
+    this.locale,
+  );
+  protected readonly activeFilterChips = this.activeFilters.chips;
   private readonly quickSearchChanges = new Subject<string>();
 
   ngOnInit(): void {
+    this.activeFilters.apply(this.appliedFilters);
     this.selectedColumns.set([...this.columns]);
     this.synchronizeStatusColumnSelection(true);
     this.observeQuickSearch();
@@ -162,10 +184,16 @@ export class PhysicalServersList implements OnInit {
 
   protected onFilterSearch(): void {
     this.appliedFilters = this.filtersForm.getRawValue();
+    this.activeFilters.apply(this.appliedFilters);
     this.synchronizeStatusColumnSelection();
     this.selectedFilters.set(fnCountSelectedFilters(this.filtersForm));
     this.resetPage();
     this.refresh();
+  }
+
+  /** Takes a filter out with its chip: clears its field and searches again. */
+  protected onRemoveFilter(key: string): void {
+    if (this.activeFilters.clear(this.filtersForm, key)) this.onFilterSearch();
   }
 
   protected onPageChange(event: TableLazyLoadEvent): void {
@@ -177,6 +205,7 @@ export class PhysicalServersList implements OnInit {
   protected reset(): void {
     this.filtersForm.reset();
     this.appliedFilters = this.filtersForm.getRawValue();
+    this.activeFilters.apply(this.appliedFilters);
     this.synchronizeStatusColumnSelection(true);
     this.quickSearchTerm = '';
     this.selectedFilters.set(1);
@@ -539,6 +568,7 @@ export class PhysicalServersList implements OnInit {
   private resetAfterMutation(): void {
     this.filtersForm.reset();
     this.appliedFilters = this.filtersForm.getRawValue();
+    this.activeFilters.apply(this.appliedFilters);
     this.synchronizeStatusColumnSelection(true);
     this.quickSearchTerm = '';
     this.selectedFilters.set(1);

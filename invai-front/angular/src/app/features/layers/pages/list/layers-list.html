@@ -25,6 +25,9 @@
       <app-layer-filters-form [form]="filtersForm" [labels]="filterLabels" />
     </app-search-filters>
   }
+
+  <app-active-filters [chips]="activeFilterChips()" (remove)="onRemoveFilter($event)" />
+
   <app-layers-table
     [columns]="sortedSelectedColumns()"
     [first]="tableFirst()"

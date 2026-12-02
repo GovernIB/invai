@@ -15,8 +15,12 @@ const STATUSES = [{ id: 1, code: 'ACTIVE', name: 'Vigent', nameEs: 'Vigente' }];
 describe('ApplicationDocumentDetailLoader', () => {
   let document: ApplicationDocument;
   let application: { code: string | null; name: string | null; status: ApplicationStatusCode | null };
+  const getActiveCategoryTree = vi.fn();
 
   beforeEach(() => {
+    getActiveCategoryTree
+      .mockReset()
+      .mockReturnValue(of([{ id: 1, label: 'Tècnica', subcategories: [{ id: 12, label: 'API' }] }]));
     document = {
       id: 9,
       applicationId: 7,
@@ -33,14 +37,7 @@ describe('ApplicationDocumentDetailLoader', () => {
         { provide: LOCALE_ID, useValue: 'ca' },
         { provide: ApplicationDocumentationService, useValue: { getDocument: vi.fn(() => of(document)) } },
         { provide: ApplicationsService, useValue: { getById: vi.fn(() => of(application)) } },
-        {
-          provide: DocumentCategoryCatalogService,
-          useValue: {
-            getActiveCategoryTree: vi.fn(() =>
-              of([{ id: 1, label: 'Tècnica', subcategories: [{ id: 12, label: 'API' }] }]),
-            ),
-          },
-        },
+        { provide: DocumentCategoryCatalogService, useValue: { getActiveCategoryTree } },
         { provide: ApplicationDocumentStatusCatalogService, useValue: { getAll: vi.fn(() => of(STATUSES)) } },
       ],
     });
@@ -56,6 +53,22 @@ describe('ApplicationDocumentDetailLoader', () => {
     expect(detail.categories[0].subcategories).toEqual([
       { id: 12, label: 'API' },
       { id: 11, label: 'Manuals' },
+    ]);
+  });
+
+  it('offers the categories in the order of the tabs of the application', async () => {
+    getActiveCategoryTree.mockReturnValue(
+      of([
+        { id: 1, label: 'Tècnica', subcategories: [{ id: 12, label: 'API' }] },
+        { id: 23, label: 'Seguretat', subcategories: [] },
+        { id: 18, label: 'Responsables', subcategories: [] },
+      ]),
+    );
+
+    expect((await load()).categories.map(({ label }) => label)).toEqual([
+      'Responsables',
+      'Seguretat',
+      'Tècnica',
     ]);
   });
 

@@ -20,7 +20,7 @@ import {
 } from '../applications.model';
 import { ApplicationsService } from './applications.service';
 
-const APPLICATION_URL = '/invaiback/application';
+const APPLICATION_URL = '/invaiback/api/application';
 
 const EXPECTED_APPLICATION: Application = {
   id: '7',
@@ -167,6 +167,27 @@ describe('ApplicationsService', () => {
     flushApplications(request);
 
     expect(result).toHaveBeenCalledWith([EXPECTED_APPLICATION]);
+  });
+
+  it('loads the applications of an administrative unit with the list filters, uncached', () => {
+    const result = vi.fn();
+    const params = { page: 1, size: 10, statusId: ApplicationStatus.ACTIVE, applicationName: 'inv' };
+
+    for (let call = 0; call < 2; call++) {
+      service.getAdministrativeUnitPage('A04019281', params).subscribe(result);
+      const request = httpTesting.expectOne(
+        (req) => req.url === '/invaiback/api/adm-unit/A04019281/applications',
+      );
+      expect(request.request.params.get('page')).toBe('1');
+      expect(request.request.params.get('statusId')).toBe(String(ApplicationStatus.ACTIVE));
+      expect(request.request.params.get('applicationName')).toBe('inv');
+      expect(request.request.params.has('admUnitCode')).toBe(false);
+      flushApplications(request);
+    }
+
+    expect(result).toHaveBeenLastCalledWith(
+      expect.objectContaining({ content: [EXPECTED_APPLICATION] }),
+    );
   });
 
   it('maps API status codes and missing application statuses to their numeric ids', () => {

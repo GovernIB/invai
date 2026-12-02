@@ -25,11 +25,15 @@ import {
 import { toResponsibleNamePageParams } from '../../responsibles.utils';
 import { ResponsibleCompaniesService } from '../../services/responsible-companies.service';
 import { ResponsibleMaintenanceListBase } from '../responsible-maintenance-list.base';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
+import { ActiveFilterField } from '@models/active-filter.model';
+import { fnSoftDeleteStatusFilterField } from '@shared/utils/active-filters.utils';
 
 @Component({
   selector: 'app-responsible-companies-list',
   standalone: true,
   imports: [
+    ActiveFiltersComponent,
     ConfirmationDialogComponent,
     ResponsibleCompaniesTable,
     ResponsibleNameDialog,
@@ -57,6 +61,11 @@ export class ResponsibleCompaniesList extends ResponsibleMaintenanceListBase<
     name: this.copy.name,
     status: this.commonCopy.status,
   };
+  protected override readonly ACTIVE_FILTER_FIELDS: ActiveFilterField<keyof ResponsibleCompanyFilters>[] = [
+    { key: 'nif', label: this.filterLabels.nif },
+    { key: 'name', label: this.filterLabels.name },
+    fnSoftDeleteStatusFilterField(this.filterLabels.status),
+  ];
 
   private readonly service = inject(ResponsibleCompaniesService);
 

@@ -6,10 +6,10 @@ import { ApplicationAccessibilityService } from './application-accessibility.ser
 import { ApplicationsService } from './applications.service';
 
 describe.each([
-  { name: 'application', url: '/invaiback/application', service: ApplicationsService },
+  { name: 'application', url: '/invaiback/api/application', service: ApplicationsService },
   {
     name: 'accessibility',
-    url: '/invaiback/application/accessibility',
+    url: '/invaiback/api/application/accessibility',
     service: ApplicationAccessibilityService,
   },
 ])('$name detail cache', ({ url, service: serviceType }) => {

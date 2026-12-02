@@ -20,7 +20,7 @@ export class CommissionsService extends BaseApiService {
         params: this.toHttpParams(params),
       });
 
-    if (params?.quickSearch?.trim()) return requestFactory();
+    if (params?.search?.trim()) return requestFactory();
 
     return cachedRequest(this._commissionsCache, this.pageCacheKey(params), requestFactory);
   }
@@ -41,6 +41,12 @@ export class CommissionsService extends BaseApiService {
     return this.http.delete<void>(this.url(id)).pipe(tap(() => this.clearCache()));
   }
 
+  reactivate(id: number): Observable<Commission> {
+    return this.http
+      .put<Commission>(this.url('reactivate', id), null)
+      .pipe(tap(() => this.clearCache()));
+  }
+
   clearCache(): void {
     this._commissionsCache.clear();
   }
@@ -50,7 +56,7 @@ export class CommissionsService extends BaseApiService {
 
     let httpParams = toPageHttpParams(params) ?? new HttpParams();
     const criteria: Record<string, string | number | undefined> = {
-      quickSearch: params.quickSearch?.trim() || undefined,
+      search: params.search?.trim() || undefined,
       name: params.name,
       nameEs: params.nameEs,
       expedientNumber: params.expedientNumber,

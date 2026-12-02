@@ -69,7 +69,7 @@ export const MAINTENANCE_TABS: MaintenanceTab[] = [
   },
   {
     id: 'maintenance-integrations',
-    icon: PrimeIcons.SITEMAP,
+    icon: PrimeIcons.SHARE_ALT,
     label: MAINTENANCES_ROUTES_LABELS.INTEGRATIONS,
     path: MAINTENANCES_ROUTES_LOC.INTEGRATIONS,
     routerLink: `/${MAINTENANCES_ROUTES_LOC.BASE}/${MAINTENANCES_ROUTES_LOC.INTEGRATIONS}`,

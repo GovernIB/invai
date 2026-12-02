@@ -39,7 +39,7 @@ function accessibilityCase(copy: AccessibilityResourceCopy): NamedResourceCase {
     route: ACCESSIBILITY_ROUTE,
     panelId: copy.panelId,
     title: copy.title,
-    apiPath: `/invaiback/${copy.key}`,
+    apiPath: `/invaiback/api/${copy.key}`,
     idPrefix: `accessibility-${copy.key}`,
     bilingual: true,
     singular,

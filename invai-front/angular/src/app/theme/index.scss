@@ -53,6 +53,43 @@ textarea.invai-form-readonly-control[readonly] {
   border-color: var(--p-textarea-invalid-border-color, var(--p-red-500));
 }
 
+/*
+ * Quill draws its colour swatches 16px wide with 4px between them, below the 24px target size of
+ * WCAG 2.5.8. They keep Quill's seven columns, now as 24px swatches, and the open panel grows to fit.
+ * Once the toolbar wraps, a colour picker can end up near the end of a row, where the panel would
+ * run past the editor; on a toolbar that narrow the panel opens from the toolbar's start instead.
+ */
+.p-editor .p-editor-toolbar.ql-snow {
+  position: relative;
+  container-type: inline-size;
+}
+
+@container (max-width: 40rem) {
+  .p-editor-toolbar.ql-snow .ql-color-picker {
+    position: static;
+  }
+
+  /* Quill's min-width of 100% would now stretch the panel across the whole toolbar. */
+  .p-editor-toolbar.ql-snow .ql-color-picker.ql-expanded .ql-picker-options {
+    inset-inline-start: 0;
+    min-width: 0;
+  }
+}
+
+.p-editor .p-editor-toolbar.ql-snow .ql-color-picker.ql-expanded .ql-picker-options {
+  display: grid;
+  grid-template-columns: repeat(7, 24px);
+  gap: 4px;
+  width: max-content;
+}
+
+.p-editor .p-editor-toolbar.ql-snow .ql-color-picker .ql-picker-item {
+  float: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
 .invai-table-consultable-row {
   cursor: pointer;
   user-select: none;

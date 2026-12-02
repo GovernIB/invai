@@ -62,6 +62,9 @@ import {
   ResponsibleMaintenanceListBase,
   ResponsibleMaintenanceListCopy,
 } from '../../../responsibles/pages/responsible-maintenance-list.base';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
+import { ActiveFilterField } from '@models/active-filter.model';
+import { fnSoftDeleteStatusFilterField } from '@shared/utils/active-filters.utils';
 
 const DEFAULT_PAGE_SIZE = 10;
 
@@ -69,6 +72,7 @@ const DEFAULT_PAGE_SIZE = 10;
   selector: 'app-security-resource-list',
   standalone: true,
   imports: [
+    ActiveFiltersComponent,
     ConfirmationDialogComponent,
     SearchFiltersComponent,
     SectionActionsComponent,
@@ -97,6 +101,11 @@ export class SecurityResourceList
   protected override copy!: ResponsibleMaintenanceListCopy;
   protected definition!: SecurityResourceDefinition;
   protected readonly filterLabels = SECURITY_FILTER_LABELS;
+  protected override readonly ACTIVE_FILTER_FIELDS: ActiveFilterField<keyof SecurityFilters>[] = [
+    { key: 'name', label: this.filterLabels.name },
+    { key: 'nameEs', label: this.filterLabels.nameEs },
+    fnSoftDeleteStatusFilterField(this.filterLabels.status),
+  ];
   protected readonly deactivateDialogCancelLabel = SECURITY_DEACTIVATE_DIALOG_CANCEL_LABEL;
   protected readonly deactivateDialogConfirmLabel = SECURITY_DEACTIVATE_DIALOG_CONFIRM_LABEL;
   protected readonly deactivateDialogCancelAriaLabel =

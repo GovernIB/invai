@@ -7,7 +7,7 @@ de subida y el usuario que lo subió.
 
 #### Cómo se accede
 
-En **Adjuntos**, dentro de [Documentación](documentation.md), haga doble clic o pulse
+En **Adjuntos**, dentro de [Documentación](documentation.md), haga un clic o pulse
 <kbd>Intro</kbd> en la fila, o elija **Consultar** en el menú de tres puntos. Se abre una pantalla con
 el nombre de la aplicación en la cabecera, los datos del documento y la tabla **Versiones**.
 
@@ -24,7 +24,7 @@ el nombre de la aplicación en la cabecera, los datos del documento y la tabla *
 - **Volver**: vuelve a la pestaña **Documentación** de la aplicación.
 - **Volver a intentarlo**: vuelve a cargar un documento que no se ha podido abrir.
 
-Una versión también se abre con doble clic o con <kbd>Intro</kbd> en su fila.
+Una versión también se abre con un clic o con <kbd>Intro</kbd> en su fila.
 
 #### Tabla de resultados
 

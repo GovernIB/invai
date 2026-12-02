@@ -11,17 +11,14 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { ConfirmationDialogComponent } from '@components/confirmation-dialog/confirmation-dialog.component';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
 import { SearchFiltersComponent } from '@components/search-filters/search-filters.component';
 import { SectionActionsComponent } from '@components/section-actions/section-actions.component';
 import { isStructuredBadRequest } from '@core/models/api-error.model';
 import { ActionParams } from '@models/table.model';
+import { ActiveFilterField } from '@models/active-filter.model';
 import { SearchComponentBase } from '@shared/classes/search-component-base';
-import {
-  SOFT_DELETE_STATUS_UNSUPPORTED_DETAIL,
-  SOFT_DELETE_STATUS_UNSUPPORTED_SUMMARY,
-} from '@shared/constants/soft-delete-status.constants';
-import { observeUnsupportedSoftDeleteStatus } from '@shared/utils/unsupported-soft-delete-status.utils';
-import { showRestorePending } from '@shared/utils/soft-delete-actions.utils';
+import { fnSoftDeleteStatusFilterField } from '@shared/utils/active-filters.utils';
 import { TableLazyLoadEvent } from 'primeng/table';
 import {
   catchError,
@@ -32,6 +29,7 @@ import {
   map,
   Subject,
   switchMap,
+  tap,
 } from 'rxjs';
 
 import { SYSTEM_TYPES_TABLE_COLUMNS } from '../../system-types.constants';
@@ -70,6 +68,9 @@ import {
   SYSTEM_TYPE_DELETE_SUCCESS_DETAIL,
   SYSTEM_TYPE_DELETE_SUCCESS_TITLE,
   SYSTEM_TYPE_LOAD_ERROR_DETAIL,
+  SYSTEM_TYPE_RESTORE_ERROR_DETAIL,
+  SYSTEM_TYPE_RESTORE_SUCCESS_DETAIL,
+  SYSTEM_TYPE_RESTORE_SUCCESS_TITLE,
   SYSTEM_TYPE_SAVE_ERROR_DETAIL,
   SYSTEM_TYPE_UPDATE_SUCCESS_DETAIL,
   SYSTEM_TYPE_UPDATE_SUCCESS_TITLE,
@@ -81,8 +82,6 @@ import {
   SYSTEM_TYPES_LOAD_ERROR_SUMMARY,
   SYSTEM_TYPES_QUICK_SEARCH_ARIA_LABEL,
   SYSTEM_TYPES_QUICK_SEARCH_PLACEHOLDER,
-  SYSTEM_TYPES_UNSUPPORTED_SEARCH_DETAIL,
-  SYSTEM_TYPES_UNSUPPORTED_SEARCH_SUMMARY,
 } from './system-types-list.i18n';
 
 interface SystemTypeSearchRequest {
@@ -96,6 +95,7 @@ const QUICK_SEARCH_DEBOUNCE_MS = 400;
   standalone: true,
   selector: 'app-system-types-list',
   imports: [
+    ActiveFiltersComponent,
     ConfirmationDialogComponent,
     SearchFiltersComponent,
     SectionActionsComponent,
@@ -117,6 +117,13 @@ export class SystemTypesList
     nameEs: SYSTEM_TYPES_FILTER_NAME_ES,
     status: $localize`Estat`,
   };
+  protected override readonly ACTIVE_FILTER_FIELDS: ActiveFilterField<
+    keyof SystemTypeFilters
+  >[] = [
+    { key: 'name', label: this.filterLabels.name },
+    { key: 'nameEs', label: this.filterLabels.nameEs },
+    fnSoftDeleteStatusFilterField(this.filterLabels.status),
+  ];
   protected readonly quickSearchPlaceholder = SYSTEM_TYPES_QUICK_SEARCH_PLACEHOLDER;
   protected readonly quickSearchAriaLabel = SYSTEM_TYPES_QUICK_SEARCH_ARIA_LABEL;
   protected readonly addAriaLabel = SYSTEM_TYPES_ADD_ARIA_LABEL;
@@ -164,15 +171,14 @@ export class SystemTypesList
   override ngOnInit(): void {
     this.observeSearchRequests();
     this.observeQuickSearch();
-    this.observeUnsupportedStatus();
     super.ngOnInit();
   }
 
   protected override fetchFilteredList(
-    _filters: SystemTypeFilters,
+    filters: SystemTypeFilters,
     event?: TableLazyLoadEvent,
   ): void {
-    this.searchRequests.next({ params: this.toPageParams(event) });
+    this.searchRequests.next({ params: this.toPageParams(filters, event) });
   }
 
   protected override initializeResults(): void {
@@ -197,13 +203,13 @@ export class SystemTypesList
 
   protected onQuickSearchChange(value: string): void {
     this.quickSearchTerm = value;
-    this.isQuickSearchPending.set(Boolean(value.trim()));
+    this.isQuickSearchPending.set(true);
     this.quickSearchChanges.next(value);
   }
 
-  protected onFilterSearch(): void {
-    this.updateSearchState();
-    this.showUnsupportedSearch();
+  protected override onFilterSearch(): void {
+    this.tableFirst.set(0);
+    this.applyFiltersAndSearch();
   }
 
   protected onPageChange(event: TableLazyLoadEvent): void {
@@ -212,9 +218,8 @@ export class SystemTypesList
   }
 
   override reset(): void {
-    this.filtersForm.reset();
-    this.synchronizeStatusColumnSelection(true);
-    this.selectedFilters.set(1);
+    this.tableFirst.set(0);
+    super.reset();
   }
 
   protected openCreateDialog(): void {
@@ -243,7 +248,7 @@ export class SystemTypesList
         this.isDeleteDialogVisible.set(true);
         break;
       case SystemTypeTableAction.Restore:
-        this.restoreSelectedEntity();
+        this.restoreSelectedEntity(event.params);
         break;
     }
   }
@@ -287,8 +292,34 @@ export class SystemTypesList
     this.isDeleteDialogVisible.set(true);
   }
 
-  protected restoreSelectedEntity(): void {
-    showRestorePending(this.messageService);
+  protected restoreSelectedEntity(systemType: SystemType | null = this.selectedEntity()): void {
+    if (!systemType || this.hasMutationInProgress()) return;
+
+    this.isSaving.set(true);
+    this.systemTypesService
+      .reactivate(systemType.id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isSaving.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          this.isDialogVisible.set(false);
+          this.selectedEntityId.set(null);
+          this.selectedEntity.set(null);
+          this.selectedEntityCanRestore.set(false);
+          this.messageService.add({
+            severity: 'success',
+            summary: SYSTEM_TYPE_RESTORE_SUCCESS_TITLE,
+            detail: SYSTEM_TYPE_RESTORE_SUCCESS_DETAIL,
+          });
+          this.resetAfterMutation();
+        },
+        error: (error: unknown) => {
+          if (isStructuredBadRequest(error)) return;
+          this.showError(SYSTEM_TYPE_RESTORE_ERROR_DETAIL);
+        },
+      });
   }
 
   protected submitEntity(): void {
@@ -386,12 +417,13 @@ export class SystemTypesList
       .pipe(
         map((value) => value.trim()),
         debounceTime(QUICK_SEARCH_DEBOUNCE_MS),
+        tap(() => this.isQuickSearchPending.set(false)),
         distinctUntilChanged(),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((value) => {
-        this.isQuickSearchPending.set(false);
-        if (value) this.showUnsupportedSearch();
+      .subscribe(() => {
+        this.tableFirst.set(0);
+        this.onSearch();
       });
   }
 
@@ -468,27 +500,6 @@ export class SystemTypesList
     });
   }
 
-  private showUnsupportedSearch(): void {
-    this.messageService.add({
-      severity: 'info',
-      summary: SYSTEM_TYPES_UNSUPPORTED_SEARCH_SUMMARY,
-      detail: SYSTEM_TYPES_UNSUPPORTED_SEARCH_DETAIL,
-    });
-  }
-
-  private observeUnsupportedStatus(): void {
-    observeUnsupportedSoftDeleteStatus(
-      this.filtersForm.controls.status,
-      this.destroyRef,
-      () =>
-        this.messageService.add({
-          severity: 'info',
-          summary: SOFT_DELETE_STATUS_UNSUPPORTED_SUMMARY,
-          detail: SOFT_DELETE_STATUS_UNSUPPORTED_DETAIL,
-        }),
-    );
-  }
-
   private observeSearchRequests(): void {
     this.searchRequests
       .pipe(
@@ -511,16 +522,24 @@ export class SystemTypesList
       });
   }
 
-  private toPageParams(event?: TableLazyLoadEvent): SystemTypePageParams {
+  private toPageParams(
+    filters: SystemTypeFilters,
+    event?: TableLazyLoadEvent,
+  ): SystemTypePageParams {
     const first = event?.first ?? 0;
     const size = event?.rows ?? DEFAULT_PAGE_SIZE;
     const sortField = Array.isArray(event?.sortField) ? event.sortField[0] : event?.sortField;
     const sortDirection = event?.sortOrder === -1 ? 'desc' : event?.sortOrder === 1 ? 'asc' : null;
+    const search = this.quickSearchTerm.trim();
 
     return {
       page: Math.floor(first / size),
       size,
       sort: sortField && sortDirection ? `${sortField},${sortDirection}` : undefined,
+      name: filters.name || undefined,
+      nameEs: filters.nameEs || undefined,
+      statusId: filters.status ?? undefined,
+      search: search || undefined,
     };
   }
 }

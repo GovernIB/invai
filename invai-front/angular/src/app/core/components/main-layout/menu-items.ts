@@ -1,14 +1,26 @@
 import {
+  ADMINISTRATIVE_UNITS_ROUTES_LABELS,
+  ADMINISTRATIVE_UNITS_ROUTES_LOC,
+} from '@features/administrative-units/administrative-units.routes.i18n';
+import {
   APPLICATIONS_ROUTES_LABELS,
   APPLICATIONS_ROUTES_LOC,
 } from '@features/applications/applications.routes.i18n';
-import { DOCUMENTATION_ROUTES_LOC } from '@features/documentation/documentation.routes.i18n';
 import { MAINTENANCE_TABS } from '@features/maintenances/maintenances.constants';
 import {
   MAINTENANCES_ROUTES_LABELS,
   MAINTENANCES_ROUTES_LOC,
 } from '@features/maintenances/maintenances.routes.i18n';
+import { UserPermission } from '@core/auth/user-permissions.model';
+import { REPORTS_ROUTES_LABELS, REPORTS_ROUTES_LOC } from '@features/reports/reports.routes.i18n';
 import { MenuItem, PrimeIcons } from 'primeng/api';
+
+/** The permission a menu item needs, kept in its `state`; an item without one is for everybody. */
+export const MENU_ITEM_PERMISSION = 'permission';
+
+export function menuItemPermission(item: MenuItem): UserPermission | undefined {
+  return item.state?.[MENU_ITEM_PERMISSION] as UserPermission | undefined;
+}
 
 export const MENU_ITEMS: MenuItem[] = [
   {
@@ -17,17 +29,14 @@ export const MENU_ITEMS: MenuItem[] = [
     routerLink: APPLICATIONS_ROUTES_LOC.BASE,
   },
   {
-    label: 'Documentació',
-    icon: PrimeIcons.FOLDER,
-    routerLink: DOCUMENTATION_ROUTES_LOC.BASE,
+    label: ADMINISTRATIVE_UNITS_ROUTES_LABELS.BASE,
+    icon: PrimeIcons.SITEMAP,
+    routerLink: ADMINISTRATIVE_UNITS_ROUTES_LOC.BASE,
   },
   {
-    label: 'Ut. Orgànica',
-    icon: PrimeIcons.DATABASE,
-  },
-  {
-    label: 'Informes',
+    label: REPORTS_ROUTES_LABELS.BASE,
     icon: PrimeIcons.CHART_BAR,
+    routerLink: REPORTS_ROUTES_LOC.BASE,
   },
   {
     label: MAINTENANCES_ROUTES_LABELS.BASE,

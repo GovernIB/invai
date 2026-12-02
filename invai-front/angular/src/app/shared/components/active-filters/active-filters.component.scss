@@ -1,0 +1,87 @@
+// No box of its own: with no filter applied, nothing is left to take a gap in the page layout.
+:host {
+  display: contents;
+}
+
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-width: 0;
+}
+
+.active-filters__title {
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.active-filters__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.active-filters__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  min-height: 2rem;
+  padding: 0.125rem 0.75rem;
+  border: 1px solid var(--p-primary-100);
+  border-radius: 1rem;
+  background: var(--p-highlight-background);
+  color: var(--p-text-color);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.active-filters__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.active-filters__value {
+  font-weight: 600;
+}
+
+.active-filters__more {
+  margin-inline-start: 0.25rem;
+  color: var(--p-primary-color);
+  font-weight: 600;
+}
+
+.active-filters__remove {
+  display: inline-flex;
+  margin-inline-end: -0.5rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--p-primary-color);
+  cursor: pointer;
+
+  .pi {
+    font-size: 0.75rem;
+  }
+
+  &:hover {
+    background: var(--p-primary-100);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 1px;
+  }
+}

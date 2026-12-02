@@ -36,6 +36,8 @@
       />
     </app-search-filters>
   }
+
+  <app-active-filters [chips]="activeFilterChips()" (remove)="onRemoveFilter($event)" />
   <app-responsible-people-table
     [columns]="sortedSelectedColumns()"
     [first]="tableFirst()"

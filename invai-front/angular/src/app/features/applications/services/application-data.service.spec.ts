@@ -10,7 +10,7 @@ describe('ApplicationDataService', () => {
   let service: ApplicationDataService;
   let http: HttpTestingController;
   const clearCache = vi.fn();
-  const url = '/invaiback/application/data';
+  const url = '/invaiback/api/application/data';
   const record = {
     id: 5,
     application: { id: 7 },

@@ -30,4 +30,19 @@ describe('MENU_ITEMS', () => {
     ]);
     expect(MENU_ITEMS.find(({ label }) => label === SYSTEMS_ROUTES_LABELS.BASE)).toBeUndefined();
   });
+
+  it('opens the organizational units directory from its entry', () => {
+    expect(MENU_ITEMS.find(({ label }) => label === 'Ut. Orgànica')?.routerLink).toBe(
+      'unitats-organiques',
+    );
+  });
+
+  it('leaves documentation to the maintenances instead of a top-level entry', () => {
+    expect(MENU_ITEMS.map(({ label }) => label)).toEqual([
+      'Aplicacions',
+      'Ut. Orgànica',
+      'Informes',
+      MAINTENANCES_ROUTES_LABELS.BASE,
+    ]);
+  });
 });

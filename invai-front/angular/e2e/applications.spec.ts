@@ -11,7 +11,7 @@ import {
 } from './support/http';
 import { selectFirstOption, selectOption } from './support/ui';
 
-const APPLICATION_API_PATH = '/invaiback/application';
+const APPLICATION_API_PATH = '/invaiback/api/application';
 const ACTIVE_STATUS_ID = 1;
 const INACTIVE_STATUS_ID = 2;
 
@@ -144,7 +144,7 @@ test('covers the applications API lifecycle through the UI', async ({ page }, te
         'GET',
         `${APPLICATION_API_PATH}/${createdId}`,
       );
-      await applicationRow(page, code).dblclick();
+      await applicationRow(page, code).click();
 
       const detailResponse = await detailResponsePromise;
       const detail = await expectJsonResponse<ApplicationDetailResponse>(detailResponse);
@@ -235,7 +235,7 @@ test('covers the applications API lifecycle through the UI', async ({ page }, te
         'GET',
         `${APPLICATION_API_PATH}/${createdId}`,
       );
-      await applicationRow(page, code).dblclick();
+      await applicationRow(page, code).click();
       const inactiveDetail = await expectJsonResponse<ApplicationDetailResponse>(
         await detailResponsePromise,
       );

@@ -48,7 +48,7 @@
       <tr
         class="invai-table-consultable-row"
         tabindex="0"
-        (dblclick)="onRowActivate($event, Action.View, attachment)"
+        (click)="onRowActivate($event, Action.View, attachment)"
         (keydown.enter)="onRowActivate($event, Action.View, attachment)"
       >
         @for (column of columns; track column.key) {

@@ -1,0 +1,92 @@
+:host {
+  display: block;
+}
+
+.administrative-units-sync__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.administrative-units-sync__part {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--p-text-color);
+  }
+}
+
+// Compact "label: value" pairs, as the unit detail shows its data.
+.administrative-units-sync__fields {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+  gap: 0.5rem 1.5rem;
+  align-items: baseline;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--p-text-color);
+
+  dt {
+    font-weight: 600;
+
+    &::after {
+      content: ':';
+    }
+  }
+
+  dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+// Narrow screens and enlarged text: each value goes under its label.
+@media (max-width: 575px) {
+  .administrative-units-sync__fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+
+    dd + dt {
+      margin-top: 0.5rem;
+    }
+  }
+}
+
+.administrative-units-sync__text {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--p-text-color);
+}
+
+.administrative-units-sync__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: var(--p-surface-700);
+  background: var(--p-surface-50);
+  border: 1px solid var(--p-surface-200);
+  border-radius: var(--p-border-radius-md, 0.375rem);
+
+  i {
+    margin-top: 0.125rem;
+  }
+}
+
+// The label already says it is running: no need to spin for those who reduce motion.
+@media (prefers-reduced-motion: reduce) {
+  :host ::ng-deep .p-button-loading-icon.pi-spin {
+    animation: none;
+  }
+}

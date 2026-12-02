@@ -1040,6 +1040,56 @@ describe('ApplicationSystemsDatabasesSection', () => {
     });
   });
 
+  it('shows only the applied filters the back-end supports as chips, and takes one out', () => {
+    const section = accessSection();
+    const lists = () =>
+      fixture.debugElement
+        .queryAll(By.directive(ApplicationInfrastructureList))
+        .map(({ nativeElement }) => nativeElement as HTMLElement);
+    const chipTexts = (list: HTMLElement) =>
+      Array.from(list.querySelectorAll('.active-filters__text')).map((chip) =>
+        chip.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+    expect(lists().map(chipTexts)).toEqual([['Estat: Actiu'], ['Estat: Actiu']]);
+
+    section.serverFiltersForm.patchValue({
+      environment: 3,
+      server: 5,
+      instance: 'ignored by backend',
+      status: ApplicationInfrastructureStatus.INACTIVE,
+    });
+    section.onServerFilterSearch();
+    section.databaseFiltersForm.patchValue({ database: 6, service: 'ignored by backend' });
+    section.onDatabaseFilterSearch();
+    fixture.detectChanges();
+
+    expect(lists().map(chipTexts)).toEqual([
+      ['Servidor: app01.caib.es', 'Estat: Inactiu'],
+      ['Base de dades: INVAI_PRD', 'Estat: Actiu'],
+    ]);
+    getSystemsPage.mockClear();
+
+    (
+      lists()[0].querySelector(
+        'button[aria-label="Treu el filtre Servidor: app01.caib.es"]',
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(section.serverFiltersForm.getRawValue().server).toBeNull();
+    expect(getSystemsPage).toHaveBeenCalledWith({
+      informationSystemDbId: 70,
+      statusId: ApplicationInfrastructureStatus.INACTIVE,
+      page: 0,
+      size: 10,
+      sort: undefined,
+    });
+    expect(lists().map(chipTexts)).toEqual([
+      ['Estat: Inactiu'],
+      ['Base de dades: INVAI_PRD', 'Estat: Actiu'],
+    ]);
+  });
+
   it('warns about unsupported filters on change and on search without sending them', async () => {
     vi.useFakeTimers();
     const addSpy = vi.spyOn(messageService, 'add');

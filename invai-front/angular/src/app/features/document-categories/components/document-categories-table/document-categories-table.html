@@ -57,7 +57,7 @@
       <tr
         class="invai-table-consultable-row"
         tabindex="0"
-        (dblclick)="onRowActivate($event, Action.View, category)"
+        (click)="onRowActivate($event, Action.View, category)"
         (keydown.enter)="onRowActivate($event, Action.View, category)"
       >
         @for (column of columns; track column.key; let first = $first) {
@@ -124,7 +124,7 @@
           tabindex="0"
           [class.document-categories-table__subcategory--last]="last"
           [id]="subcategoryRowId(subcategory)"
-          (dblclick)="onRowActivate($event, Action.View, subcategory)"
+          (click)="onRowActivate($event, Action.View, subcategory)"
           (keydown.enter)="onRowActivate($event, Action.View, subcategory)"
         >
           @for (column of columns; track column.key) {

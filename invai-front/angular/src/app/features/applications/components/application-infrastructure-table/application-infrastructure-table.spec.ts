@@ -117,7 +117,7 @@ describe('ApplicationInfrastructureTable', () => {
     const row = fixture.nativeElement.querySelector(
       '.p-datatable-tbody > .invai-table-consultable-row',
     ) as HTMLTableRowElement;
-    row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    row.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(emittedActions).toEqual([
       {

@@ -16,10 +16,10 @@ import {
 } from './systems';
 
 export const APPLICATION_INFRASTRUCTURE_API = {
-  aggregate: '/invaiback/application/system-database',
-  applications: '/invaiback/application',
-  databases: '/invaiback/application/database',
-  systems: '/invaiback/application/system',
+  aggregate: '/invaiback/api/application/system-database',
+  applications: '/invaiback/api/application',
+  databases: '/invaiback/api/application/database',
+  systems: '/invaiback/api/application/system',
 } as const;
 
 export interface ApplicationInfrastructureAggregate {

@@ -11,7 +11,7 @@ describe('LanguagePreferenceService', () => {
   beforeEach(() => {
     localStorage.removeItem(LANGUAGE_STORAGE_KEY);
     location = {
-      href: 'https://example.test/invaifront/ca/applications/42?tab=details#title',
+      href: 'https://example.test/invaiback/ca/applications/42?tab=details#title',
       assign: vi.fn(),
       replace: vi.fn(),
     };
@@ -36,7 +36,7 @@ describe('LanguagePreferenceService', () => {
     service.select(Language.ES);
 
     expect(location.assign).toHaveBeenCalledWith(
-      'https://example.test/invaifront/es/applications/42?tab=details#title',
+      'https://example.test/invaiback/es/applications/42?tab=details#title',
     );
   });
 
@@ -52,7 +52,7 @@ describe('LanguagePreferenceService', () => {
 
     expect(service.restore()).toBe(true);
     expect(location.replace).toHaveBeenCalledWith(
-      'https://example.test/invaifront/es/applications/42?tab=details#title',
+      'https://example.test/invaiback/es/applications/42?tab=details#title',
     );
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe(Language.ES);
   });
@@ -69,7 +69,7 @@ describe('LanguagePreferenceService', () => {
 
   it('does not loop if the server serves the wrong bundle for the preferred URL', () => {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, Language.ES);
-    location.href = 'https://example.test/invaifront/es/';
+    location.href = 'https://example.test/invaiback/es/';
 
     expect(service.restore()).toBe(false);
     expect(location.replace).not.toHaveBeenCalled();
@@ -77,10 +77,10 @@ describe('LanguagePreferenceService', () => {
 
   it('restores the preference from the application root', () => {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, Language.ES);
-    location.href = 'https://example.test/invaifront/';
+    location.href = 'https://example.test/invaiback/';
 
     expect(service.restore()).toBe(true);
-    expect(location.replace).toHaveBeenCalledWith('https://example.test/invaifront/es/');
+    expect(location.replace).toHaveBeenCalledWith('https://example.test/invaiback/es/');
   });
 
   it('continues initialization when browser storage cannot be read', () => {

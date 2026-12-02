@@ -176,24 +176,24 @@ describe('ApplicationIntegrationsTable', () => {
     expect(warning.querySelector('.pi-exclamation-circle')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('does not open the row when the warning receives Enter or a double click', () => {
+  it('does not open the row when the warning receives Enter or a click', () => {
     const emitted: ActionParams<ApplicationIntegrationConnectionOutput>[] = [];
     component.onSelectAction.subscribe((action) => emitted.push(action));
     const warning = rows()[0].querySelector<HTMLElement>('.application-integrations-roles-mismatch')!;
 
     warning.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    warning.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    warning.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(emitted).toEqual([]);
   });
 
-  it('keeps rows consultable by double click and Enter without the action column', () => {
+  it('keeps rows consultable by a single click and Enter without the action column', () => {
     const emitted: ActionParams<ApplicationIntegrationConnectionOutput>[] = [];
     component.onSelectAction.subscribe((action) => emitted.push(action));
 
     expect(root().querySelector('.invai-table-actions-column')).toBeNull();
     expect(rows()[0].getAttribute('tabindex')).toBe('0');
-    rows()[0].dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    rows()[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
     rows()[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 
     expect(emitted).toEqual([

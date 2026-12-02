@@ -12,10 +12,10 @@ import {
 } from './support/http';
 import { SEARCH_BUTTON, showFilters, waitForInitialLoader } from './support/maintenance-resources';
 import { registerSoftDeleteCleanup } from './support/systems';
-import { selectOption } from './support/ui';
+import { dialogFooterButton, selectOption } from './support/ui';
 
-const CATEGORIES_API = '/invaiback/documentation/category';
-const ROLE_PERMISSIONS_API = '/invaiback/documentation/role-permission';
+const CATEGORIES_API = '/invaiback/api/documentation/category';
+const ROLE_PERMISSIONS_API = '/invaiback/api/documentation/role-permission';
 
 // Every test creates its own categories through the API before using the page, which can take
 // longer than the default 30 seconds while the back-end is busy.
@@ -377,13 +377,17 @@ test('reflows at 320 px keeping the tables scroll inside their container', async
 const permission = (page: Page, permission: string, role: string) =>
   page.getByRole('checkbox', { name: `${permission} per a ${role}`, exact: true });
 
-// The permissions the roles of the application have in a category. The back-end gives every role
+// INV_SUPER has every permission, so the detail leaves it out of the table.
+const HIDDEN_ROLE = 'INV_SUPER';
+
+// The permissions the roles shown in the detail have in a category. The back-end gives every role
 // the permission to read the documents of a new category, and no other.
 async function rolePermissions(page: Page, categoryId: number): Promise<RolePermissionRecord[]> {
-  return expectApiJsonResponse<RolePermissionRecord[]>(
+  const roles = await expectApiJsonResponse<RolePermissionRecord[]>(
     await page.request.get(apiUrl(page, `${ROLE_PERMISSIONS_API}/${categoryId}`)),
     `GET ${ROLE_PERMISSIONS_API}/${categoryId}`,
   );
+  return roles.filter(({ name }) => name !== HIDDEN_ROLE);
 }
 
 async function firstRoleOf(page: Page, categoryId: number): Promise<RolePermissionRecord> {
@@ -427,6 +431,9 @@ test('opens the detail of a category with its subcategories and access permissio
   // One row per role of the application, which may only read the documents of the new category.
   const permissions = page.getByRole('table', { name: "Permisos d'accés de cada rol" });
   await expect(permissions.getByRole('row')).toHaveCount(roles.length + 1);
+  await expect(permissions.getByRole('rowheader', { name: HIDDEN_ROLE, exact: true })).toHaveCount(
+    0,
+  );
   await expect(permissions.getByRole('rowheader', { name: role.name, exact: true })).toBeVisible();
   await expect(permission(page, 'Lectura', role.name)).toBeChecked();
   await expect(permission(page, 'Càrrega', role.name)).not.toBeChecked();
@@ -525,7 +532,7 @@ test('asks before leaving a category with unsaved changes', async ({
   await page.getByRole('button', { name: 'Torna al llistat de categories documentals' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Sortir sense desar?')).toBeVisible();
-  await dialog.getByRole('button', { name: 'Continua editant la categoria' }).click();
+  await dialogFooterButton(dialog, 'Continua editant la categoria').click();
   await expect(page).toHaveURL(new RegExp(`categories-documentals/${technical.id}$`));
   await expect(permission(page, 'Càrrega', role.name)).toBeChecked();
 

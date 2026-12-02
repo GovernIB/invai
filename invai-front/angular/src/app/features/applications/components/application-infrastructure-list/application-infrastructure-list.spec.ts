@@ -200,4 +200,21 @@ describe('ApplicationInfrastructureList', () => {
     expect(rowAction).toHaveBeenCalledWith(action);
     expect(list.itemsList()).toEqual(ITEMS_LIST);
   });
+
+  it('shows the chips bar only when its owner gives the applied filters, and relays a removal', () => {
+    expect(fixture.nativeElement.querySelector('app-active-filters')).toBeNull();
+    const removed: string[] = [];
+    component.filterRemove.subscribe((key) => removed.push(key));
+
+    fixture.componentRef.setInput('activeFilterChips', [
+      { key: 'server', label: 'Servidor', values: ['app01.caib.es'], removable: true },
+    ]);
+    fixture.detectChanges();
+
+    const chips = fixture.nativeElement.querySelector('app-active-filters') as HTMLElement;
+    const table = fixture.nativeElement.querySelector('app-application-infrastructure-table');
+    expect(chips.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    (chips.querySelector('button') as HTMLButtonElement).click();
+    expect(removed).toEqual(['server']);
+  });
 });

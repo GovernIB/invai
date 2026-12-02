@@ -4,13 +4,13 @@ import type { CleanupRegistry } from './cleanup-registry';
 import { apiUrl, expectApiJsonResponse } from './http';
 
 export const APPLICATION_DEVELOPMENT_API = {
-  aggregate: '/invaiback/application/development',
-  applications: '/invaiback/application',
-  environments: '/invaiback/environment',
-  providers: '/invaiback/application/development/provider',
-  roles: '/invaiback/role',
-  technologies: '/invaiback/application/development/technology',
-  technologyCatalog: '/invaiback/technology',
+  aggregate: '/invaiback/api/application/development',
+  applications: '/invaiback/api/application',
+  environments: '/invaiback/api/environment',
+  providers: '/invaiback/api/application/development/provider',
+  roles: '/invaiback/api/role',
+  technologies: '/invaiback/api/application/development/technology',
+  technologyCatalog: '/invaiback/api/technology',
 } as const;
 
 export interface ApplicationDevelopmentAggregate {

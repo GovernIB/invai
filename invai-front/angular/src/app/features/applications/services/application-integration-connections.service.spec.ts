@@ -9,7 +9,7 @@ import { ApplicationIntegrationConnectionInput } from '../applications.model';
 import { ApplicationIntegrationConnectionsService } from './application-integration-connections.service';
 import { ApplicationsService } from './applications.service';
 
-const URL = '/invaiback/application/integration-connection';
+const URL = '/invaiback/api/application/integration-connection';
 const payload: ApplicationIntegrationConnectionInput = {
   appIntegrationId: 13,
   applicationId: null,

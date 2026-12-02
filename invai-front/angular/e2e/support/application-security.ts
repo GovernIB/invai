@@ -5,7 +5,7 @@ import { borrowApplicationPrefix } from './application-prefix';
 import type { CleanupRegistry } from './cleanup-registry';
 import { apiUrl, expectApiJsonResponse } from './http';
 
-export const SECURITY_API = '/invaiback/application/security';
+export const SECURITY_API = '/invaiback/api/application/security';
 
 export interface RealSoffidRole {
   roleId: number;
@@ -81,8 +81,8 @@ export async function assignRoles(
 
 export async function signedInUsername(page: Page): Promise<string> {
   const me = await expectApiJsonResponse<{ username: string }>(
-    await page.request.get(apiUrl(page, '/invaiback/auth/me')),
-    'GET /invaiback/auth/me',
+    await page.request.get(apiUrl(page, '/invaiback/api/auth/me')),
+    'GET /invaiback/api/auth/me',
   );
   return me.username;
 }
@@ -103,18 +103,18 @@ export function recordSecurityRequests(page: Page) {
   page.on('request', (request) => {
     const url = new URL(request.url());
     const method = request.method();
-    if (url.pathname === '/invaiback/security-role/soffid-search') {
+    if (url.pathname === '/invaiback/api/security-role/soffid-search') {
       recorded.soffidRequests.push(url);
     } else if (url.pathname.startsWith(SECURITY_API)) {
       if (
         method === 'GET' &&
-        /^\/invaiback\/application\/security\/role\/\d+$/.test(url.pathname)
+        /^\/invaiback\/api\/application\/security\/role\/\d+$/.test(url.pathname)
       ) {
         recorded.roleRequests.push(url);
       } else if (method !== 'GET') {
         recorded.writes.push({
           method,
-          path: url.pathname.replace('/invaiback', ''),
+          path: url.pathname.replace('/invaiback/api', ''),
           body: method === 'DELETE' ? undefined : request.postDataJSON(),
         });
       }

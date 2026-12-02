@@ -68,6 +68,7 @@ const ROLE_IDS = {
   standalone: true,
   imports: [InputText, CrudEntityDialog, ReactiveFormsModule, Select, Textarea],
   templateUrl: './application-security-resource-dialog.html',
+  styleUrl: './application-security-resource-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ApplicationSecurityResourceDialog {

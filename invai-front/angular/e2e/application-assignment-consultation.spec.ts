@@ -34,13 +34,13 @@ async function assignExternalPerson(
   const token = uniqueToken(testInfo);
   const company = await findApiCatalogItem<NamedRecord>({
     page,
-    pathname: '/invaiback/company',
+    pathname: '/invaiback/api/company',
     params: { statusId: ACTIVE_STATUS_ID },
     matches: (item) => !item.deletedAt && !item.name.startsWith('E2E'),
   });
   const authorizationType = await findApiCatalogItem<NamedRecord>({
     page,
-    pathname: '/invaiback/authorization-type',
+    pathname: '/invaiback/api/authorization-type',
     params: { statusId: ACTIVE_STATUS_ID },
     matches: (item) => !item.deletedAt && !item.name.startsWith('E2E'),
   });
@@ -49,12 +49,15 @@ async function assignExternalPerson(
   }
   const responsibleTypes = await expectApiJsonResponse<
     Array<{ id: number; requiresPersonalCaib: boolean }>
-  >(await page.request.get(apiUrl(page, '/invaiback/responsible-type')), 'GET responsible-type');
+  >(
+    await page.request.get(apiUrl(page, '/invaiback/api/responsible-type')),
+    'GET responsible-type',
+  );
   const responsibleType = responsibleTypes.find((type) => !type.requiresPersonalCaib);
   if (!responsibleType) throw new Error('A responsible type open to external staff is required');
 
   const person = await expectApiJsonResponse<Assignments['person']>(
-    await page.request.post(apiUrl(page, '/invaiback/person'), {
+    await page.request.post(apiUrl(page, '/invaiback/api/person'), {
       data: {
         companyId: company.id,
         firstName: 'Maria',
@@ -63,18 +66,18 @@ async function assignExternalPerson(
         personalCaib: false,
       },
     }),
-    'POST /invaiback/person',
+    'POST /invaiback/api/person',
   );
   registerSoftDeleteCleanup<Assignments['person']>({
     page,
     cleanup,
     label: `person ${person.lastName}`,
-    pathname: '/invaiback/person',
+    pathname: '/invaiback/api/person',
     target: { id: person.id, matches: (item) => item.id === person.id },
   });
   const anchor = application.appResponsibleAuthorizedId;
   await expectApiJsonResponse(
-    await page.request.post(apiUrl(page, '/invaiback/application/responsible'), {
+    await page.request.post(apiUrl(page, '/invaiback/api/application/responsible'), {
       data: {
         appResponsibleAuthorizedId: anchor,
         personId: person.id,
@@ -84,10 +87,10 @@ async function assignExternalPerson(
         personalCaib: false,
       },
     }),
-    'POST /invaiback/application/responsible',
+    'POST /invaiback/api/application/responsible',
   );
   await expectApiJsonResponse(
-    await page.request.post(apiUrl(page, '/invaiback/application/authorized'), {
+    await page.request.post(apiUrl(page, '/invaiback/api/application/authorized'), {
       data: {
         appResponsibleAuthorizedId: anchor,
         personId: person.id,
@@ -96,7 +99,7 @@ async function assignExternalPerson(
         personalCaib: false,
       },
     }),
-    'POST /invaiback/application/authorized',
+    'POST /invaiback/api/application/authorized',
   );
   return { person, company, authorizationType, responsibleTypes: responsibleTypes.length };
 }
@@ -109,7 +112,7 @@ async function openResponsibles(
   const requests: string[] = [];
   page.on('request', (request) => {
     const path = new URL(request.url()).pathname;
-    if (path.startsWith('/invaiback/')) requests.push(path);
+    if (path.startsWith('/invaiback/api/')) requests.push(path);
   });
   await page.goto(`/aplicacions/${application.id}/responsible`);
   // One row per responsible type, assigned or vacant.
@@ -122,12 +125,12 @@ async function openResponsibles(
 
 async function deactivate(page: Page, application: DisposableApplication): Promise<void> {
   const deactivated = await page.request.delete(
-    apiUrl(page, `/invaiback/application/${application.id}`),
+    apiUrl(page, `/invaiback/api/application/${application.id}`),
   );
   expect(deactivated.ok(), await deactivated.text()).toBeTruthy();
 }
 
-test('opens both details via double click, Enter and menu, restoring focus without API calls', async ({
+test('opens both details via single click, Enter and menu, restoring focus without API calls', async ({
   page,
   cleanupRegistry,
   disposableApplication,
@@ -147,7 +150,7 @@ test('opens both details via double click, Enter and menu, restoring focus witho
       .locator('tbody .invai-table-consultable-row')
       .filter({ hasText: person.lastName });
     const dialog = page.getByRole('dialog');
-    await row.dblclick();
+    await row.click();
     const email = dialog.getByRole('textbox', { name: 'E-mail', exact: true });
     await expect(email).toHaveValue(person.email);
     await expect(email).toHaveAttribute('readonly');
@@ -165,7 +168,15 @@ test('opens both details via double click, Enter and menu, restoring focus witho
     await expect(
       dialog.locator('input:not([readonly]), textarea:not([readonly]), select'),
     ).toHaveCount(0);
-    await expect(dialog.getByRole('button')).toHaveCount(2);
+    // Consulting changes nothing: the dialog only offers its help, closing and accepting.
+    await expect(dialog.getByRole('button')).toHaveCount(3);
+    for (const name of [
+      'Obrir ajuda',
+      "Tanca la consulta de l'assignació",
+      /^Accepta la consulta/,
+    ]) {
+      await expect(dialog.getByRole('button', { name })).toBeVisible();
+    }
     if (kind === 'responsibles') {
       const positions = await dialog
         .locator(
@@ -208,7 +219,7 @@ test('opens both details via double click, Enter and menu, restoring focus witho
     .locator('app-application-responsibles-table tbody tr')
     .filter({ hasNotText: person.lastName })
     .first();
-  await vacant.dblclick();
+  await vacant.click();
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await expect(vacant.getByRole('button')).toHaveCount(0);
   expect(requests).toHaveLength(before);
@@ -248,7 +259,7 @@ test('consults inactive applications despite failed edit catalogs', async ({
   await failApiRequest(
     page,
     'GET',
-    /^\/invaiback\/(company|person|authorization-type)$/,
+    /^\/invaiback\/api\/(company|person|authorization-type)$/,
     { status: 500, json: { message: 'Unavailable test catalog' } },
     { times: Number.POSITIVE_INFINITY },
   );
@@ -283,7 +294,7 @@ test('reflows the detail at 320px and with 200 percent text', async ({
   await page
     .locator('app-application-responsibles-table tbody .invai-table-consultable-row')
     .filter({ hasText: assignments.person.lastName })
-    .dblclick();
+    .click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
@@ -300,7 +311,7 @@ test('reflows the detail at 320px and with 200 percent text', async ({
   });
   await page
     .locator('app-application-authorized-table tbody .invai-table-consultable-row')
-    .dblclick();
+    .click();
   await expect(dialog.getByRole('textbox', { name: 'Observacions', exact: true })).toHaveValue(
     observation,
   );

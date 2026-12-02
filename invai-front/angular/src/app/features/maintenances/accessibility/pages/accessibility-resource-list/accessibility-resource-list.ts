@@ -62,6 +62,9 @@ import {
   ResponsibleMaintenanceListBase,
   ResponsibleMaintenanceListCopy,
 } from '../../../responsibles/pages/responsible-maintenance-list.base';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
+import { ActiveFilterField } from '@models/active-filter.model';
+import { fnSoftDeleteStatusFilterField } from '@shared/utils/active-filters.utils';
 
 const DEFAULT_PAGE_SIZE = 10;
 
@@ -69,6 +72,7 @@ const DEFAULT_PAGE_SIZE = 10;
   selector: 'app-accessibility-resource-list',
   standalone: true,
   imports: [
+    ActiveFiltersComponent,
     ConfirmationDialogComponent,
     SearchFiltersComponent,
     SectionActionsComponent,
@@ -105,6 +109,11 @@ export class AccessibilityResourceList
   protected override copy!: ResponsibleMaintenanceListCopy;
   protected definition!: AccessibilityResourceDefinition;
   protected readonly filterLabels = ACCESSIBILITY_FILTER_LABELS;
+  protected override readonly ACTIVE_FILTER_FIELDS: ActiveFilterField<keyof AccessibilityFilters>[] = [
+    { key: 'name', label: this.filterLabels.name },
+    { key: 'nameEs', label: this.filterLabels.nameEs },
+    fnSoftDeleteStatusFilterField(this.filterLabels.status),
+  ];
   protected readonly deactivateDialogCancelLabel = ACCESSIBILITY_DEACTIVATE_DIALOG_CANCEL_LABEL;
   protected readonly deactivateDialogConfirmLabel = ACCESSIBILITY_DEACTIVATE_DIALOG_CONFIRM_LABEL;
   protected readonly deactivateDialogCancelAriaLabel =

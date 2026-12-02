@@ -18,7 +18,7 @@ import {
 } from './application-security.service';
 import { ApplicationsService } from './applications.service';
 
-const BASE_URL = '/invaiback/application/security';
+const BASE_URL = '/invaiback/api/application/security';
 
 describe('application security services', () => {
   let httpTesting: HttpTestingController;
@@ -177,7 +177,7 @@ describe('application security services', () => {
     httpTesting.expectOne(`${BASE_URL}/role/8?page=0&size=10`).flush(page([]));
 
     rolesAssignmentService.assign(7).subscribe({ error: () => undefined });
-    const failed = httpTesting.expectOne('/invaiback/application/assign-roles/7');
+    const failed = httpTesting.expectOne('/invaiback/api/application/assign-roles/7');
     expect(failed.request.method).toBe('PUT');
     expect(failed.request.body).toEqual({});
     expect(failed.request.context.get(SKIP_SERVER_ERROR_DIALOG)).toBe(true);
@@ -192,7 +192,7 @@ describe('application security services', () => {
     const roles = [{ id: 3 }] as ApplicationSecurityRoleOutput[];
     const result = vi.fn();
     rolesAssignmentService.assign(7).subscribe(result);
-    httpTesting.expectOne('/invaiback/application/assign-roles/7').flush(roles);
+    httpTesting.expectOne('/invaiback/api/application/assign-roles/7').flush(roles);
     expect(result).toHaveBeenCalledExactlyOnceWith(roles);
     expect(clearApplications).toHaveBeenCalledOnce();
     rolesService.getPage(params).subscribe();
@@ -248,12 +248,12 @@ describe('application security services', () => {
 
     securityLevelsService.getAll().subscribe(first);
     securityLevelsService.getAll().subscribe(shared);
-    httpTesting.expectOne('/invaiback/security-level').flush(items);
+    httpTesting.expectOne('/invaiback/api/security-level').flush(items);
 
     expect(first).toHaveBeenCalledWith(items);
     expect(shared).toHaveBeenCalledWith(items);
     securityLevelsService.getAll().subscribe();
-    httpTesting.expectNone('/invaiback/security-level');
+    httpTesting.expectNone('/invaiback/api/security-level');
   });
 });
 

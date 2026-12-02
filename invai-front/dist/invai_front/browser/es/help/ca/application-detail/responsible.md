@@ -29,7 +29,7 @@ Al panell **Autoritzats**:
 
 Els tres punts de cada fila obren el menú del registre:
 
-- **Consulta**: mostra totes les dades de la persona en una finestra. També s'obre amb doble clic o
+- **Consulta**: mostra totes les dades de la persona en una finestra. També s'obre amb un clic o
   amb <kbd>Intro</kbd> a la fila.
 - **Editar** i **Donar de baixa**, en edició.
 - **Confirmar discrepància DIR3**, en edició, per a un responsable de personal CAIB amb el DIR3

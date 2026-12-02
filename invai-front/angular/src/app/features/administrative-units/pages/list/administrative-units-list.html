@@ -1,0 +1,66 @@
+<app-section-container [header]="header">
+  @if (canSynchronizeUnits() && syncSummary(); as sync) {
+    <app-administrative-units-sync-summary
+      [last]="sync.last"
+      [loadFailed]="sync.loadFailed"
+      [synchronizing]="isSynchronizing()"
+      (synchronize)="synchronize()"
+    />
+  }
+
+  @if (!isFiltersCollapsed()) {
+    <app-search-filters
+      [hideMoreFiltersButton]="true"
+      [isDisable]="isLoading()"
+      [isLoading]="isLoading()"
+      (onReset)="reset()"
+      (onSearch)="onFilterSearch()"
+    >
+      <app-administrative-unit-filters-form [form]="filtersForm" [labels]="filterLabels" />
+    </app-search-filters>
+  }
+
+  <app-active-filters [chips]="activeFilterChips()" (remove)="onRemoveFilter($event)" />
+
+  <app-administrative-units-table
+    #unitsTable
+    [columns]="sortedSelectedColumns()"
+    [first]="tableFirst()"
+    [rows]="pageSize()"
+    [consultable]="canConsultUnits()"
+    [paged]="!isWholeTree()"
+    [expandAll]="isWholeTree() && hasAppliedSearch()"
+    (onSelectAction)="onUnitAction($event)"
+    [isInitialLoading]="isInitialTableLoading()"
+    [isLoading]="isLoading()"
+    [itemsList]="itemsList()"
+    (onPageChange)="onPageChange($event)"
+  />
+
+  <!--
+    Last in the source, though it shows in the frame header (right-top): its expand-all button reads
+    the state of the table, so the table must get its units first.
+  -->
+  <app-section-actions
+    appearance="on-primary"
+    columnsInputId="administrative-units-columns"
+    [(isFiltersCollapsed)]="isFiltersCollapsed"
+    [(selectedColumns)]="selectedColumns"
+    [availableColumns]="selectableColumns()"
+    [filtersSelected]="selectedFilters()"
+    [hideAddButton]="true"
+    [hideExportButton]="true"
+    [hideQuickSearch]="true"
+    right-top
+  >
+    <!-- Unfolds or folds every loaded unit with children; the table keeps which are unfolded. -->
+    <app-expand-all-button
+      before-buttons
+      [collapseLabel]="collapseAllLabel"
+      [disabled]="!unitsTable.hasExpandableUnits()"
+      [expandLabel]="expandAllLabel"
+      [expanded]="unitsTable.allExpanded()"
+      (toggleAll)="unitsTable.toggleAll()"
+    />
+  </app-section-actions>
+</app-section-container>

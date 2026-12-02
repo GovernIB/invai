@@ -57,17 +57,17 @@ describe('ApplicationProvidersTable', () => {
     fixture.detectChanges();
   });
 
-  it('opens view with double click or Enter without hijacking row controls', () => {
+  it('opens view with a single click or Enter without hijacking row controls', () => {
     const emitted: ActionParams<ApplicationProviderOutput>[] = [];
     component.onSelectAction.subscribe((event) => emitted.push(event));
     const row = fixture.nativeElement.querySelector(
       '.invai-table-consultable-row',
     ) as HTMLTableRowElement;
 
-    row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    row.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     row.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Enter' }));
     const actionsButton = row.querySelector('button') as HTMLButtonElement;
-    actionsButton.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    actionsButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(emitted).toEqual([
       { action: ApplicationProviderTableAction.View, params: PROVIDER },

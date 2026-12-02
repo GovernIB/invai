@@ -7,8 +7,8 @@ import type { CleanupRegistry } from './cleanup-registry';
 import { apiUrl, expectApiJsonResponse } from './http';
 import { ACTIVE_STATUS_ID } from './systems';
 
-export const CONNECTIONS_API = '/invaiback/application/integration-connection';
-export const INTEGRATION_API = '/invaiback/application/integration';
+export const CONNECTIONS_API = '/invaiback/api/application/integration-connection';
+export const INTEGRATION_API = '/invaiback/api/application/integration';
 
 // Real Soffid data, read through the back-end (it needs the VPN). The person holds exactly the
 // GRANTED and OTHER_GRANTED roles: roles only match when the required ones are those same roles,
@@ -65,9 +65,9 @@ export async function findActiveByName(
 }
 
 export const findSoffidSystem = (page: Page) =>
-  findActiveByName(page, '/invaiback/external-system', 'Soffid');
+  findActiveByName(page, '/invaiback/api/external-system', 'Soffid');
 export const findTechnology = (page: Page, name: string) =>
-  findActiveByName(page, '/invaiback/technology', name);
+  findActiveByName(page, '/invaiback/api/technology', name);
 
 // Adds a connection of the person to the Soffid external system, removed again after the test.
 export async function createConnection(

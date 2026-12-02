@@ -61,9 +61,9 @@ describe('httpErrorLoggingInterceptor', () => {
       message: 'El prefix ja està assignat a una altra aplicació.',
     };
 
-    http.post('/invaiback/application', {}).subscribe({ error: errorHandler });
+    http.post('/invaiback/api/application', {}).subscribe({ error: errorHandler });
 
-    const request = httpTesting.expectOne('/invaiback/application');
+    const request = httpTesting.expectOne('/invaiback/api/application');
     request.flush(payload, { status: 400, statusText: 'Bad Request' });
 
     expect(errorDialog.open).toHaveBeenCalledWith(payload);
@@ -75,12 +75,12 @@ describe('httpErrorLoggingInterceptor', () => {
     const payload = { error: 'Error de validació', message: 'Documento no disponible.' };
 
     http
-      .get('/invaiback/application/data/5', {
+      .get('/invaiback/api/application/data/5', {
         context: new HttpContext().set(SKIP_SERVER_ERROR_DIALOG, true),
       })
       .subscribe({ error: errorHandler });
 
-    const request = httpTesting.expectOne('/invaiback/application/data/5');
+    const request = httpTesting.expectOne('/invaiback/api/application/data/5');
     request.flush(payload, { status: 400, statusText: 'Bad Request' });
 
     expect(errorDialog.open).not.toHaveBeenCalled();
@@ -91,7 +91,7 @@ describe('httpErrorLoggingInterceptor', () => {
   it.each([
     {
       description: 'an incomplete payload',
-      url: '/invaiback/application',
+      url: '/invaiback/api/application',
       payload: { message: 'Request failed' },
     },
     {

@@ -57,6 +57,11 @@ app-search-filters {
 
   // Spans describe expected content, independently of current filter values.
   // Use available panel width in rem so a sidebar or enlarged text can reflow it.
+  // On the 12-column grid every row of a panel that wraps must add up to 12
+  // (compact 2, short 3, standard 4, wide 5, half 6, full 12), and Estat closes
+  // the panel. A short field is a switch with its label on one line, or a text
+  // field narrowed to make room for it. A half field is free text: two of them
+  // share a row, or one closes a row.
   .invai-search-filter-grid--semantic {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -83,8 +88,16 @@ app-search-filters {
         grid-column: span 2;
       }
 
+      > .invai-filter-field--short {
+        grid-column: span 3;
+      }
+
       > .invai-filter-field--wide {
         grid-column: span 5;
+      }
+
+      > .invai-filter-field--half {
+        grid-column: span 6;
       }
 
       > .invai-filter-field--full {

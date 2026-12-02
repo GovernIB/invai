@@ -6,9 +6,6 @@ export const FIELDS_QUICK_SEARCH_ARIA_LABEL = $localize`Cerca ràpida d'àmbits`
 export const FIELDS_ADD_ARIA_LABEL = $localize`Afegeix un àmbit`;
 export const FIELDS_LOAD_ERROR_SUMMARY = $localize`Error`;
 export const FIELDS_LOAD_ERROR_DETAIL = $localize`No s'han pogut carregar els àmbits.`;
-export const FIELDS_UNSUPPORTED_SEARCH_SUMMARY = $localize`Informació`;
-export const FIELDS_UNSUPPORTED_SEARCH_DETAIL =
-  $localize`La cerca i els filtres d'àmbits encara no estan suportats pel backend.`;
 export const FIELD_LOAD_ERROR_DETAIL = $localize`No s'ha pogut carregar l'àmbit.`;
 export const FIELD_CREATE_SUCCESS_TITLE = $localize`Àmbit afegit`;
 export const FIELD_CREATE_SUCCESS_DETAIL = $localize`L'àmbit s'ha afegit correctament.`;
@@ -18,6 +15,9 @@ export const FIELD_DELETE_SUCCESS_TITLE = $localize`Àmbit eliminat`;
 export const FIELD_DELETE_SUCCESS_DETAIL = $localize`L'àmbit s'ha eliminat correctament.`;
 export const FIELD_SAVE_ERROR_DETAIL = $localize`No s'ha pogut desar l'àmbit.`;
 export const FIELD_DELETE_ERROR_DETAIL = $localize`No s'ha pogut eliminar l'àmbit.`;
+export const FIELD_RESTORE_SUCCESS_TITLE = $localize`Àmbit restaurat`;
+export const FIELD_RESTORE_SUCCESS_DETAIL = $localize`L'àmbit s'ha restaurat correctament.`;
+export const FIELD_RESTORE_ERROR_DETAIL = $localize`No s'ha pogut restaurar l'àmbit.`;
 export const FIELD_DELETE_DIALOG_TITLE = $localize`Eliminar l'àmbit?`;
 export const FIELD_DELETE_DIALOG_MESSAGE = (name: string) =>
   $localize`Estàs a punt d'eliminar «${name}:fieldName:».`;

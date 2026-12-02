@@ -89,7 +89,7 @@ const SCENARIOS: MaintenanceScenario[] = [
     key: 'category',
     title: 'Categories',
     route: '/manteniments/categories',
-    apiPath: '/invaiback/category',
+    apiPath: '/invaiback/api/category',
     prefix: 'CAT',
     addButton: 'Afegeix una categoria',
     addDialogTitle: 'Afegir categoria',
@@ -101,16 +101,17 @@ const SCENARIOS: MaintenanceScenario[] = [
     confirmDeleteButton: "Confirma l'eliminació de la categoria",
     inputPrefix: 'category-dialog',
     deleteMode: 'soft-delete-marker',
+    initialStatusId: ACTIVE_STATUS_ID,
     quickSearch: {
       ariaLabel: 'Cerca ràpida de categories',
-      queryParam: 'quickSearch',
+      queryParam: 'search',
     },
   }),
   simpleScenario({
     key: 'system-type',
     title: "Sistemes d'informació",
     route: '/manteniments/sistemes-informacio',
-    apiPath: '/invaiback/system-type',
+    apiPath: '/invaiback/api/system-type',
     prefix: 'SYS',
     addButton: "Afegeix un sistema d'informació",
     addDialogTitle: "Afegir sistema d'informació",
@@ -122,12 +123,17 @@ const SCENARIOS: MaintenanceScenario[] = [
     confirmDeleteButton: "Confirma l'eliminació del sistema d'informació",
     inputPrefix: 'system-type-dialog',
     deleteMode: 'soft-delete-marker',
+    initialStatusId: ACTIVE_STATUS_ID,
+    quickSearch: {
+      ariaLabel: "Cerca ràpida de sistemes d'informació",
+      queryParam: 'search',
+    },
   }),
   {
     key: 'environment',
     title: 'Entorns',
     route: '/manteniments/sistemes#environments',
-    apiPath: '/invaiback/environment',
+    apiPath: '/invaiback/api/environment',
     addButton: 'Afegeix un entorn',
     addDialogTitle: 'Afegir entorn',
     addSubmitButton: "Afegeix l'entorn",
@@ -170,7 +176,7 @@ const SCENARIOS: MaintenanceScenario[] = [
     key: 'field',
     title: 'Àmbits',
     route: '/manteniments/ambits',
-    apiPath: '/invaiback/field',
+    apiPath: '/invaiback/api/field',
     prefix: 'AMB',
     addButton: 'Afegeix un àmbit',
     addDialogTitle: 'Afegir àmbit',
@@ -182,12 +188,17 @@ const SCENARIOS: MaintenanceScenario[] = [
     confirmDeleteButton: "Confirma l'eliminació de l'àmbit",
     inputPrefix: 'field-dialog',
     deleteMode: 'soft-delete-marker',
+    initialStatusId: ACTIVE_STATUS_ID,
+    quickSearch: {
+      ariaLabel: "Cerca ràpida d'àmbits",
+      queryParam: 'search',
+    },
   }),
   {
     key: 'commission',
     title: 'Comissió informàtica',
     route: '/manteniments/comissio-informatica',
-    apiPath: '/invaiback/commission',
+    apiPath: '/invaiback/api/commission',
     addButton: 'Afegeix una comissió informàtica',
     addDialogTitle: 'Afegir comissió informàtica',
     addSubmitButton: 'Afegeix la comissió informàtica',
@@ -199,7 +210,7 @@ const SCENARIOS: MaintenanceScenario[] = [
     uniqueField: 'expedientNumber',
     quickSearch: {
       ariaLabel: 'Cerca ràpida de comissions',
-      queryParam: 'quickSearch',
+      queryParam: 'search',
     },
     deleteMode: 'api-inactive',
     createData: (token) => ({
@@ -299,7 +310,7 @@ test.describe('maintenance section navigation', () => {
   applicationTest(
     'prepares and confirms a role transfer between two people of the test',
     async ({ page, cleanupRegistry, disposableApplication }, testInfo) => {
-      const company = await activeCatalogItem(page, '/invaiback/company');
+      const company = await activeCatalogItem(page, '/invaiback/api/company');
       const source = await createExternalPerson(page, cleanupRegistry, testInfo, company, 'Origen');
       const destination = await createExternalPerson(
         page,
@@ -318,7 +329,7 @@ test.describe('maintenance section navigation', () => {
         `application ${disposableApplication.code} before its people`,
         async () => {
           await page.request.delete(
-            apiUrl(page, `/invaiback/application/${disposableApplication.id}`),
+            apiUrl(page, `/invaiback/api/application/${disposableApplication.id}`),
           );
         },
       );
@@ -330,7 +341,11 @@ test.describe('maintenance section navigation', () => {
       await page.getByRole('checkbox', { name: new RegExp(type.name) }).check();
       await page.getByRole('button', { name: 'Mou els rols seleccionats al lot' }).click();
       await searchPerson(page, 'role-transfer-destination', destination);
-      const transferPromise = waitForMaintenanceResponse(page, 'POST', '/invaiback/role-transfer');
+      const transferPromise = waitForMaintenanceResponse(
+        page,
+        'POST',
+        '/invaiback/api/role-transfer',
+      );
       await page.getByRole('button', { name: 'Transfereix els rols preparats' }).click();
       await page.getByRole('button', { name: "Confirma l'acció" }).click();
 
@@ -842,7 +857,7 @@ async function searchPerson(
   const search = page.waitForResponse((response) => {
     const url = new URL(response.url());
     return (
-      url.pathname === '/invaiback/person/all' &&
+      url.pathname === '/invaiback/api/person/all' &&
       [...url.searchParams.values()].includes(person.lastName)
     );
   });
@@ -1097,7 +1112,7 @@ test.fixme('shows the commission approval date in the application format when co
   try {
     await page.goto('/manteniments/general#commissions');
     const commission = await expectApiJsonResponse<MaintenanceResponse>(
-      await page.request.post(apiUrl(page, '/invaiback/commission'), {
+      await page.request.post(apiUrl(page, '/invaiback/api/commission'), {
         data: {
           name: `E2E Comissió data ${token}`,
           nameEs: `E2E Comisión fecha ${token}`,
@@ -1106,13 +1121,13 @@ test.fixme('shows the commission approval date in the application format when co
           commissionType: 'TECNICA',
         },
       }),
-      'POST /invaiback/commission',
+      'POST /invaiback/api/commission',
     );
     registerSoftDeleteCleanup<MaintenanceResponse>({
       page,
       cleanup,
       label: `commission E2E-DATA-${token}`,
-      pathname: '/invaiback/commission',
+      pathname: '/invaiback/api/commission',
       target: { id: commission.id, matches: (item) => item.id === commission.id },
     });
     await page.reload();

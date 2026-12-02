@@ -320,7 +320,7 @@ describe('ApplicationDevelopmentSection', () => {
       'app-application-providers-table .invai-table-consultable-row',
     ) as HTMLTableRowElement;
 
-    row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    row.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     fixture.detectChanges();
 
     const component = harness();

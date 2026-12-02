@@ -25,7 +25,7 @@ Als panells **Servidors** i **Bases de dades**:
 - **Afegeix** (el botó **+**), en edició: relaciona un servidor o una base de dades.
 
 En edició, els tres punts de cada fila obren el menú del registre, amb **Consulta** i **Elimina**.
-En consulta, la finestra **Consultar** s'obre amb doble clic o amb <kbd>Intro</kbd> a la fila.
+En consulta, la finestra **Consultar** s'obre amb un clic o amb <kbd>Intro</kbd> a la fila.
 
 #### Cerca i filtres
 

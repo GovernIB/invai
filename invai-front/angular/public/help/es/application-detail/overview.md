@@ -6,7 +6,7 @@ Consultar y completar todos los datos de una aplicación, repartidos en pestaña
 
 #### Cómo se accede
 
-En la [Lista de aplicaciones](../applications/list.md), haga doble clic en la fila de la aplicación,
+En la [Lista de aplicaciones](../applications/list.md), haga un clic en la fila de la aplicación,
 sitúese en ella y pulse <kbd>Intro</kbd>, o elija **Consultar** o **Editar** en el menú de la fila.
 La ficha se abre en la pestaña **General**, con el nombre de la aplicación como título. La ruta de
 navegación muestra **Aplicaciones** y el código de la aplicación; haga clic en **Aplicaciones** para

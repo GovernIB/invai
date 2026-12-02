@@ -215,6 +215,25 @@ describe('ApplicationDetail', () => {
     expect(fixture.nativeElement.querySelector('.application-detail-toolbar')).toBeNull();
   });
 
+  it('shows on each tab the icon of its area in the maintenances, hidden from assistive technology', () => {
+    const icons = [
+      ...fixture.nativeElement.querySelectorAll('.application-detail-tab > .application-detail-tab__icon'),
+    ] as HTMLElement[];
+
+    expect(icons.map((icon) => [...icon.classList].find((name) => name.startsWith('pi-')))).toEqual([
+      'pi-cog',
+      'pi-users',
+      'pi-server',
+      'pi-code',
+      'pi-eye',
+      'pi-shield',
+      'pi-table',
+      'pi-share-alt',
+      'pi-folder',
+    ]);
+    expect(icons.every((icon) => icon.getAttribute('aria-hidden') === 'true')).toBe(true);
+  });
+
   it('renders only General and Documentation to a user without area permissions', () => {
     permissions.set(NO_USER_PERMISSIONS);
     fixture.detectChanges();
@@ -231,7 +250,7 @@ describe('ApplicationDetail', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
-    const labels = [...root.querySelectorAll('.application-detail-tab > span:first-child')].map(
+    const labels = [...root.querySelectorAll('.application-detail-tab__label')].map(
       (label) => label.textContent?.trim(),
     );
     expect(labels).toEqual(['General', 'Responsables', 'Seguretat', 'Dades', 'Documentació']);
@@ -399,6 +418,11 @@ describe('ApplicationDetail', () => {
 
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('General');
+
+    const dialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
+    const titleId = dialog.getAttribute('aria-labelledby');
+    expect(titleId).toBeTruthy();
+    expect(document.getElementById(titleId!)?.tagName).toBe('H2');
   });
 
   it('requests the native browser warning only for dirty tabs', () => {

@@ -17,7 +17,7 @@ Consultar y mantener los registros de **Categorías**.
 - El selector de columnas cambia las columnas visibles.
 - La cruz del buscador rápido limpia el texto.
 - El menú de tres puntos de cada fila permite consultar, editar o dar de baja. La baja pide confirmación.
-- Doble clic o <kbd>Intro</kbd> sobre una fila abre la consulta.
+- Un clic o <kbd>Intro</kbd> sobre una fila abre la consulta.
 - El botón de ayuda del formulario y <kbd>Ctrl</kbd> + <kbd>K</kbd> abren este tema.
 
 #### Búsqueda y filtrado

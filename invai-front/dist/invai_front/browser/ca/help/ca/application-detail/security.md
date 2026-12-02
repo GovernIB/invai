@@ -23,7 +23,7 @@ A la fitxa de l'aplicació, trieu la pestanya **Seguretat** (vegeu
   **Validar manualment** per a un rol no validat.
 - **Verificar**, en edició, a cada context web pendent de verificar.
 
-En consulta, la finestra **Consulta** de cada registre s'obre amb doble clic o amb <kbd>Intro</kbd> a
+En consulta, la finestra **Consulta** de cada registre s'obre amb un clic o amb <kbd>Intro</kbd> a
 la fila.
 
 #### Cerca i filtres

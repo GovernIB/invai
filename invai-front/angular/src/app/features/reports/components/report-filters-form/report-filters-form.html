@@ -1,0 +1,166 @@
+<form class="report-filters" [formGroup]="form()">
+  @if (part() === 'application') {
+    <div class="report-filter-grid invai-search-filter-grid--semantic" appSearchFilterGrid>
+      @for (filter of applicationFilters(); track filter.key) {
+        <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: filter }" />
+      }
+    </div>
+  } @else {
+    <p-accordion [multiple]="true" (valueChange)="onPanelsChange($event)">
+      @for (group of tabGroups(); track group.id) {
+        @let count = activeFilters(group);
+        <p-accordion-panel [value]="group.id">
+          <p-accordion-header>
+            <span class="report-filter-group-header">
+              <span>{{ group.title }}</span>
+              @if (count) {
+                <p-badge [value]="count" aria-hidden="true" />
+                <span class="sr-only">{{ activeFiltersLabel(count) }}</span>
+              }
+            </span>
+          </p-accordion-header>
+          <p-accordion-content>
+            <div
+              class="report-filter-grid"
+              appSearchFilterGrid
+              [filterColumns]="3"
+              [filterTabletColumns]="2"
+              [filterMobileColumns]="1"
+            >
+              @for (filter of group.filters; track filter.key) {
+                <ng-container
+                  [ngTemplateOutlet]="field"
+                  [ngTemplateOutletContext]="{ $implicit: filter }"
+                />
+              }
+            </div>
+          </p-accordion-content>
+        </p-accordion-panel>
+      }
+    </p-accordion>
+  }
+
+  <ng-template #field let-filter>
+    <div
+      [class]="'invai-filter-field--' + (filter.size ?? 'standard')"
+      [class.report-filter--toggle]="filter.kind === 'toggle'"
+    >
+      @switch (filter.kind) {
+        @case ('text') {
+          <p-floatlabel class="w-full">
+            <input
+              class="w-full"
+              type="text"
+              pInputText
+              [id]="fieldId(filter.key)"
+              [formControlName]="filter.key"
+            />
+            <label [id]="labelId(filter.key)" [for]="fieldId(filter.key)">{{ filter.label }}</label>
+          </p-floatlabel>
+        }
+        @case ('options') {
+          <p-floatlabel class="w-full">
+            <p-multiselect
+              styleClass="w-full"
+              appendTo="body"
+              display="chip"
+              optionLabel="label"
+              optionValue="value"
+              [inputId]="fieldId(filter.key)"
+              [formControlName]="filter.key"
+              [ariaLabelledBy]="labelId(filter.key)"
+              [ariaFilterLabel]="filter.label"
+              [filter]="true"
+              [loading]="isLoadingOptions(filter.key)"
+              [options]="optionsOf(filter.key)"
+              [showClear]="true"
+            />
+            <label [id]="labelId(filter.key)" [for]="fieldId(filter.key)">{{ filter.label }}</label>
+          </p-floatlabel>
+        }
+        @case ('flag') {
+          <p-floatlabel class="w-full">
+            <p-select
+              styleClass="w-full"
+              optionLabel="label"
+              optionValue="value"
+              [inputId]="fieldId(filter.key)"
+              [formControlName]="filter.key"
+              [ariaLabelledBy]="labelId(filter.key)"
+              [options]="flagOptions"
+              [showClear]="true"
+            />
+            <label [id]="labelId(filter.key)" [for]="fieldId(filter.key)">{{ filter.label }}</label>
+          </p-floatlabel>
+        }
+        @case ('toggle') {
+          <!-- Filters only while on; off is null, so it neither counts nor reaches the back-end. -->
+          <div class="report-filter-toggle">
+            <label
+              class="flex items-center gap-2 text-color-secondary"
+              [id]="labelId(filter.key)"
+              [for]="fieldId(filter.key)"
+            >
+              <span>{{ filter.label }}</span>
+              @if (filter.key === 'incomplete') {
+                <i class="pi pi-exclamation-circle text-red-500" aria-hidden="true"></i>
+              }
+            </label>
+            <p-toggleswitch
+              class="shrink-0"
+              [inputId]="fieldId(filter.key)"
+              [ariaLabelledBy]="labelId(filter.key)"
+              [formControlName]="filter.key"
+              [trueValue]="true"
+              [falseValue]="null"
+            />
+          </div>
+        }
+        @case ('status') {
+          <p-floatlabel class="w-full">
+            <p-select
+              styleClass="w-full"
+              optionLabel="label"
+              optionValue="value"
+              [inputId]="fieldId(filter.key)"
+              [formControlName]="filter.key"
+              [ariaLabelledBy]="labelId(filter.key)"
+              [options]="statusOptions"
+              [showClear]="true"
+            />
+            <label [id]="labelId(filter.key)" [for]="fieldId(filter.key)">{{ filter.label }}</label>
+          </p-floatlabel>
+        }
+        @default {
+          <!-- People and administrative units: remote catalogs searched as the user types. -->
+          <p-floatlabel class="w-full">
+            <p-autocomplete
+              styleClass="w-full"
+              inputStyleClass="w-full"
+              appendTo="body"
+              optionLabel="label"
+              [inputId]="fieldId(filter.key)"
+              [formControlName]="filter.key"
+              [ariaLabelledBy]="labelId(filter.key)"
+              [delay]="0"
+              [emptyMessage]="noResultsLabel"
+              [forceSelection]="true"
+              [minLength]="1"
+              [multiple]="true"
+              [showEmptyMessage]="true"
+              [suggestions]="suggestionsOf(filter.key)"
+              (completeMethod)="onRemoteSearch(filter.key, $event.query)"
+            />
+            <label [id]="labelId(filter.key)" [for]="fieldId(filter.key)">{{ filter.label }}</label>
+          </p-floatlabel>
+          @if (remoteLoading() === filter.key) {
+            <small class="mt-1 flex items-center gap-2 text-color-secondary" role="status">
+              <i class="pi pi-search" aria-hidden="true"></i>
+              <span>{{ searchingLabel }}</span>
+            </small>
+          }
+        }
+      }
+    </div>
+  </ng-template>
+</form>

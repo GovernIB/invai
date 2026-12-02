@@ -29,6 +29,9 @@ import { DatabaseVendorCatalogService } from '@features/systems/services/databas
 import { ActionParams, PaginatedList } from '@models/table.model';
 import { TEXT_FIELD_MAX_BYTES_ERROR } from '@shared/constants/text-field.i18n';
 import { RichTextAria } from '@shared/directives/rich-text-aria.directive';
+import { ActiveFilterField } from '@models/active-filter.model';
+import { ActiveFiltersState } from '@shared/classes/active-filters-state';
+import { fnOptionsFilterFormat } from '@shared/utils/active-filters.utils';
 import { fnCountSelectedFilters } from '@shared/utils/table.utils';
 import { MessageService, PrimeIcons } from 'primeng/api';
 import { Button } from 'primeng/button';
@@ -64,6 +67,7 @@ import {
 } from '../../../../application-infrastructure.utils';
 import {
   APPLICATION_DATABASES_TABLE_COLUMNS,
+  APPLICATION_INFRASTRUCTURE_STATUS_OPTIONS,
   APPLICATION_SERVERS_TABLE_COLUMNS,
 } from '../../../../applications.constants';
 import {
@@ -337,6 +341,42 @@ export class ApplicationSystemsDatabasesSection implements OnInit {
   );
   protected readonly databaseOptions = signal<SelectOption<number>[]>([]);
   protected readonly environmentOptions = signal<SelectOption<number>[]>([]);
+  // Only the server, the database and the status reach the back-end, so only they show as chips:
+  // the other fields of the panels warn that they do not filter yet.
+  private readonly serverActiveFilterFields: ActiveFilterField<'server' | 'status'>[] = [
+    {
+      key: 'server',
+      label: this.serverFilterLabels.server,
+      format: fnOptionsFilterFormat(() => this.serverOptions()),
+    },
+    {
+      key: 'status',
+      label: this.serverFilterLabels.status,
+      format: fnOptionsFilterFormat(() => APPLICATION_INFRASTRUCTURE_STATUS_OPTIONS),
+    },
+  ];
+  private readonly databaseActiveFilterFields: ActiveFilterField<'database' | 'status'>[] = [
+    {
+      key: 'database',
+      label: this.databaseFilterLabels.database,
+      format: fnOptionsFilterFormat(() => this.databaseOptions()),
+    },
+    {
+      key: 'status',
+      label: this.databaseFilterLabels.status,
+      format: fnOptionsFilterFormat(() => APPLICATION_INFRASTRUCTURE_STATUS_OPTIONS),
+    },
+  ];
+  private readonly serverActiveFilters = new ActiveFiltersState(
+    () => this.serverActiveFilterFields,
+    this.locale,
+  );
+  private readonly databaseActiveFilters = new ActiveFiltersState(
+    () => this.databaseActiveFilterFields,
+    this.locale,
+  );
+  protected readonly serverActiveFilterChips = this.serverActiveFilters.chips;
+  protected readonly databaseActiveFilterChips = this.databaseActiveFilters.chips;
 
   ngOnInit(): void {
     this.observeCatalogSearch();
@@ -346,6 +386,8 @@ export class ApplicationSystemsDatabasesSection implements OnInit {
     this.observeDatabasePageRequests();
     this.observeFilterCounts();
     this.observeUnsupportedFilters();
+    this.showAppliedServerFilters();
+    this.showAppliedDatabaseFilters();
     this.initializeResolvedData();
   }
 
@@ -586,6 +628,7 @@ export class ApplicationSystemsDatabasesSection implements OnInit {
       server: filters.server,
     };
     this.appliedServerStatus.set(filters.status);
+    this.showAppliedServerFilters();
     this.serverTableState = { ...this.serverTableState, first: 0 };
     this.serverFirst.set(0);
     const params = this.toServerPageParams(this.serverTableState);
@@ -601,6 +644,7 @@ export class ApplicationSystemsDatabasesSection implements OnInit {
       database: filters.database,
     };
     this.appliedDatabaseStatus.set(filters.status);
+    this.showAppliedDatabaseFilters();
     this.databaseTableState = { ...this.databaseTableState, first: 0 };
     this.databaseFirst.set(0);
     const params = this.toDatabasePageParams(this.databaseTableState);
@@ -615,6 +659,7 @@ export class ApplicationSystemsDatabasesSection implements OnInit {
       server: null,
     };
     this.appliedServerStatus.set(ApplicationInfrastructureStatus.ACTIVE);
+    this.showAppliedServerFilters();
     this.serverTableState = { ...this.serverTableState, first: 0 };
     this.serverFirst.set(0);
     const params = this.toServerPageParams(this.serverTableState);
@@ -629,10 +674,23 @@ export class ApplicationSystemsDatabasesSection implements OnInit {
       database: null,
     };
     this.appliedDatabaseStatus.set(ApplicationInfrastructureStatus.ACTIVE);
+    this.showAppliedDatabaseFilters();
     this.databaseTableState = { ...this.databaseTableState, first: 0 };
     this.databaseFirst.set(0);
     const params = this.toDatabasePageParams(this.databaseTableState);
     if (params) this.databasePageRequests.next(params);
+  }
+
+  /** Takes a server filter out with its chip: clears its field and searches again. */
+  protected onServerFilterRemove(key: string): void {
+    if (this.serverActiveFilters.clear(this.serverFiltersForm, key)) this.onServerFilterSearch();
+  }
+
+  /** Takes a database filter out with its chip: clears its field and searches again. */
+  protected onDatabaseFilterRemove(key: string): void {
+    if (this.databaseActiveFilters.clear(this.databaseFiltersForm, key)) {
+      this.onDatabaseFilterSearch();
+    }
   }
 
   protected onDocumentation(): void {
@@ -1173,6 +1231,20 @@ export class ApplicationSystemsDatabasesSection implements OnInit {
           detail: APPLICATION_SYSTEMS_DATABASES_UNSUPPORTED_FILTER(label),
         });
       });
+  }
+
+  private showAppliedServerFilters(): void {
+    this.serverActiveFilters.apply({
+      server: this.appliedServerFilters.server,
+      status: this.appliedServerStatus(),
+    });
+  }
+
+  private showAppliedDatabaseFilters(): void {
+    this.databaseActiveFilters.apply({
+      database: this.appliedDatabaseFilters.database,
+      status: this.appliedDatabaseStatus(),
+    });
   }
 
   private toServerPageParams(event: TableLazyLoadEvent): ApplicationSystemsPageParams | null {

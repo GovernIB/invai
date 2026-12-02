@@ -230,12 +230,12 @@ describe('DocumentCategoriesTable', () => {
     ]);
   });
 
-  it('opens categories and subcategories on double click or Enter but not from the toggle', async () => {
+  it('opens categories and subcategories on a single click or Enter but not from the toggle', async () => {
     toggle('Tècnica')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     categoryRow('Normativa').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     toggle('Tècnica')!.click();
     await render();
-    subcategoryRows('Tècnica')[0].dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    subcategoryRows('Tècnica')[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(host.actions).toEqual([
       { action: DocumentCategoryTableAction.View, params: NORMS },

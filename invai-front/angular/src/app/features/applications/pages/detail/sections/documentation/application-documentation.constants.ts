@@ -16,10 +16,34 @@ export const APPLICATION_EMAIL_MESSAGE_MAX_LENGTH = 4000;
 // Largest total size of the files attached to one e-mail.
 export const APPLICATION_EMAIL_MAX_ATTACHMENTS_BYTES = 15 * 1024 * 1024;
 
+// The attachments are listed grouped by category and, within it, by subcategory, so the back-end
+// always sorts by both before the column the user chose; documents without a subcategory come
+// first in their category. Those two keys are therefore not offered as columns.
+export const APPLICATION_ATTACHMENTS_GROUP_SORT: readonly string[] = ['category,asc', 'subcategory,asc'];
+// Categories that file the documents of a tab of the application, by their Catalan name in the
+// INV_DOCUMENT_CATEGORY table, in the order of the tabs (application-detail.ts): the "Sistemes i
+// BD" tab files them under two. The back-end sorts the categories by name; the attachments listing
+// and the category selects of the documentation show these first, in this order, and any other
+// after them, by name. A category has no code, so it is matched by name, ignoring case and accents.
+export const APPLICATION_ATTACHMENTS_TAB_CATEGORIES: readonly string[] = [
+  'General',
+  'Responsables',
+  'Sistemes',
+  'Base de dades',
+  'Desenvolupament',
+  'Accessibilitat',
+  'Seguretat',
+  'Dades',
+  'Integracions',
+];
+// The attachments are folded into their groups instead of paginated, so they are all read in one
+// page of the back-end, as large as the other listings read whole.
+export const APPLICATION_ATTACHMENTS_LISTING_SIZE = 1000;
+
 export const APPLICATION_ATTACHMENTS_COLUMNS: KeyLabel[] = [
   {
     key: 'title',
-    label: $localize`:@@applicationAttachmentsColumnTitle:Títol`,
+    label: $localize`:@@applicationAttachmentsColumnTitle:Nom`,
     sortBy: 'title',
     minWidth: '14rem',
     wrap: true,
@@ -30,22 +54,6 @@ export const APPLICATION_ATTACHMENTS_COLUMNS: KeyLabel[] = [
     label: $localize`:@@applicationAttachmentsColumnDocumentType:Tipus doc.`,
     sortBy: 'mimeType',
     minWidth: '7rem',
-  },
-  {
-    key: 'category',
-    label: $localize`:@@applicationAttachmentsColumnCategory:Categoria`,
-    sortBy: 'category',
-    minWidth: '9rem',
-    wrap: true,
-    maxWidth: '24rem',
-  },
-  {
-    key: 'subcategory',
-    label: $localize`:@@applicationAttachmentsColumnSubcategory:Subcategoria`,
-    sortBy: 'subcategory',
-    minWidth: '10rem',
-    wrap: true,
-    maxWidth: '24rem',
   },
   {
     key: 'versionLabel',

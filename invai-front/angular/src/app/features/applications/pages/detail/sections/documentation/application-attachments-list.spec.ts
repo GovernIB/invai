@@ -137,16 +137,65 @@ describe('ApplicationAttachmentsList', () => {
     ]);
   });
 
-  it('filters by state and sorts by the keys of the back-end', async () => {
+  it('filters by state and sorts by the keys of the back-end, within category and subcategory', async () => {
     await create();
 
     list.filtersForm.patchValue({ statusId: 2 });
     list.onFilterSearch();
-    expect(lastQuery()?.[1]).toMatchObject({ statusId: 2, deleted: false });
+    expect(lastQuery()?.[1]).toMatchObject({
+      statusId: 2,
+      sort: ['category,asc', 'subcategory,asc'],
+      deleted: false,
+    });
     expect(lastQuery()?.[1]).not.toHaveProperty('sectionId');
 
     fixture.componentInstance.onSearch({ first: 10, rows: 10, sortField: 'versionLabel', sortOrder: -1 });
-    expect(lastQuery()?.[1]).toMatchObject({ page: 1, sort: 'versionLabel,desc', deleted: false });
+    expect(lastQuery()?.[1]).toMatchObject({
+      page: 0,
+      sort: ['category,asc', 'subcategory,asc', 'versionLabel,desc'],
+      deleted: false,
+    });
+  });
+
+  it('reads every document at once, as the listing is not paginated', async () => {
+    await create(true, false);
+    expect(lastQuery()?.[1]).toMatchObject({ page: 0, size: 1000 });
+
+    // Whatever page the table would ask for, the whole listing is read again.
+    fixture.componentInstance.onSearch({ first: 20, rows: 10, sortField: 'title', sortOrder: 1 });
+    expect(lastQuery()?.[1]).toMatchObject({ page: 0, size: 1000 });
+    list.onFilterSearch();
+    expect(lastQuery()?.[1]).toMatchObject({ page: 0, size: 1000 });
+  });
+
+  it('lists the categories in the order of the tabs, the resolved page and every search', async () => {
+    const category = (id: number, name: string) => ({ id, name, nameEs: name, parentId: null });
+    // As the back-end sorts them, by the name of the category.
+    const byName = [
+      documentRow({ id: 1, category: category(22, 'Accessibilitat'), subcategory: null }),
+      documentRow({ id: 2, category: category(20, 'Base de dades'), subcategory: null }),
+      documentRow({ id: 3, category: category(17, 'General'), subcategory: null }),
+      documentRow({ id: 4, category: category(1, 'Tècnica'), subcategory: null }),
+    ];
+    const ids = () => items().items.map(({ id }) => id);
+    fixture = TestBed.createComponent(ApplicationAttachmentsList);
+    fixture.componentRef.setInput('applicationId', 1);
+    fixture.componentRef.setInput('initialPage', documentationPage(byName));
+    fixture.detectChanges();
+
+    expect(ids()).toEqual([3, 2, 1, 4]);
+
+    documents.getAttachments.mockReturnValue(of(documentationPage(byName.slice(0, 3))));
+    fixture.componentInstance.onSearch({ sortField: 'title', sortOrder: 1 });
+    expect(ids()).toEqual([3, 2, 1]);
+  });
+
+  it('offers no category or subcategory column, as they group the rows', async () => {
+    await create();
+
+    const keys = fixture.componentInstance.selectableColumns().map(({ key }) => key);
+    expect(keys).not.toContain('category');
+    expect(keys).not.toContain('subcategory');
   });
 
   it('offers each file format with its extension, as several formats share a name', async () => {
@@ -166,6 +215,22 @@ describe('ApplicationAttachmentsList', () => {
     fixture.detectChanges();
 
     expect(getActiveCategoryTree).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers the categories in the order of the tabs, each with its subcategories as they came', async () => {
+    getActiveCategoryTree.mockReturnValue(
+      of([
+        { id: 22, label: 'Accessibilitat', subcategories: [] },
+        { id: 1, label: 'Tècnica', subcategories: [{ id: 12, label: 'API' }, { id: 11, label: 'Manuals' }] },
+        { id: 17, label: 'General', subcategories: [] },
+      ]),
+    );
+    await create();
+
+    list.openCreateDialog();
+
+    expect(list.categoryOptions().map(({ id }) => id)).toEqual([17, 22, 1]);
+    expect(list.categoryOptions()[2].subcategories.map(({ id }) => id)).toEqual([12, 11]);
   });
 
   it('filters by format and by the category and the subcategory, each in its own criterion', async () => {
@@ -215,6 +280,11 @@ describe('ApplicationAttachmentsList', () => {
     expect(list.isDialogVisible()).toBe(false);
     expect(add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success', summary: 'Adjunt afegit' }));
     expect(documents.getAttachments).toHaveBeenCalledTimes(1);
+    // The listing read by the resolver is read again with its criteria, grouping order included.
+    expect(lastQuery()).toEqual([
+      1,
+      { page: 0, size: 1000, sort: ['category,asc', 'subcategory,asc'], deleted: false },
+    ]);
   });
 
   it('does not send a file whose format the back-end does not accept', async () => {
@@ -307,6 +377,11 @@ describe('ApplicationAttachmentsList', () => {
     expect(documents.deleteDocument).toHaveBeenCalledWith(1);
     expect(add).toHaveBeenCalledWith(expect.objectContaining({ summary: 'Adjunt eliminat' }));
     expect(documents.getAttachments).toHaveBeenCalledTimes(1);
+    // The listing read by the resolver is read again with its criteria, grouping order included.
+    expect(lastQuery()).toEqual([
+      1,
+      { page: 0, size: 1000, sort: ['category,asc', 'subcategory,asc'], deleted: false },
+    ]);
   });
 
   it('does not add or delete without permission to manage the application', async () => {

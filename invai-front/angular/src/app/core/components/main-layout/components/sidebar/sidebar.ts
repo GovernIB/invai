@@ -1,6 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   IsActiveMatchOptions,
+  NavigationEnd,
   Router,
   RouterLink,
   RouterLinkActive,
@@ -9,9 +19,10 @@ import {
 import { MenuItem } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { RippleModule } from 'primeng/ripple';
-import { TieredMenuModule } from 'primeng/tieredmenu';
 import { Tooltip } from 'primeng/tooltip';
-import { MENU_ITEMS } from '../../menu-items';
+import { filter, map } from 'rxjs';
+import { MENU_ITEMS, menuItemPermission } from '../../menu-items';
+import { OAuthService } from '@core/services/auth.service';
 import { SvgMenuCollapsedComponent } from './assets/svg-menu-collapsed.component';
 import {
   SIDEBAR_COLLAPSE_CLOSE,
@@ -27,11 +38,11 @@ export type SidebarVariant = 'inline' | 'drawer';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ButtonModule,
+    NgTemplateOutlet,
     RippleModule,
     RouterLink,
     RouterLinkActive,
     SvgMenuCollapsedComponent,
-    TieredMenuModule,
     Tooltip,
   ],
   selector: 'app-sidebar',
@@ -44,7 +55,34 @@ export class Sidebar {
 
   readonly variant = input<SidebarVariant>('inline');
 
-  protected readonly menuItems = computed<MenuItem[]>(() => MENU_ITEMS);
+  private readonly _permissions = inject(OAuthService).permissions;
+
+  /** The menu without the destinations the user is not allowed to open. */
+  protected readonly menuItems = computed<MenuItem[]>(() => {
+    const permissions = this._permissions();
+    return MENU_ITEMS.filter((item) => {
+      const permission = menuItemPermission(item);
+      return !permission || permissions[permission];
+    });
+  });
+
+  private readonly _currentUrl = toSignal(
+    this._router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this._router.url },
+  );
+
+  /** Labels of the open submenus; on every navigation, only the submenu of the current page is open. */
+  private readonly _expandedLabels = linkedSignal<ReadonlySet<string>>(() => {
+    this._currentUrl();
+    return new Set(
+      this.menuItems()
+        .filter((item) => item.items?.length && this.isFragmentActive(item.fragment))
+        .map((item) => item.label ?? ''),
+    );
+  });
   protected readonly isVisible = this._sidebarService.isVisible;
   protected readonly isDrawerVisible = this._sidebarService.isDrawerVisible;
   protected readonly isTablet = this._sidebarService.isTablet;
@@ -75,10 +113,6 @@ export class Sidebar {
     return ['shrink-0', width, state, 'overflow-visible'].join(' ');
   });
 
-  protected readonly tieredMenuClass = computed(() => {
-    return 'border-none w-full';
-  });
-
   protected isFragmentActive(routePath?: string): boolean {
     if (!routePath) return false;
 
@@ -97,10 +131,21 @@ export class Sidebar {
     if (this.isDrawerVariant()) this._sidebarService.closeDrawer();
   }
 
-  protected onParentMenuFocus(event: FocusEvent): void {
-    const itemContent = (event.currentTarget as HTMLElement).closest(
-      '.p-tieredmenu-item-content',
-    );
-    itemContent?.dispatchEvent(new MouseEvent('mouseenter'));
+  protected isExpanded(menuItem: MenuItem): boolean {
+    return this._expandedLabels().has(menuItem.label ?? '');
+  }
+
+  protected toggleSubmenu(menuItem: MenuItem): void {
+    const label = menuItem.label ?? '';
+    this._expandedLabels.update((labels) => {
+      const next = new Set(labels);
+      if (!next.delete(label)) next.add(label);
+      return next;
+    });
+  }
+
+  protected submenuIdFor(menuItem: MenuItem): string {
+    const index = this.menuItems().indexOf(menuItem);
+    return `sidebar-${this.variant()}-submenu-${index}`;
   }
 }

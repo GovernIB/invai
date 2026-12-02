@@ -45,11 +45,19 @@ import { RoleTransferService } from '../../services/role-transfer.service';
 import { toResponsiblePersonPageParams } from '../../responsibles.utils';
 import { responsiblePersonFullName } from '../../responsibles.utils';
 import { ResponsibleMaintenanceListBase } from '../responsible-maintenance-list.base';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
+import { ActiveFilterField } from '@models/active-filter.model';
+import { fnOptionsFilterFormat, fnSoftDeleteStatusFilterField } from '@shared/utils/active-filters.utils';
+import {
+  RESPONSIBLE_PERSON_ORIGIN_LABEL,
+  RESPONSIBLE_PERSON_ORIGIN_OPTIONS,
+} from '../../components/responsible-person-filters-form/responsible-person-filters-form';
 
 @Component({
   selector: 'app-responsible-people-list',
   standalone: true,
   imports: [
+    ActiveFiltersComponent,
     ConfirmationDialogComponent,
     ResponsiblePeopleTable,
     ResponsiblePersonDialog,
@@ -93,6 +101,22 @@ export class ResponsiblePeopleList
     status: RESPONSIBLE_COMMON_COPY.status,
     companyFilterAriaLabel: this.copy.companyFilterAriaLabel,
   };
+  protected override readonly ACTIVE_FILTER_FIELDS: ActiveFilterField<keyof ResponsiblePersonFilters>[] = [
+    {
+      key: 'companyId',
+      label: this.filterLabels.company,
+      format: fnOptionsFilterFormat(() => this.allCompanyOptions(), 'id'),
+    },
+    { key: 'firstName', label: this.filterLabels.firstName },
+    { key: 'lastName', label: this.filterLabels.lastName },
+    { key: 'email', label: this.filterLabels.email },
+    {
+      key: 'personalCaib',
+      label: RESPONSIBLE_PERSON_ORIGIN_LABEL,
+      format: fnOptionsFilterFormat(() => RESPONSIBLE_PERSON_ORIGIN_OPTIONS),
+    },
+    fnSoftDeleteStatusFilterField(this.filterLabels.status),
+  ];
   initialActiveCompanyOptions = input<ResponsibleCompanyOption[]>([]);
   initialAllCompanyOptions = input<ResponsibleCompanyOption[]>([]);
   initialCompanyOptionsLoadFailed = input(false);

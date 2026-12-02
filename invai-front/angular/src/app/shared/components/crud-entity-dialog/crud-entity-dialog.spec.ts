@@ -96,6 +96,17 @@ describe('CrudEntityDialog', () => {
     });
   });
 
+  it('names the dialog by its title heading', () => {
+    const fixture = createFixture('edit');
+
+    const dialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
+    const titleId = dialog.getAttribute('aria-labelledby');
+    expect(titleId).toBeTruthy();
+    const title = document.getElementById(titleId!);
+    expect(title?.tagName).toBe('H2');
+    expect(title?.textContent?.trim()).toBe('Entity');
+  });
+
   it('blocks submission independently of closing and supports an explicit action label and icon', () => {
     const fixture = createFixture('edit');
     fixture.componentRef.setInput('submitDisabled', true);

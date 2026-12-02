@@ -25,13 +25,12 @@ ho indica.
 
 #### Menú lateral
 
-![Menú lateral amb Aplicacions, Documentació, Ut. Orgànica, Informes i Manteniments, i al costat el submenú de Manteniments amb les seves seccions](imgs/sidebar.webp)
+![Menú lateral amb Aplicacions, Ut. Orgànica, Informes i Manteniments, amb les seccions de Manteniments desplegades a sota, sagnades](imgs/sidebar.webp)
 
 - **Aplicacions**: la llista de les aplicacions de l'inventari.
-- **Documentació**: encara no té contingut.
 - **Ut. Orgànica** i **Informes**: encara no porten a cap pantalla.
-- **Manteniments**: en passar-hi el ratolí o fer-hi clic, obre al costat un submenú amb les seccions
-  de manteniment:
+- **Manteniments**: en fer-hi clic, desplega a sota, sagnades, les seccions de manteniment; un altre
+  clic les plega. Quan sou a una d'aquestes seccions, ja surten desplegades:
   - **General**
   - **Responsables**
   - **Sistemes i DB**
@@ -43,7 +42,8 @@ ho indica.
 
 El botó de dalt del menú (**Tanca el menú**) el plega perquè només se'n vegin les icones; el mateix
 botó (**Obre el menú**) el torna a desplegar. Amb el menú plegat, en passar el ratolí per una icona
-en veureu el nom. Amb el teclat, les fletxes recorren el menú i <kbd>Intro</kbd> obre l'opció. En pantalles petites el menú lateral s'amaga: obriu-lo
+en veureu el nom. Amb el teclat, <kbd>Tab</kbd> recorre el menú, <kbd>Intro</kbd> obre l'opció i, a
+**Manteniments**, desplega o plega les seccions. En pantalles petites el menú lateral s'amaga: obriu-lo
 amb el botó de les tres ratlles, a dalt a l'esquerra, i tanqueu-lo amb <kbd>Esc</kbd> o fent clic
 fora.
 

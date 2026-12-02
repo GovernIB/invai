@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 import { ExternalSystemInput } from '../external-systems.model';
 import { ExternalSystemsService } from './external-systems.service';
 
-const URL = '/invaiback/external-system';
+const URL = '/invaiback/api/external-system';
 const payload: ExternalSystemInput = { name: 'Soffid', companyId: 3 };
 const page = { content: [], number: 0, totalElements: 0, totalPages: 0, last: true };
 

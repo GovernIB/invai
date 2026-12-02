@@ -25,6 +25,9 @@
       <app-document-category-filters-form [form]="filtersForm" [labels]="filterLabels" />
     </app-search-filters>
   }
+
+  <app-active-filters [chips]="activeFilterChips()" (remove)="onRemoveFilter($event)" />
+
   <app-document-categories-table
     [columns]="sortedSelectedColumns()"
     [expandAll]="hasTextSearch()"

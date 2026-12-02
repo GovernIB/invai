@@ -893,13 +893,13 @@ describe('ApplicationsList', () => {
     expect(firstRow.querySelector('.invai-table-actions-column button .pi-ellipsis-h')).not.toBeNull();
   });
 
-  it('should navigate to the application detail on row double click', () => {
+  it('should navigate to the application detail on row click', () => {
     fixture.detectChanges();
     const firstRow = fixture.nativeElement.querySelector(
       '.p-datatable-tbody > tr',
     ) as HTMLTableRowElement;
 
-    firstRow.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    firstRow.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(navigate).toHaveBeenCalledWith(['1', 'general'], { relativeTo: activatedRoute });
   });

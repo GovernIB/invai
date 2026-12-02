@@ -9,8 +9,8 @@ import { ApplicationDocumentStatusCatalogService } from './application-document-
 type Catalog = { getAll(): Observable<unknown[]> };
 
 const CATALOGS: { name: string; url: string; service: new (...args: never[]) => Catalog }[] = [
-  { name: 'statuses', url: '/invaiback/document-status', service: ApplicationDocumentStatusCatalogService },
-  { name: 'file formats', url: '/invaiback/mime-type', service: ApplicationDocumentMimeTypeCatalogService },
+  { name: 'statuses', url: '/invaiback/api/document-status', service: ApplicationDocumentStatusCatalogService },
+  { name: 'file formats', url: '/invaiback/api/mime-type', service: ApplicationDocumentMimeTypeCatalogService },
 ];
 
 describe('Application document catalogs', () => {

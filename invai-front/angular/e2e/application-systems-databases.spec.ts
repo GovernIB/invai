@@ -178,10 +178,10 @@ test.describe('application systems and databases', () => {
       await expect(add).toHaveCount(0);
     });
 
-    await test.step('double-click opens an immutable View', async () => {
+    await test.step('single click opens an immutable View', async () => {
       const row = applicationRow(servers, firstSystem.instance);
       await row.focus();
-      await row.dblclick();
+      await row.click();
       await expect(
         page.getByRole('heading', { name: "Consultar servidor de l'aplicació" }),
       ).toBeVisible();
@@ -480,7 +480,7 @@ test.describe('application systems and databases', () => {
 
     const serverRow = applicationRow(servers, system.instance);
     await serverRow.focus();
-    await serverRow.dblclick();
+    await serverRow.click();
     await expect(
       page.getByRole('heading', { name: "Consultar servidor de l'aplicació" }),
     ).toBeVisible();

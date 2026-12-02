@@ -57,7 +57,7 @@
         [class.invai-table-consultable-row]="rowHasActions(rowData)"
         [attr.data-responsibility-id]="responsibilityId(rowData)"
         [attr.tabindex]="rowHasActions(rowData) ? 0 : null"
-        (dblclick)="rowHasActions(rowData) && onRowActivate($event, TableAction.View, rowData)"
+        (click)="rowHasActions(rowData) && onRowActivate($event, TableAction.View, rowData)"
         (keydown.enter)="rowHasActions(rowData) && onRowActivate($event, TableAction.View, rowData)"
       >
         @for (column of columns; track column.key) {
@@ -100,7 +100,7 @@
                       tabindex="0"
                       role="img"
                       (keydown.enter)="$event.stopPropagation()"
-                      (dblclick)="$event.stopPropagation()"
+                      (click)="$event.stopPropagation()"
                       [attr.aria-label]="responsibleDir3Label(rowData)"
                       [pTooltip]="responsibleDir3Label(rowData)"
                       tooltipEvent="both"

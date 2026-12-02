@@ -4,8 +4,73 @@
   z-index: 20;
 }
 
-:host .sidebar-menu-label {
+.sidebar-menu,
+.sidebar-submenu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar-menu {
+  overflow-y: auto;
+}
+
+.sidebar-menu-link {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--p-text-color, var(--text-color, #334155));
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0.75rem 1rem;
+  position: relative;
+  text-align: start;
+  text-decoration: none;
+  transition: padding-inline-start 300ms ease;
+  width: 100%;
+
+  &:hover {
+    background: var(--blue-50);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--blue-500);
+    outline-offset: -2px;
+  }
+}
+
+/* The sub-items hang under their parent, indented past its icon. */
+.sidebar-submenu-link {
+  padding-inline-start: 2.25rem;
+}
+
+.sidebar-menu-link-active {
+  background: var(--blue-75);
+  box-shadow: inset 4px 0 0 0 var(--blue-500);
+
+  .sidebar-menu-label,
+  .sidebar-menu-icon {
+    color: var(--blue-500);
+  }
+}
+
+/* Icons follow the label colour; only the active item tints them blue. */
+.sidebar-menu-icon {
+  color: inherit;
+  flex: 0 0 1rem;
+  font-size: 1rem;
+  line-height: 1;
+  text-align: center;
+}
+
+.sidebar-menu-label {
+  color: var(--p-text-color, var(--text-color, #334155));
   display: inline-block;
+  line-height: 1.15;
   max-width: 10rem;
   min-width: 0;
   opacity: 1;
@@ -16,105 +81,49 @@
   white-space: nowrap;
 }
 
-:host .sidebar-submenu-icon {
+.sidebar-submenu-icon {
+  margin-left: auto;
   max-width: 1rem;
   opacity: 1;
   overflow: hidden;
   transition:
     margin-left 300ms ease,
     max-width 300ms ease,
-    opacity 200ms ease;
+    opacity 200ms ease,
+    transform 200ms ease;
 }
 
-:host ::ng-deep {
-  .p-tieredmenu {
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    padding: 0;
-    min-width: 0;
-  }
+.sidebar-submenu-icon-expanded {
+  transform: rotate(180deg);
+}
 
-  .p-tieredmenu-root-list,
-  .p-tieredmenu-submenu {
-    padding: 0;
-  }
-
-  .p-tieredmenu-submenu {
-    z-index: 1000;
-  }
-
-  .p-tieredmenu-item-content {
-    border-radius: 0;
-  }
-
-  .p-tieredmenu-item-content:hover {
-    background: var(--blue-50);
-  }
-
-  .p-tieredmenu-item-link,
+.sidebar-collapsed {
   .sidebar-menu-link {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 2.5rem;
-    padding: 0.75rem 1rem;
-    color: var(--p-text-color, var(--text-color, #334155));
-    text-decoration: none;
-    width: 100%;
-  }
-
-  .p-tieredmenu-item-icon,
-  .sidebar-menu-icon {
-    color: var(--blue-500);
-    flex: 0 0 1rem;
-    font-size: 1rem;
-    line-height: 1;
-    text-align: center;
-  }
-
-  .p-tieredmenu-item-label,
-  .sidebar-menu-label {
-    color: var(--p-text-color, var(--text-color, #334155));
-    line-height: 1.15;
-    min-width: 0;
-  }
-
-  .p-tieredmenu-submenu-icon,
-  .sidebar-submenu-icon {
-    margin-left: auto;
-  }
-
-  .p-menuitem-active,
-  .p-menuitem-link-active {
-    background: var(--blue-75);
-    box-shadow: inset 4px 0 0 0 var(--blue-500);
-  }
-
-  .p-menuitem-active .p-tieredmenu-item-label,
-  .p-menuitem-active .p-tieredmenu-item-icon,
-  .p-menuitem-link-active .p-tieredmenu-item-label,
-  .p-menuitem-link-active .p-tieredmenu-item-icon {
-    color: var(--blue-500);
-  }
-
-  .sidebar-collapsed .p-tieredmenu-item-link,
-  .sidebar-collapsed .sidebar-menu-link {
     gap: 0;
     justify-content: center;
     padding-inline: 0;
   }
 
-  .sidebar-collapsed .p-tieredmenu-item-label,
-  .sidebar-collapsed .sidebar-menu-label,
-  .sidebar-collapsed .p-tieredmenu-submenu-icon,
-  .sidebar-collapsed .sidebar-submenu-icon {
+  /* Without labels, a tinted band tells the sub-items from the main items. */
+  .sidebar-submenu {
+    background: var(--blue-50);
+  }
+
+  .sidebar-menu-label,
+  .sidebar-submenu-icon {
     max-width: 0;
     opacity: 0;
   }
 
-  .sidebar-collapsed .p-tieredmenu-submenu-icon,
-  .sidebar-collapsed .sidebar-submenu-icon {
+  .sidebar-submenu-icon {
     margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-menu-link,
+  .sidebar-menu-label,
+  .sidebar-submenu-icon {
+    transition: none;
   }
 }

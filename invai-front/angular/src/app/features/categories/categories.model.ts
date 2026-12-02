@@ -20,7 +20,8 @@ export interface CategoryFilters {
 }
 
 export interface CategoryPageParams extends PageParams {
-  quickSearch?: string;
   name?: string;
   nameEs?: string;
+  statusId?: SoftDeleteStatus;
+  search?: string;
 }

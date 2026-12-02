@@ -22,8 +22,8 @@ import {
 
 describe('application detail and accessibility resolver caches', () => {
   let http: HttpTestingController;
-  const applicationUrl = '/invaiback/application/7';
-  const accessibilityUrl = '/invaiback/application/accessibility';
+  const applicationUrl = '/invaiback/api/application/7';
+  const accessibilityUrl = '/invaiback/api/application/accessibility';
   const application = { id: 7, appAccessibilityId: 99 };
   const record = { id: 99, application: { id: 7 }, deletedAt: null };
 
@@ -153,7 +153,7 @@ describe('application detail and accessibility resolver caches', () => {
     const params = { appResponsibleAuthorizedId: 91, page: 0, size: 1000, sort: 'id,asc', statusId: 1 };
     const service = TestBed.inject(ApplicationResponsiblesService);
     const sectionPage = firstValueFrom(service.getPage(params));
-    http.expectOne((request) => request.url === '/invaiback/application/responsible/91')
+    http.expectOne((request) => request.url === '/invaiback/api/application/responsible/91')
       .flush({ content: [{ person: { personalCaib: true }, deletedAt: null, dir3Validation: { dir3Status: 'NOT_VALIDATED' } }], totalElements: 1 });
     expect((await detail).hasPendingResponsibleDir3).toBe(true);
     expect((await sectionPage).content).toHaveLength(1);
@@ -162,7 +162,7 @@ describe('application detail and accessibility resolver caches', () => {
     expect((await reentry).hasPendingResponsibleDir3).toBe(true);
     service.clearCache();
     const refreshed = resolveDetail();
-    http.expectOne((request) => request.url === '/invaiback/application/responsible/91')
+    http.expectOne((request) => request.url === '/invaiback/api/application/responsible/91')
       .flush({ content: [{ person: { personalCaib: true }, deletedAt: null, dir3Validation: { dir3Status: 'MANUAL' } }], totalElements: 1 });
     expect((await refreshed).hasPendingResponsibleDir3).toBe(false);
   });
@@ -170,7 +170,7 @@ describe('application detail and accessibility resolver caches', () => {
   it('reuses the context page loaded for the tab indicator and refreshes it after deletion', async () => {
     const first = resolveDetail();
     http.expectOne(applicationUrl).flush({ ...application, appSecurityId: 8 });
-    http.expectOne((request) => request.url === '/invaiback/application/security/web-context/8')
+    http.expectOne((request) => request.url === '/invaiback/api/application/security/web-context/8')
       .flush({ content: [{ id: 1, validated: false }], number: 0, totalPages: 3, totalElements: 25 });
     expect((await first).hasUnverifiedWebContexts).toBe(true);
     const service = TestBed.inject(ApplicationWebContextsService);
@@ -178,10 +178,10 @@ describe('application detail and accessibility resolver caches', () => {
     http.expectNone((request) => request.method === 'GET');
     expect((await sectionPage).totalElements).toBe(25);
     TestBed.inject(ApplicationDevelopmentWebContextsService).delete(903).subscribe();
-    http.expectOne('/invaiback/application/development/web-context/903').flush(null);
+    http.expectOne('/invaiback/api/application/development/web-context/903').flush(null);
     const refreshed = resolveDetail();
     http.expectOne(applicationUrl).flush({ ...application, appSecurityId: 8 });
-    http.expectOne((request) => request.url === '/invaiback/application/security/web-context/8')
+    http.expectOne((request) => request.url === '/invaiback/api/application/security/web-context/8')
       .flush({ content: [], number: 0, totalPages: 0, totalElements: 0 });
     expect((await refreshed).hasUnverifiedWebContexts).toBe(false);
   });

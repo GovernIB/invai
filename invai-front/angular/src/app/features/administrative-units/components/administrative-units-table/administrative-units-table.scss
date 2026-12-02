@@ -1,0 +1,23 @@
+app-administrative-units-table {
+  .administrative-units-tree-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .administrative-units-tree-toggle.p-button,
+  .administrative-units-tree-toggle-space {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .administrative-units-tree-toggle.p-button {
+    padding: 0;
+  }
+
+  .administrative-units-table__version {
+    margin-inline-start: 0.25rem;
+    color: var(--p-text-muted-color);
+  }
+}

@@ -6,7 +6,7 @@ Consultar i editar una categoria documental, les seves subcategories i els permi
 
 #### Com s'hi accedeix
 
-**Manteniments** → **Documentació** → **Categories documentals**. Obriu una fila amb doble clic, <kbd>Intro</kbd> o la consulta del menú. Vegeu [Documentació](documentation.md).
+**Manteniments** → **Documentació** → **Categories documentals**. Obriu una fila amb un clic, <kbd>Intro</kbd> o la consulta del menú. Vegeu [Documentació](documentation.md).
 
 ![Categoria documental d’exemple amb noms, subcategories i permisos per rol](imgs/document-category.webp)
 

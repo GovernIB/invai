@@ -5,7 +5,7 @@ import { expectJsonResponse, waitForApiResponse } from './support/http';
 
 // Uses the first application of the real list and never saves, so no record changes.
 async function openList(page: Page): Promise<{ id: number }> {
-  const listPromise = waitForApiResponse(page, 'GET', '/invaiback/application');
+  const listPromise = waitForApiResponse(page, 'GET', '/invaiback/api/application');
   await page.goto('/');
   const list = await expectJsonResponse<{ content: Array<{ id: number }> }>(await listPromise);
   expect(list.content.length, 'The application list needs at least one record').toBeGreaterThan(0);

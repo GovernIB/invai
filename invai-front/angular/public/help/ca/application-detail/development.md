@@ -22,7 +22,7 @@ A la fitxa de l'aplicació, trieu la pestanya **Desenvolupament** (vegeu
 - El botó **+** de **Contextos web**, **Proveïdor** i **Tecnologia**, en edició: afegeix un registre.
 - Els tres punts de cada fila, en edició: **Consulta**, **Edita** i **Dona de baixa**.
 
-En consulta, cada registre s'obre amb doble clic o amb <kbd>Intro</kbd> a la fila.
+En consulta, cada registre s'obre amb un clic o amb <kbd>Intro</kbd> a la fila.
 
 #### Taula de resultats
 

@@ -1,9 +1,9 @@
 {
   "name": "invai-front",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "accessibilityEvaluation": {
     "app": "INVAI",
-    "urlApp": "https://intranet.caib.es/invaifront",
+    "urlApp": "https://intranet.caib.es/invaiback",
     "dateText": "20 de febrer de 2027",
     "dateTextAntReview": "",
     "score": "8.9",
@@ -21,7 +21,7 @@
     "build:ca": "ng build --configuration=production,ca",
     "build:es": "ng build --configuration=production,es",
     "build:i18n": "ng build --configuration=production --localize",
-    "preview:i18n": "npm run build:i18n && live-server dist/invai_front/browser --mount=/invaifront:dist/invai_front/browser --open=/invaifront/ca/",
+    "preview:i18n": "npm run build:i18n && live-server dist/invai_front/browser --mount=/invaiback:dist/invai_front/browser --open=/invaiback/ca/",
     "i18n": "ng extract-i18n --format xlf --output-path src/locale --out-file messages.xml",
     "watch": "ng build --watch --configuration=development",
     "test": "ng test",

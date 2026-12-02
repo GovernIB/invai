@@ -6,7 +6,7 @@ Consultar i completar totes les dades d'una aplicació, repartides en pestanyes.
 
 #### Com s'hi accedeix
 
-A la [Llista d'aplicacions](../applications/list.md), feu doble clic a la fila de l'aplicació,
+A la [Llista d'aplicacions](../applications/list.md), feu un clic a la fila de l'aplicació,
 situeu-vos-hi i premeu <kbd>Intro</kbd>, o trieu **Consulta** o **Edita** al menú de la fila. La
 fitxa s'obre a la pestanya **General**, amb el nom de l'aplicació com a títol. La ruta de navegació
 mostra **Aplicacions** i el codi de l'aplicació; feu clic a **Aplicacions** per tornar a la llista.

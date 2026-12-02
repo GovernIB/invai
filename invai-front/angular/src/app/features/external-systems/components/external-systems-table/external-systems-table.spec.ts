@@ -69,11 +69,11 @@ describe('ExternalSystemsTable', () => {
     ]);
   });
 
-  it('opens a consultation by double click or Enter, including inactive systems', () => {
+  it('opens a consultation by a single click or Enter, including inactive systems', () => {
     const emitted: ActionParams<ExternalSystem>[] = [];
     fixture.componentInstance.onSelectAction.subscribe((action) => emitted.push(action));
 
-    rows()[0].dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    rows()[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
     rows()[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 
     expect(emitted).toEqual([

@@ -26,6 +26,15 @@ describe('ConfirmationDialogComponent', () => {
     expect(dialog.focusOnShow).toBe(true);
   });
 
+  it('names the dialog by its title heading', () => {
+    const dialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
+    const titleId = dialog.getAttribute('aria-labelledby');
+    expect(titleId).toBeTruthy();
+    const title = document.getElementById(titleId!);
+    expect(title?.tagName).toBe('H2');
+    expect(title?.textContent?.trim()).toBe('Confirmació');
+  });
+
   it('names the close button as the cancellation it triggers, or as a close when it does not cancel', () => {
     const dialog = fixture.debugElement.query(By.directive(Dialog)).componentInstance as Dialog;
     expect(dialog.closeAriaLabel).toBe("Cancel·la l'acció");

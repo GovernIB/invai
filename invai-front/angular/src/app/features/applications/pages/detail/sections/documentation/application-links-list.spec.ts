@@ -33,10 +33,17 @@ const LINKS: ApplicationLink[] = [
 ];
 
 // Active categories, as the catalog gives them: sorted by their label.
+// As the catalog sorts them, by name.
 const CATEGORY_OPTIONS: DocumentCategoryOption[] = [
   { id: 4, label: 'Base de dades' },
   { id: 1, label: 'General' },
   { id: 3, label: 'Sistemes' },
+];
+// As the tabs of the application are sorted.
+const CATEGORY_OPTIONS_BY_TAB: DocumentCategoryOption[] = [
+  { id: 1, label: 'General' },
+  { id: 3, label: 'Sistemes' },
+  { id: 4, label: 'Base de dades' },
 ];
 
 interface ListInternals {
@@ -117,13 +124,13 @@ describe('ApplicationLinksList', () => {
     expect(items().total).toBe(2);
   });
 
-  it('offers the active categories, for the filter and the new links', async () => {
+  it('offers the active categories in the order of the tabs, for the filter and the new links', async () => {
     await create();
 
     expect(getActiveCategoryOptions).toHaveBeenCalledTimes(1);
-    expect(list.categories()).toEqual(CATEGORY_OPTIONS);
+    expect(list.categories()).toEqual(CATEGORY_OPTIONS_BY_TAB);
     list.openCreateDialog();
-    expect(list.dialogCategoryOptions()).toEqual(CATEGORY_OPTIONS);
+    expect(list.dialogCategoryOptions()).toEqual(CATEGORY_OPTIONS_BY_TAB);
   });
 
   it('reads the categories again when the dialog opens after they failed', async () => {
@@ -144,11 +151,11 @@ describe('ApplicationLinksList', () => {
     await create();
 
     list.onTableAction({ action: ApplicationDocumentationAction.View, params: { ...LINKS[0], category: archived } });
-    expect(list.dialogCategoryOptions()).toEqual([...CATEGORY_OPTIONS, { id: 7, label: 'Arxiu' }]);
+    expect(list.dialogCategoryOptions()).toEqual([...CATEGORY_OPTIONS_BY_TAB, { id: 7, label: 'Arxiu' }]);
     expect(list.entityForm.controls.categoryId.value).toBe(7);
 
     list.openCreateDialog();
-    expect(list.dialogCategoryOptions()).toEqual(CATEGORY_OPTIONS);
+    expect(list.dialogCategoryOptions()).toEqual(CATEGORY_OPTIONS_BY_TAB);
   });
 
   it('filters by category, searches and sorts by the keys of the back-end', async () => {

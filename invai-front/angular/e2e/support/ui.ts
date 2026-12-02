@@ -46,6 +46,12 @@ export async function selectRowAction(
   await page.getByRole('menuitem', { name: action, exact: true }).click();
 }
 
+// The close button in the header of a dialog shares its name with the footer action that does the
+// same ("Continua editant", "Tanca el missatge d'error"): this is the footer one.
+export function dialogFooterButton(dialog: Locator, name: string): Locator {
+  return dialog.locator('.p-dialog-footer').getByRole('button', { name, exact: true });
+}
+
 // Picks the first option of an empty select and retries until the select shows a value: a list
 // that re-renders while it opens (another test changed its catalog) can swallow the click.
 export async function selectFirstOption(page: Page, inputId: string): Promise<void> {

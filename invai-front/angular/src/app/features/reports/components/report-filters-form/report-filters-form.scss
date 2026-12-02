@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.report-filter-grid {
+  align-items: start;
+  // The float labels need room above the first row of each grid.
+  padding-top: 0.5rem;
+}
+
+// The panels of the tabs keep a plain 3-column grid, where only a full filter spans the row.
+.report-filter-grid > .invai-filter-field--full {
+  grid-column: 1 / -1;
+}
+
+// The switch sits level with the inputs of its row, as in the applications list.
+.report-filter--toggle {
+  align-self: center;
+}
+
+.report-filter-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.report-filter-group-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}

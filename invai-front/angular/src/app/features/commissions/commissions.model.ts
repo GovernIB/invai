@@ -35,7 +35,7 @@ export interface CommissionFilters {
 }
 
 export interface CommissionPageParams extends PageParams {
-  quickSearch?: string;
+  search?: string;
   name?: string;
   nameEs?: string;
   expedientNumber?: string;

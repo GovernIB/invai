@@ -25,13 +25,12 @@ abajo de la cabecera lo indica.
 
 #### Menú lateral
 
-![Menú lateral con Aplicaciones, Documentació, Ut. Orgànica, Informes y Mantenimientos, y al lado el submenú de Mantenimientos con sus secciones](imgs/sidebar.webp)
+![Menú lateral con Aplicaciones, Ut. Orgànica, Informes y Mantenimientos, con las secciones de Mantenimientos desplegadas debajo, sangradas](imgs/sidebar.webp)
 
 - **Aplicaciones**: la lista de las aplicaciones del inventario.
-- **Documentació**: todavía no tiene contenido.
 - **Ut. Orgànica** e **Informes**: todavía no llevan a ninguna pantalla.
-- **Mantenimientos**: al pasar el ratón o hacer clic, abre al lado un submenú con las secciones de
-  mantenimiento:
+- **Mantenimientos**: al hacer clic, despliega debajo, sangradas, las secciones de mantenimiento;
+  otro clic las pliega. Cuando está en una de estas secciones, ya aparecen desplegadas:
   - **General**
   - **Responsables**
   - **Sistemas y BD**
@@ -43,8 +42,8 @@ abajo de la cabecera lo indica.
 
 El botón de arriba del menú (**Cerrar el menú**) lo pliega para que solo se vean los iconos; el
 mismo botón (**Abrir el menú**) lo vuelve a desplegar. Con el menú plegado, al pasar el ratón por un
-icono verá su nombre. Con el teclado, las flechas recorren el menú e <kbd>Intro</kbd> abre la
-opción. En pantallas pequeñas el menú lateral se
+icono verá su nombre. Con el teclado, <kbd>Tab</kbd> recorre el menú, <kbd>Intro</kbd> abre la
+opción y, en **Mantenimientos**, despliega o pliega las secciones. En pantallas pequeñas el menú lateral se
 oculta: ábralo con el botón de las tres rayas, arriba a la izquierda, y ciérrelo con <kbd>Esc</kbd>
 o haciendo clic fuera.
 

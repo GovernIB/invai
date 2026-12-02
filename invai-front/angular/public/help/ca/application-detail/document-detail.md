@@ -7,7 +7,7 @@ la data de pujada i l'usuari que el va pujar.
 
 #### Com s'hi accedeix
 
-A **Adjunts**, dins de [Documentació](documentation.md), feu doble clic o premeu <kbd>Intro</kbd>
+A **Adjunts**, dins de [Documentació](documentation.md), feu un clic o premeu <kbd>Intro</kbd>
 a la fila, o trieu **Consulta** al menú de tres punts. S'obre una pantalla amb el nom de l'aplicació
 a la capçalera, les dades del document i la taula **Versions**.
 
@@ -24,7 +24,7 @@ a la capçalera, les dades del document i la taula **Versions**.
 - **Tornar**: torna a la pestanya **Documentació** de l'aplicació.
 - **Torna-ho a provar**: torna a carregar un document que no s'ha pogut obrir.
 
-Una versió també s'obre amb doble clic o amb <kbd>Intro</kbd> a la seva fila.
+Una versió també s'obre amb un clic o amb <kbd>Intro</kbd> a la seva fila.
 
 #### Taula de resultats
 

@@ -6,7 +6,7 @@ Consultar y editar una categoría documental, sus subcategorías y los permisos 
 
 #### Cómo se accede
 
-**Mantenimientos** → **Documentación** → **Categorías documentales**. Abra una fila con doble clic, <kbd>Intro</kbd> o la consulta del menú. Vea [Documentación](documentation.md).
+**Mantenimientos** → **Documentación** → **Categorías documentales**. Abra una fila con un clic, <kbd>Intro</kbd> o la consulta del menú. Vea [Documentación](documentation.md).
 
 ![Categoría documental de ejemplo con nombres, subcategorías y permisos por rol](imgs/document-category.webp)
 

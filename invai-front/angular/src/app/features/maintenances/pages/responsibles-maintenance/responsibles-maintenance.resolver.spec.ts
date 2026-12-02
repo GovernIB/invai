@@ -155,7 +155,7 @@ describe('responsiblesMaintenanceResolver HTTP cache', () => {
       );
     const firstEntry = resolve();
     const combined = { database: page([]), soffid: page([]) };
-    const request = http.expectOne((request) => request.url === '/invaiback/person/all');
+    const request = http.expectOne((request) => request.url === '/invaiback/api/person/all');
     expect(request.request.params.get('page')).toBe('0');
     expect(request.request.params.get('size')).toBe('20');
     expect(request.request.params.getAll('sort')).toEqual(['firstName,asc', 'lastName,asc']);

@@ -48,7 +48,7 @@ describe('ApplicationSecurityResourceTable', () => {
     expect(fixture.nativeElement.querySelector('.invai-table-actions-column')).toBeNull();
     expect(fixture.nativeElement.querySelector('.p-datatable-mask')).toBeNull();
 
-    row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    row.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     expect(action).toHaveBeenCalledTimes(2);
     expect(action).toHaveBeenLastCalledWith({ action: ApplicationSecurityTableAction.View, params: role });
@@ -118,8 +118,8 @@ describe('ApplicationSecurityResourceTable', () => {
     expect(button.getAttribute('aria-label')).toBe('Verificar');
     expect(button.disabled).toBe(false);
     button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    button.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     expect(action).not.toHaveBeenCalled();
+    // The click reaches the row too, which must ignore it: only Verify is emitted.
     button.click();
     expect(action).toHaveBeenCalledExactlyOnceWith({ action: ApplicationSecurityTableAction.Verify, params: row });
     expect(fixture.nativeElement.querySelector('p-menu')).toBeNull();
@@ -259,7 +259,7 @@ describe('ApplicationSecurityResourceTable', () => {
     expect(indicators[0].getAttribute('aria-label')).toBe('Rol validat manualment');
   });
 
-  it('does not open the row when the validation indicator receives Enter or a double click', () => {
+  it('does not open the row when the validation indicator receives Enter or a click', () => {
     const action = vi.fn();
     component.onSelectAction.subscribe(action);
     setInputs('role', { items: [roleRow({ validationStatus: 'NOT_VALIDATED' })], total: 1 });
@@ -268,7 +268,7 @@ describe('ApplicationSecurityResourceTable', () => {
     ) as HTMLElement;
 
     indicator.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    indicator.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    indicator.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(action).not.toHaveBeenCalled();
   });

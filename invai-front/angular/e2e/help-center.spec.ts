@@ -102,7 +102,7 @@ test('opens the own topic of every application tab and keeps the search focused'
   test.setTimeout(90_000);
   await page.goto('/');
   await expect(page.locator('.app-initial-loader')).toBeHidden({ timeout: 30_000 });
-  await page.locator('app-applications-table').getByRole('row').nth(1).dblclick();
+  await page.locator('app-applications-table').getByRole('row').nth(1).click();
   const tabs = page.getByRole('navigation', { name: "Seccions de l'aplicació" });
   await expect(tabs).toBeVisible();
 

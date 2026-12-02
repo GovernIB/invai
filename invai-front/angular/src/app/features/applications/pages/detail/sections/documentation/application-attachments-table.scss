@@ -1,0 +1,79 @@
+// Group header rows of the attachments table. The cells, not the rows, carry the background, so
+// it is not replaced by the striping or the hover of the table rows.
+.application-attachments-table {
+  .application-attachments-group > th {
+    padding: 0.25rem 0.5rem;
+    border-bottom: 1px solid var(--p-datatable-body-cell-border-color);
+    text-align: start;
+    font-weight: inherit;
+  }
+
+  .application-attachments-group--category > th {
+    background: var(--p-surface-100);
+  }
+
+  .application-attachments-group--subcategory > th {
+    padding-inline-start: 2rem;
+    background: var(--p-surface-50);
+  }
+
+  .application-attachments-group__toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 2rem;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: var(--p-border-radius-md);
+    background: transparent;
+    color: var(--p-text-color);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .application-attachments-group--category .application-attachments-group__toggle {
+    font-weight: 600;
+  }
+
+  .application-attachments-group--subcategory .application-attachments-group__toggle {
+    font-weight: 500;
+  }
+
+  .application-attachments-group__toggle:hover {
+    color: var(--p-primary-color);
+  }
+
+  .application-attachments-group__toggle:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: -2px;
+  }
+
+  .application-attachments-group__toggle .pi {
+    flex: none;
+    font-size: 0.875rem;
+  }
+
+  // Document type: the icon of its file format family before its name, which still names it.
+  .application-attachments-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .application-attachments-type .pi {
+    flex: none;
+    font-size: 1rem;
+    color: var(--p-text-muted-color);
+  }
+
+  // The documents are indented under the header of their group.
+  .p-datatable-tbody > tr > td.application-attachments-cell--first {
+    padding-inline-start: 2.5rem;
+  }
+
+  .p-datatable-tbody > tr.application-attachments-row--in-subcategory > td.application-attachments-cell--first {
+    padding-inline-start: 4rem;
+  }
+}

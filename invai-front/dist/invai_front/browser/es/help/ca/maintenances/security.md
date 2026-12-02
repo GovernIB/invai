@@ -17,7 +17,7 @@ Obriu **Manteniments** → **Seguretat**. Premeu el títol d’un apartat per de
 - El selector de columnes permet triar les columnes visibles.
 - La creu de la cerca ràpida neteja el text.
 - El menú de tres punts d’una fila permet consultar, editar o donar de baixa; la baixa demana confirmació.
-- Doble clic o <kbd>Intro</kbd> sobre una fila obre la consulta.
+- Un clic o <kbd>Intro</kbd> sobre una fila obre la consulta.
 - En un registre inactiu, la restauració permet recuperar-lo.
 - El botó d’ajuda del formulari i <kbd>Ctrl</kbd> + <kbd>K</kbd> obren aquest tema.
 

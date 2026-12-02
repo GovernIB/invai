@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { ApplicationLinksService } from './application-links.service';
 
-const LINKS_URL = '/invaiback/application/documentation/link';
+const LINKS_URL = '/invaiback/api/application/documentation/link';
 
 describe('ApplicationLinksService', () => {
   let service: ApplicationLinksService;

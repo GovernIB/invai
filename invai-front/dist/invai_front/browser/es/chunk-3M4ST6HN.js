@@ -1,0 +1,2 @@
+import{b as p}from"./chunk-U2YR4KPN.js";import{V as a,ta as c}from"./chunk-LKYCDCNC.js";import{a as i,b as o}from"./chunk-XTKXLKF5.js";var l=20,n=class e extends p{ENTITY_URI="security-role";search(r){let t=r.trim();return this.http.get(this.url("soffid-search"),{params:o(i({},t?{name:t}:{}),{page:0,size:l})})}static \u0275fac=(()=>{let r;return function(s){return(r||(r=c(e)))(s||e)}})();static \u0275prov=a({token:e,factory:e.\u0275fac,providedIn:"root"})};export{n as a};
+/**i18n:4b716d77d93dcb87661a2e5387c37fdde63163c97979a250c9cd1309daa5e294*/

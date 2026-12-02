@@ -1,7 +1,10 @@
 import { DOCUMENT, Injectable, LOCALE_ID, inject } from '@angular/core';
 import { Language } from '@core/enums/language.enum';
+import { environment } from '@environments/environment';
 
 export const LANGUAGE_STORAGE_KEY = 'invai.language';
+
+const LOCALE_PREFIX = new RegExp(`^${environment.appBasePath}/(ca|es)(?=/|$)`);
 
 @Injectable({ providedIn: 'root' })
 export class LanguagePreferenceService {
@@ -43,10 +46,9 @@ export class LanguagePreferenceService {
 
   private languageUrl(language: Language): string {
     const url = new URL(this.document.location.href);
-    const localePrefix = /^\/invaifront\/(ca|es)(?=\/|$)/;
-    url.pathname = localePrefix.test(url.pathname)
-      ? url.pathname.replace(localePrefix, `/invaifront/${language}`)
-      : `/invaifront/${language}/`;
+    url.pathname = LOCALE_PREFIX.test(url.pathname)
+      ? url.pathname.replace(LOCALE_PREFIX, `${environment.appBasePath}/${language}`)
+      : `${environment.appBasePath}/${language}/`;
     return url.href;
   }
 }

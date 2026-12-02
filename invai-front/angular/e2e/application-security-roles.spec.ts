@@ -58,7 +58,7 @@ async function pickRole(page: Page, role: RealSoffidRole): Promise<void> {
   await page.locator('#application-security-dialog-role').click();
   const search = page.waitForResponse(
     (response) =>
-      new URL(response.url()).pathname === '/invaiback/security-role/soffid-search' &&
+      new URL(response.url()).pathname === '/invaiback/api/security-role/soffid-search' &&
       new URL(response.url()).searchParams.get('name') === role.name,
   );
   await page.getByRole('searchbox', { name: 'Codi' }).fill(role.name);
@@ -214,7 +214,7 @@ test('consults a role, then changes and deactivates it while editing', async ({
   const tab = await openSecurityTab(page, disposableApplication);
   await expect(roleRows(page)).toHaveCount(1);
 
-  await rowWith(page, PREFIXED_ROLE.name).dblclick();
+  await rowWith(page, PREFIXED_ROLE.name).click();
   const consult = dialogTitled(page, "Consulta el rol de l'aplicació");
   await expect(consult).toBeVisible();
   await expect(consult.getByLabel('Codi')).toHaveText(PREFIXED_ROLE.name);
@@ -315,7 +315,7 @@ test('keeps the roles read-only for an inactive application', async ({
   const username = await signedInUsername(page);
   await assignRoles(page, disposableApplication, [PREFIXED_ROLE, WEBLOGIC_ROLE]);
   const deactivated = await page.request.delete(
-    apiUrl(page, `/invaiback/application/${disposableApplication.id}`),
+    apiUrl(page, `/invaiback/api/application/${disposableApplication.id}`),
   );
   expect(deactivated.ok(), await deactivated.text()).toBeTruthy();
   await openSecurityTab(page, disposableApplication);
@@ -328,7 +328,7 @@ test('keeps the roles read-only for an inactive application', async ({
     rowWith(page, WEBLOGIC_ROLE.name).getByRole('img', { name: manualValidationLabel(username) }),
   ).toBeVisible();
 
-  await rowWith(page, WEBLOGIC_ROLE.name).dblclick();
+  await rowWith(page, WEBLOGIC_ROLE.name).click();
   const dialog = dialogTitled(page, "Consulta el rol de l'aplicació");
   await expect(dialog.getByLabel('Codi')).toHaveText(WEBLOGIC_ROLE.name);
   await expect(dialog.getByRole('button', { name: 'Edita el registre' })).toHaveCount(0);

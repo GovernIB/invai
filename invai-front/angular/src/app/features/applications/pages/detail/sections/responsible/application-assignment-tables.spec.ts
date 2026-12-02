@@ -175,12 +175,12 @@ describe('ApplicationResponsiblesTable', () => {
     });
   });
 
-  it('consults assigned rows with double click and Enter even outside edit mode', () => {
+  it('consults assigned rows with a single click and Enter even outside edit mode', () => {
     const row = fixture.nativeElement.querySelector('tbody tr') as HTMLTableRowElement;
     const emit = vi.spyOn(fixture.componentInstance.onSelectAction, 'emit');
     expect(row.tabIndex).toBe(0);
     expect(row.classList.contains('invai-table-consultable-row')).toBe(true);
-    row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    row.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     expect(emit).toHaveBeenCalledTimes(2);
     expect(emit).toHaveBeenLastCalledWith({
@@ -190,7 +190,7 @@ describe('ApplicationResponsiblesTable', () => {
     row
       .querySelector('button')!
       .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    row.querySelector('button .pi')!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    row.querySelector('button .pi')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(emit).toHaveBeenCalledTimes(2);
   });
 
@@ -263,7 +263,7 @@ describe('ApplicationResponsiblesTable', () => {
     expect(tooltip.autoHide).toBe(false);
     const emit = vi.spyOn(fixture.componentInstance.onSelectAction, 'emit');
     const vacantRow = cell.closest('tr')!;
-    vacantRow.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    vacantRow.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     cell.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     expect(emit).not.toHaveBeenCalled();
     expect(vacantRow.hasAttribute('tabindex')).toBe(false);

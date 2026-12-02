@@ -2864,20 +2864,8 @@
           <context context-type="linenumber">263</context>
         </context-group>
         <context-group purpose="location">
-          <context context-type="sourcefile">src/app/features/fields/pages/list/fields-list.i18n.ts</context>
-          <context context-type="linenumber">9</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/features/system-types/pages/list/system-types-list.i18n.ts</context>
-          <context context-type="linenumber">11</context>
-        </context-group>
-        <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/classes/search-component-base.ts</context>
           <context context-type="linenumber">118</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/shared/constants/soft-delete-status.constants.ts</context>
-          <context context-type="linenumber">19</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5795375051141902264" datatype="html">
@@ -5857,10 +5845,6 @@
           <context context-type="sourcefile">src/app/features/applications/pages/detail/sections/security/application-security-section.i18n.ts</context>
           <context context-type="linenumber">19</context>
         </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/shared/constants/soft-delete-status.constants.ts</context>
-          <context context-type="linenumber">22</context>
-        </context-group>
       </trans-unit>
       <trans-unit id="4301709945526444829" datatype="html">
         <source>Dades ENS inconsistents</source>
@@ -7004,6 +6988,27 @@
           <context context-type="linenumber">17</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="8931790379198711222" datatype="html">
+        <source>Categoria restaurada</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/categories/pages/list/categories-list.i18n.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="509429661984604656" datatype="html">
+        <source>La categoria s&apos;ha restaurat correctament.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/categories/pages/list/categories-list.i18n.ts</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7704772935242049863" datatype="html">
+        <source>No s&apos;ha pogut restaurar la categoria.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/categories/pages/list/categories-list.i18n.ts</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="567359140478221936" datatype="html">
         <source>Eliminar la categoria?</source>
         <context-group purpose="location">
@@ -7295,6 +7300,27 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/commissions/pages/list/commissions-list.i18n.ts</context>
           <context context-type="linenumber">28</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="465890428372564580" datatype="html">
+        <source>Comissió restaurada</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/commissions/pages/list/commissions-list.i18n.ts</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3723105272433087427" datatype="html">
+        <source>La comissió informàtica s&apos;ha restaurat correctament.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/commissions/pages/list/commissions-list.i18n.ts</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="9103835756547271557" datatype="html">
+        <source>No s&apos;ha pogut restaurar la comissió informàtica.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/commissions/pages/list/commissions-list.i18n.ts</context>
+          <context context-type="linenumber">33</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7641041082030191987" datatype="html">
@@ -7683,13 +7709,6 @@
           <context context-type="linenumber">8</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="8277681618512426599" datatype="html">
-        <source>La cerca i els filtres d&apos;àmbits encara no estan suportats pel backend.</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/features/fields/pages/list/fields-list.i18n.ts</context>
-          <context context-type="linenumber">11</context>
-        </context-group>
-      </trans-unit>
       <trans-unit id="1360075604703278442" datatype="html">
         <source>No s&apos;ha pogut carregar l&apos;àmbit.</source>
         <context-group purpose="location">
@@ -7748,6 +7767,27 @@
       </trans-unit>
       <trans-unit id="8180706918540728408" datatype="html">
         <source>No s&apos;ha pogut eliminar l&apos;àmbit.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/fields/pages/list/fields-list.i18n.ts</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="272006736910738514" datatype="html">
+        <source>Àmbit restaurat</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/fields/pages/list/fields-list.i18n.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5113839778867136985" datatype="html">
+        <source>L&apos;àmbit s&apos;ha restaurat correctament.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/fields/pages/list/fields-list.i18n.ts</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7490620756356845328" datatype="html">
+        <source>No s&apos;ha pogut restaurar l&apos;àmbit.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/fields/pages/list/fields-list.i18n.ts</context>
           <context context-type="linenumber">20</context>
@@ -10521,13 +10561,6 @@
           <context context-type="linenumber">10</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="3055702175764500737" datatype="html">
-        <source>La cerca i els filtres de sistemes d&apos;informació encara no estan suportats pel backend.</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/features/system-types/pages/list/system-types-list.i18n.ts</context>
-          <context context-type="linenumber">13</context>
-        </context-group>
-      </trans-unit>
       <trans-unit id="5192951030375768117" datatype="html">
         <source>No s&apos;ha pogut carregar el sistema d&apos;informació.</source>
         <context-group purpose="location">
@@ -10588,7 +10621,28 @@
         <source>No s&apos;ha pogut eliminar el sistema d&apos;informació.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/features/system-types/pages/list/system-types-list.i18n.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="672964876178004755" datatype="html">
+        <source>Sistema d&apos;informació restaurat</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/system-types/pages/list/system-types-list.i18n.ts</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6165065171591968714" datatype="html">
+        <source>El sistema d&apos;informació s&apos;ha restaurat correctament.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/system-types/pages/list/system-types-list.i18n.ts</context>
           <context context-type="linenumber">28</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5464484609604610076" datatype="html">
+        <source>No s&apos;ha pogut restaurar el sistema d&apos;informació.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/system-types/pages/list/system-types-list.i18n.ts</context>
+          <context context-type="linenumber">30</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8457147246200765407" datatype="html">
@@ -12171,20 +12225,6 @@
           <context context-type="linenumber">6</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="4339540144515489166" datatype="html">
-        <source>La consulta de registres inactius encara no està disponible.</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/shared/constants/soft-delete-status.constants.ts</context>
-          <context context-type="linenumber">21</context>
-        </context-group>
-      </trans-unit>
-      <trans-unit id="2036360843294955496" datatype="html">
-        <source>La restauració de registres encara no està implementada.</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/shared/constants/soft-delete-status.constants.ts</context>
-          <context context-type="linenumber">24</context>
-        </context-group>
-      </trans-unit>
       <trans-unit id="6634377344055946852" datatype="html">
         <source>Mostrant</source>
         <context-group purpose="location">
@@ -12812,16 +12852,10 @@
         <source>Documentació</source>
       </trans-unit>
       <trans-unit id="applicationAttachmentsColumnTitle" datatype="html">
-        <source>Títol</source>
+        <source>Nom</source>
       </trans-unit>
       <trans-unit id="applicationAttachmentsColumnDocumentType" datatype="html">
         <source>Tipus doc.</source>
-      </trans-unit>
-      <trans-unit id="applicationAttachmentsColumnCategory" datatype="html">
-        <source>Categoria</source>
-      </trans-unit>
-      <trans-unit id="applicationAttachmentsColumnSubcategory" datatype="html">
-        <source>Subcategoria</source>
       </trans-unit>
       <trans-unit id="applicationAttachmentsColumnVersion" datatype="html">
         <source>Versió</source>
@@ -12921,6 +12955,15 @@
       </trans-unit>
       <trans-unit id="applicationAttachmentsFilterSubcategory" datatype="html">
         <source>Subcategoria</source>
+      </trans-unit>
+      <trans-unit id="applicationAttachmentsWithoutSubcategory" datatype="html">
+        <source>Sense subcategoria</source>
+      </trans-unit>
+      <trans-unit id="applicationAttachmentsExpandAllGroups" datatype="html">
+        <source>Desplega tots els grups d&apos;adjunts</source>
+      </trans-unit>
+      <trans-unit id="applicationAttachmentsCollapseAllGroups" datatype="html">
+        <source>Plega tots els grups d&apos;adjunts</source>
       </trans-unit>
       <trans-unit id="applicationAttachmentsCaption" datatype="html">
         <source>Adjunts de l&apos;aplicació</source>
@@ -13842,6 +13885,876 @@
           <context context-type="linenumber">113</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="richTextToolbarParagraphStyle" datatype="html">
+        <source>Estil de paràgraf</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarHeading" datatype="html">
+        <source>Títol</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarSubheading" datatype="html">
+        <source>Subtítol</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarNormal" datatype="html">
+        <source>Normal</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarFont" datatype="html">
+        <source>Tipus de lletra</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarSansSerif" datatype="html">
+        <source>Sans serif</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarSerif" datatype="html">
+        <source>Serif</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarMonospace" datatype="html">
+        <source>Monoespaiada</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarTextColor" datatype="html">
+        <source>Color del text</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarBackgroundColor" datatype="html">
+        <source>Color de fons</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarAlignment" datatype="html">
+        <source>Alineació</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarAlignLeft" datatype="html">
+        <source>Esquerra</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarAlignCenter" datatype="html">
+        <source>Centre</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarAlignRight" datatype="html">
+        <source>Dreta</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarAlignJustify" datatype="html">
+        <source>Justificat</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarBold" datatype="html">
+        <source>Negreta</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarItalic" datatype="html">
+        <source>Cursiva</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarUnderline" datatype="html">
+        <source>Subratllat</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarOrderedList" datatype="html">
+        <source>Llista numerada</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarBulletList" datatype="html">
+        <source>Llista amb pics</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarLink" datatype="html">
+        <source>Enllaç</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarImage" datatype="html">
+        <source>Imatge</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarCodeBlock" datatype="html">
+        <source>Bloc de codi</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="richTextToolbarClean" datatype="html">
+        <source>Elimina el format</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/directives/rich-text-toolbar.i18n.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsRoute" datatype="html">
+        <source>informes</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.routes.i18n.ts</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsLabel" datatype="html">
+        <source>Informes</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.routes.i18n.ts</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsTitle" datatype="html">
+        <source>Informe d'aplicacions</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">1</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsQuickSearchAriaLabel" datatype="html">
+        <source>Cerca ràpida d'aplicacions a l'informe</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsExportAriaLabel" datatype="html">
+        <source>Exporta l'informe a CSV</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsLoadErrorSummary" datatype="html">
+        <source>Error</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsLoadErrorDetail" datatype="html">
+        <source>No s'ha pogut carregar l'informe.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsOptionsErrorDetail" datatype="html">
+        <source>No s'han pogut carregar algunes opcions dels filtres.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsPersonSearchErrorDetail" datatype="html">
+        <source>No s'han pogut cercar les persones.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsExportErrorDetail" datatype="html">
+        <source>No s'ha pogut exportar l'informe.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsExportEmptySummary" datatype="html">
+        <source>Informació</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsExportEmptyDetail" datatype="html">
+        <source>No hi ha cap aplicació per exportar amb els filtres aplicats.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsYes" datatype="html">
+        <source>Sí</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsNo" datatype="html">
+        <source>No</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsSearching" datatype="html">
+        <source>Cercant…</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsNoResults" datatype="html">
+        <source>Sense resultats</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsGroupActiveFiltersOne" datatype="html">
+        <source>1 filtre aplicat</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsGroupActiveFiltersMany" datatype="html">
+        <source><x id="count" equiv-text="count"/> filtres aplicats</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsValidationValidated" datatype="html">
+        <source>Validat</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsValidationNotValidated" datatype="html">
+        <source>Pendent de validar</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsValidationManual" datatype="html">
+        <source>Validat manualment</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsValidationNotApply" datatype="html">
+        <source>No aplica</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsGroupApplication" datatype="html">
+        <source>Aplicació</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsGroupResponsibles" datatype="html">
+        <source>Responsables i autoritzats</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsGroupSystems" datatype="html">
+        <source>Sistemes i bases de dades</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsGroupDevelopment" datatype="html">
+        <source>Desenvolupament</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsGroupSecurity" datatype="html">
+        <source>Seguretat</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsGroupAccessibility" datatype="html">
+        <source>Accessibilitat</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsGroupData" datatype="html">
+        <source>Dades</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">35</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsGroupIntegration" datatype="html">
+        <source>Integració</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">36</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsGroupDocumentation" datatype="html">
+        <source>Documentació</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">37</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterPrefix" datatype="html">
+        <source>Prefix</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterApplicationName" datatype="html">
+        <source>Nom de l'aplicació</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">43</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterDescription" datatype="html">
+        <source>Descripció</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterCategories" datatype="html">
+        <source>Categories</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">45</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterSystemTypes" datatype="html">
+        <source>Sistemes d'informació</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterFields" datatype="html">
+        <source>Àmbits</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterCommissions" datatype="html">
+        <source>Comissions informàtiques</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterAdmUnits" datatype="html">
+        <source>Unitats administratives</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="activeFiltersTitle" datatype="html">
+        <source>Filtres aplicats</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/active-filters/active-filters.i18n.ts</context>
+          <context context-type="linenumber">1</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="activeFiltersRemove" datatype="html">
+        <source>Treu el filtre <x id="filter" equiv-text="filter"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/active-filters/active-filters.i18n.ts</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="activeFiltersRemoved" datatype="html">
+        <source>S'ha tret el filtre <x id="filter" equiv-text="filter"/></source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/components/active-filters/active-filters.i18n.ts</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterStatus" datatype="html">
+        <source>Estat</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">50</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterIncomplete" datatype="html">
+        <source>Dades incompletes</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterResponsibles" datatype="html">
+        <source>Responsables</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterServers" datatype="html">
+        <source>Servidors</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterDatabases" datatype="html">
+        <source>Bases de dades</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">54</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterEnvironments" datatype="html">
+        <source>Entorns</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">55</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterResponsibleTypes" datatype="html">
+        <source>Tipus de responsable</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterResponsibleSearch" datatype="html">
+        <source>Responsable (nom o correu)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">58</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterAuthorizedPersons" datatype="html">
+        <source>Autoritzats</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterAuthorizedSearch" datatype="html">
+        <source>Autoritzat (nom o correu)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">60</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterSystems" datatype="html">
+        <source>Sistemes</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">62</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterSystemSearch" datatype="html">
+        <source>Sistema (servidor, instància o versió)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">63</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterDatabaseSearch" datatype="html">
+        <source>Base de dades (servidor, entorn o servei)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">64</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterHasDevelopment" datatype="html">
+        <source>Amb dades de desenvolupament</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">66</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterProviderSearch" datatype="html">
+        <source>Proveïdor</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">67</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterTechnologySearch" datatype="html">
+        <source>Tecnologia</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">68</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterIdentityProviders" datatype="html">
+        <source>Proveïdors d'identitat</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">70</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterEnsSubjects" datatype="html">
+        <source>Matèries ENS</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterPersonalDataProcessings" datatype="html">
+        <source>Tractaments de dades personals</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">72</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterMeasureTypes" datatype="html">
+        <source>Tipus de mesura</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">73</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterEnsRequirements" datatype="html">
+        <source>Requisits ENS</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">74</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterMeasureSearch" datatype="html">
+        <source>Mesura (tipus o requisit)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">75</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterRiskLevels" datatype="html">
+        <source>Nivells de risc</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">76</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterRiskFields" datatype="html">
+        <source>Àmbits de risc</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">77</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterRiskSearch" datatype="html">
+        <source>Risc (àmbit o nivell)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">78</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterSecurityRoleName" datatype="html">
+        <source>Nom del rol</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">79</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterSecurityRoleSystem" datatype="html">
+        <source>Sistema del rol</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">80</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterSecurityRoleSearch" datatype="html">
+        <source>Rol (nom o descripció)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">81</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterWebContexts" datatype="html">
+        <source>Contextos web</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">82</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterWebContextFields" datatype="html">
+        <source>Àmbits del context web</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">83</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterWebContextUrl" datatype="html">
+        <source>URL del context web</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">84</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterWebContextSearch" datatype="html">
+        <source>Context web (nom, àmbit o URL)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">85</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterHasAccessibility" datatype="html">
+        <source>Amb dades d'accessibilitat</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">87</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterHasData" datatype="html">
+        <source>Amb dades obertes o de reutilització</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">89</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterHasIntegration" datatype="html">
+        <source>Amb connexions d'integració</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">91</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterExternalSystems" datatype="html">
+        <source>Sistemes externs</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">92</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterIntegrationTechnologies" datatype="html">
+        <source>Tecnologies d'integració</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">93</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterDocumentSearch" datatype="html">
+        <source>Títol del document</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">95</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterDocumentCategories" datatype="html">
+        <source>Categories de document</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">96</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterDocumentSubcategories" datatype="html">
+        <source>Subcategories de document</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">97</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterDocumentStatuses" datatype="html">
+        <source>Estats del document</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">98</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterDocumentMimeTypes" datatype="html">
+        <source>Tipus de fitxer</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">99</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterLinkTitle" datatype="html">
+        <source>Títol de l'enllaç</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">100</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterLinkDescription" datatype="html">
+        <source>Descripció de l'enllaç</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">101</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterLinkCategories" datatype="html">
+        <source>Categories d'enllaç</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">102</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reportsFilterLinkUrl" datatype="html">
+        <source>URL de l'enllaç</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/features/reports/reports.i18n.ts</context>
+          <context context-type="linenumber">103</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="administrativeUnitsRoute" datatype="html"><source>unitats-organiques</source></trans-unit>
+      <trans-unit id="administrativeUnitsLabel" datatype="html"><source>Ut. Orgànica</source></trans-unit>
+      <trans-unit id="administrativeUnitsTitle" datatype="html"><source>Unitats orgàniques</source></trans-unit>
+      <trans-unit id="administrativeUnitsExpandAll" datatype="html"><source>Desplega totes les unitats orgàniques</source></trans-unit>
+      <trans-unit id="administrativeUnitsCollapseAll" datatype="html"><source>Plega totes les unitats orgàniques</source></trans-unit>
+      <trans-unit id="administrativeUnitsFilterSearch" datatype="html"><source>Nom o codi</source></trans-unit>
+      <trans-unit id="administrativeUnitsFilterState" datatype="html"><source>Estat</source></trans-unit>
+      <trans-unit id="administrativeUnitsLoadErrorSummary" datatype="html"><source>Error</source></trans-unit>
+      <trans-unit id="administrativeUnitsLoadErrorDetail" datatype="html"><source>No s&apos;han pogut carregar les unitats orgàniques.</source></trans-unit>
+      <trans-unit id="administrativeUnitsColumnCode" datatype="html"><source>Codi</source></trans-unit>
+      <trans-unit id="administrativeUnitsColumnName" datatype="html"><source>Denominació</source></trans-unit>
+      <trans-unit id="administrativeUnitsColumnState" datatype="html"><source>Estat</source></trans-unit>
+      <trans-unit id="administrativeUnitsColumnLevel" datatype="html"><source>Nivell</source></trans-unit>
+      <trans-unit id="administrativeUnitsColumnParent" datatype="html"><source>Unitat superior</source></trans-unit>
+      <trans-unit id="administrativeUnitsVersion" datatype="html"><source>versió <x id="PH" equiv-text="version"/></source></trans-unit>
+      <trans-unit id="administrativeUnitsLevel" datatype="html"><source>nivell <x id="PH" equiv-text="level"/></source></trans-unit>
+      <trans-unit id="administrativeUnitsChildren" datatype="html"><source>Unitats dependents de <x id="PH" equiv-text="name"/></source></trans-unit>
+      <trans-unit id="administrativeUnitsActions" datatype="html"><source>Obrir les accions de <x id="PH" equiv-text="name"/></source></trans-unit>
+      <trans-unit id="administrativeUnitsView" datatype="html"><source>Consulta</source></trans-unit>
+      <trans-unit id="administrativeUnitStateValid" datatype="html"><source>Vigent</source></trans-unit>
+      <trans-unit id="administrativeUnitStateExtinct" datatype="html"><source>Extingida</source></trans-unit>
+      <trans-unit id="administrativeUnitStateAnnulled" datatype="html"><source>Anul·lada</source></trans-unit>
+      <trans-unit id="administrativeUnitStateTransitory" datatype="html"><source>Transitòria</source></trans-unit>
+      <trans-unit id="administrativeUnitDetailFallbackTitle" datatype="html"><source>Unitat orgànica</source></trans-unit>
+      <trans-unit id="administrativeUnitDetailLoadError" datatype="html"><source>No s&apos;ha pogut carregar la unitat orgànica.</source></trans-unit>
+      <trans-unit id="administrativeUnitDetailBasicData" datatype="html"><source>Dades bàsiques</source></trans-unit>
+      <trans-unit id="administrativeUnitDetailCode" datatype="html"><source>Codi</source></trans-unit>
+      <trans-unit id="administrativeUnitDetailName" datatype="html"><source>Denominació</source></trans-unit>
+      <trans-unit id="administrativeUnitDetailState" datatype="html"><source>Estat</source></trans-unit>
+      <trans-unit id="administrativeUnitDetailHierarchy" datatype="html"><source>Jerarquia</source></trans-unit>
+      <trans-unit id="administrativeUnitDetailLevel" datatype="html"><source>Nivell jeràrquic</source></trans-unit>
+      <trans-unit id="administrativeUnitDetailDepartment" datatype="html"><source>Unitat orgànica arrel</source></trans-unit>
+      <trans-unit id="administrativeUnitDetailParent" datatype="html"><source>Unitat orgànica superior</source></trans-unit>
+      <trans-unit id="administrativeUnitDetailNone" datatype="html"><source>Cap</source></trans-unit>
+      <trans-unit id="administrativeUnitDetailTree" datatype="html"><source>Arbre d&apos;unitats orgàniques</source></trans-unit>
+      <trans-unit id="administrativeUnitDetailApplications" datatype="html"><source>Aplicacions associades</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncTypeManual" datatype="html"><source>Manual</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncTypeAutomated" datatype="html"><source>Automàtica</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncResultRunning" datatype="html"><source>En curs</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncResultOk" datatype="html"><source>Correcta</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncResultKo" datatype="html"><source>Fallida</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncDifferenceAdded" datatype="html"><source>Afegida</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncDifferenceModified" datatype="html"><source>Modificada</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncDifferenceRemoved" datatype="html"><source>Eliminada</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncFieldName" datatype="html"><source>Denominació</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncFieldNameCoofficial" datatype="html"><source>Denominació cooficial</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncFieldParentCode" datatype="html"><source>Unitat superior</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncFieldLevel" datatype="html"><source>Nivell</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncFieldState" datatype="html"><source>Estat</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncFieldVersion" datatype="html"><source>Versió</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncColumnCode" datatype="html"><source>Codi</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncColumnName" datatype="html"><source>Unitat orgànica</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncColumnType" datatype="html"><source>Canvi</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncColumnField" datatype="html"><source>Camp</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncColumnOldValue" datatype="html"><source>Valor anterior</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncColumnNewValue" datatype="html"><source>Valor nou</source></trans-unit>
+      <trans-unit id="administrativeUnitSyncDifferencesNoValue" datatype="html"><source>Sense valor</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncRoute" datatype="html"><source>sincronitzacio</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncLabel" datatype="html"><source>Sincronització</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncTitle" datatype="html"><source>Sincronització amb DIR3CAIB</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncButton" datatype="html"><source>Sincronitzar ara</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncButtonRunning" datatype="html"><source>Sincronitzant…</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncProgress" datatype="html"><source>Sincronitzant les unitats orgàniques amb DIR3CAIB. Pot tardar uns segons.</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncLast" datatype="html"><source>Última sincronització</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncNone" datatype="html"><source>Encara no s&apos;ha fet cap sincronització.</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncLastLoadError" datatype="html"><source>No s&apos;ha pogut consultar l&apos;última sincronització.</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncStartedAt" datatype="html"><source>Inici</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncFinishedAt" datatype="html"><source>Fi</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncType" datatype="html"><source>Tipus</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncExecutedBy" datatype="html"><source>Llançada per</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncResult" datatype="html"><source>Resultat</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncFailureReason" datatype="html"><source>Motiu</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncAdded" datatype="html"><source>Unitats afegides</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncModified" datatype="html"><source>Unitats modificades</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncRemoved" datatype="html"><source>Unitats eliminades</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncDifferences" datatype="html"><source>Canvis de l&apos;última sincronització</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncNoChanges" datatype="html"><source>La sincronització no ha trobat cap canvi.</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncDifferencesFilters" datatype="html"><source>Filtres dels canvis</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncDifferenceType" datatype="html"><source>Tipus de canvi</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncErrorSummary" datatype="html"><source>Error</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncError" datatype="html"><source>No s&apos;han pogut sincronitzar les unitats orgàniques.</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncDifferencesLoadError" datatype="html"><source>No s&apos;han pogut carregar els canvis de la sincronització.</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncSuccessSummary" datatype="html"><source>Sincronització completada</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncSuccessDetail" datatype="html"><source>Unitats afegides: <x id="PH" equiv-text="added"/>. Modificades: <x id="PH_1" equiv-text="modified"/>. Eliminades: <x id="PH_2" equiv-text="removed"/>.</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncSummaryWhat" datatype="html"><source>Invai treballa amb una còpia local de les unitats orgàniques del directori comú DIR3CAIB. La sincronització compara aquesta còpia amb DIR3CAIB i hi aplica els canvis: unitats noves, unitats modificades (denominació, unitat superior, estat…) i unitats que DIR3CAIB ja no té.</source></trans-unit>
+      <trans-unit id="administrativeUnitsSyncSummaryWhy" datatype="html"><source>És important tenir-la al dia perquè les aplicacions s&apos;assignen a aquestes unitats: amb una còpia antiga, el selector d&apos;unitats pot oferir unitats extingides i no oferir les noves.</source></trans-unit>
     </body>
   </file>
 </xliff>

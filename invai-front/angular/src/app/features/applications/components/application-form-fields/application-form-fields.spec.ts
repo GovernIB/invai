@@ -98,6 +98,26 @@ describe('ApplicationFormFields', () => {
     expect(fixture.nativeElement.querySelector('#test-application-withdrawal-date')).toBeTruthy();
   });
 
+  it('keeps the administrative unit status under the field empty while units load', () => {
+    const form = createApplicationCreateForm(formBuilder);
+    const dir3 = TestBed.runInInjectionContext(
+      () => new AdministrativeUnitSearchState(form.controls.administrativeUnit),
+    );
+    fixture.componentRef.setInput('controls', form.controls);
+    fixture.componentRef.setInput('dir3', dir3);
+    fixture.componentRef.setInput('codeControl', form.controls.code);
+    fixture.detectChanges();
+
+    dir3.loading.set(true);
+    fixture.detectChanges();
+
+    const status = fixture.nativeElement.querySelector(
+      '#test-application-administrative-unit-status',
+    ) as HTMLElement;
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(status.textContent?.trim()).toBe('');
+  });
+
   it('assigns semantic desktop spans to fields according to their expected content', () => {
     const form = createApplicationCreateForm(formBuilder);
     fixture.componentRef.setInput('controls', form.controls);

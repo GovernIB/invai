@@ -85,4 +85,63 @@ describe('RichTextAria', () => {
     expect(root.getAttribute('aria-multiline')).toBe('true');
     expect(root.getAttribute('aria-labelledby')).toBe('observations-label');
   });
+
+  describe('with the toolbar Quill builds', () => {
+    let toolbar: HTMLElement;
+
+    const label = (format: string) =>
+      toolbar.querySelector<HTMLElement>(`.ql-picker.${format} .ql-picker-label`)!;
+    const items = (format: string) =>
+      Array.from(toolbar.querySelectorAll<HTMLElement>(`.ql-picker.${format} .ql-picker-item`));
+
+    beforeEach(async () => {
+      toolbar = fixture.nativeElement.querySelector('.p-editor-toolbar');
+      await vi.waitFor(() => expect(toolbar.querySelector('.ql-picker-label')).not.toBeNull());
+    });
+
+    it('gives every toolbar command an accessible name', () => {
+      const commands = Array.from(toolbar.querySelectorAll<HTMLElement>('button, [role="button"]'));
+
+      expect(commands.length).toBeGreaterThan(70);
+      expect(commands.filter((command) => !command.getAttribute('aria-label'))).toEqual([]);
+    });
+
+    it('names each picker after its purpose and current value, in the active locale', () => {
+      expect(label('ql-header').getAttribute('aria-label')).toBe('Estil de paràgraf: Normal');
+      expect(label('ql-font').getAttribute('aria-label')).toBe('Tipus de lletra: Sans serif');
+      expect(label('ql-color').getAttribute('aria-label')).toBe('Color del text: #000000');
+      expect(label('ql-background').getAttribute('aria-label')).toBe('Color de fons: #ffffff');
+      expect(label('ql-align').getAttribute('aria-label')).toBe('Alineació: Esquerra');
+
+      expect(items('ql-header').map((item) => item.getAttribute('aria-label'))).toEqual([
+        'Títol',
+        'Subtítol',
+        'Normal',
+      ]);
+      expect(items('ql-align').map((item) => item.getAttribute('aria-label'))).toEqual([
+        'Esquerra',
+        'Centre',
+        'Dreta',
+        'Justificat',
+      ]);
+      expect(items('ql-color')[1].getAttribute('aria-label')).toBe('#e60000');
+      expect(toolbar.querySelector('button.ql-bold')?.getAttribute('aria-label')).toBe('Negreta');
+    });
+
+    it('keeps the visible value and the name in sync with the chosen item', async () => {
+      expect(label('ql-header').getAttribute('data-label')).toBe('Normal');
+      expect(items('ql-font').map((item) => item.getAttribute('data-label'))).toEqual([
+        'Sans serif',
+        'Serif',
+        'Monoespaiada',
+      ]);
+
+      items('ql-header')[0].click();
+
+      await vi.waitFor(() =>
+        expect(label('ql-header').getAttribute('aria-label')).toBe('Estil de paràgraf: Títol'),
+      );
+      expect(label('ql-header').getAttribute('data-label')).toBe('Títol');
+    });
+  });
 });

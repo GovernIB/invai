@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  LOCALE_ID,
   OnInit,
   computed,
   inject,
@@ -73,6 +74,12 @@ import {
   DATABASE_VENDORS_UPDATE_SUCCESS_DETAIL,
   DATABASE_VENDORS_UPDATE_SUCCESS_TITLE,
 } from './database-vendors-list.i18n';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
+import { ActiveFilterField } from '@models/active-filter.model';
+import { ActiveFiltersState } from '@shared/classes/active-filters-state';
+import { fnSoftDeleteStatusFilterField } from '@shared/utils/active-filters.utils';
+import { DATABASE_VENDOR_FILTER_LABELS } from '../../components/database-vendor-filters-form/database-vendor-filters-form';
+import { DatabaseVendorFiltersFormControls } from '../../forms/database-vendor-filters-form.factory';
 
 const DEFAULT_PAGE_SIZE = 10;
 const QUICK_SEARCH_DEBOUNCE_MS = 400;
@@ -81,6 +88,7 @@ const QUICK_SEARCH_DEBOUNCE_MS = 400;
   standalone: true,
   selector: 'app-database-vendors-list',
   imports: [
+    ActiveFiltersComponent,
     ConfirmationDialogComponent,
     DatabaseVendorDialog,
     DatabaseVendorFiltersForm,
@@ -94,6 +102,7 @@ const QUICK_SEARCH_DEBOUNCE_MS = 400;
 export class DatabaseVendorsList implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly locale = inject(LOCALE_ID);
   private readonly messageService = inject(MessageService);
   private readonly vendorsService = inject(DatabaseVendorsService);
 
@@ -142,9 +151,20 @@ export class DatabaseVendorsList implements OnInit {
   };
   private appliedFilters = this.filtersForm.getRawValue();
   private appliedStatusFilter = this.appliedFilters.status;
+  private readonly ACTIVE_FILTER_FIELDS: ActiveFilterField<keyof DatabaseVendorFiltersFormControls>[] = [
+    { key: 'name', label: DATABASE_VENDOR_FILTER_LABELS.name },
+    { key: 'defaultPort', label: DATABASE_VENDOR_FILTER_LABELS.defaultPort },
+    fnSoftDeleteStatusFilterField(DATABASE_VENDOR_FILTER_LABELS.status),
+  ];
+  private readonly activeFilters = new ActiveFiltersState(
+    () => this.ACTIVE_FILTER_FIELDS,
+    this.locale,
+  );
+  protected readonly activeFilterChips = this.activeFilters.chips;
   private readonly quickSearchChanges = new Subject<string>();
 
   ngOnInit(): void {
+    this.activeFilters.apply(this.appliedFilters);
     this.selectedColumns.set([...this.columns]);
     this.synchronizeStatusColumnSelection(true);
     this.observeQuickSearch();
@@ -158,10 +178,16 @@ export class DatabaseVendorsList implements OnInit {
 
   protected onFilterSearch(): void {
     this.appliedFilters = this.filtersForm.getRawValue();
+    this.activeFilters.apply(this.appliedFilters);
     this.synchronizeStatusColumnSelection();
     this.selectedFilters.set(fnCountSelectedFilters(this.filtersForm));
     this.resetPage();
     this.refresh();
+  }
+
+  /** Takes a filter out with its chip: clears its field and searches again. */
+  protected onRemoveFilter(key: string): void {
+    if (this.activeFilters.clear(this.filtersForm, key)) this.onFilterSearch();
   }
 
   protected onPageChange(event: TableLazyLoadEvent): void {
@@ -173,6 +199,7 @@ export class DatabaseVendorsList implements OnInit {
   protected reset(): void {
     this.filtersForm.reset();
     this.appliedFilters = this.filtersForm.getRawValue();
+    this.activeFilters.apply(this.appliedFilters);
     this.synchronizeStatusColumnSelection(true);
     this.quickSearchTerm = '';
     this.selectedFilters.set(1);
@@ -486,6 +513,7 @@ export class DatabaseVendorsList implements OnInit {
   private resetAfterMutation(): void {
     this.filtersForm.reset();
     this.appliedFilters = this.filtersForm.getRawValue();
+    this.activeFilters.apply(this.appliedFilters);
     this.synchronizeStatusColumnSelection(true);
     this.quickSearchTerm = '';
     this.selectedFilters.set(1);

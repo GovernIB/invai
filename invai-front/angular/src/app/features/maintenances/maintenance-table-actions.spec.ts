@@ -181,7 +181,7 @@ describe('Maintenance table row actions', () => {
       });
 
       it.each([null, '2026-07-28T00:00:00.000Z'])(
-        'opens view with double click or Enter for deletedAt=%s without hijacking row controls',
+        'opens view with a single click or Enter for deletedAt=%s without hijacking row controls',
         (deletedAt) => {
           const record = { id: 1, deletedAt };
           fixture.componentRef.setInput('itemsList', { items: [record], total: 1 });
@@ -195,7 +195,7 @@ describe('Maintenance table row actions', () => {
 
           expect(row.tabIndex).toBe(0);
 
-          row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+          row.dispatchEvent(new MouseEvent('click', { bubbles: true }));
           row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Space', bubbles: true }));
           row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 
@@ -205,7 +205,7 @@ describe('Maintenance table row actions', () => {
           ]);
 
           emittedActions.length = 0;
-          actionButton.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+          actionButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
           actionButton.dispatchEvent(
             new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
           );

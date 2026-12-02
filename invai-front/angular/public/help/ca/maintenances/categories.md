@@ -17,7 +17,7 @@ Consultar i mantenir els registres de **Categories**.
 - El selector de columnes canvia les columnes visibles.
 - La creu del cercador ràpid neteja el text.
 - El menú de tres punts de cada fila permet consultar, editar o donar de baixa. La baixa demana confirmació.
-- Doble clic o <kbd>Intro</kbd> sobre una fila obre la consulta.
+- Un clic o <kbd>Intro</kbd> sobre una fila obre la consulta.
 - El botó d’ajuda del formulari i <kbd>Ctrl</kbd> + <kbd>K</kbd> obren aquest tema.
 
 #### Cerca i filtres

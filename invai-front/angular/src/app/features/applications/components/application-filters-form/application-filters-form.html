@@ -1,5 +1,9 @@
 <form class="application-filters" [formGroup]="form()">
-  <div class="application-filter-row application-filter-row--identity" appSearchFilterGrid>
+  <div
+    class="application-filter-row application-filter-row--identity"
+    [class.application-filter-row--without-unit]="!dir3()"
+    appSearchFilterGrid
+  >
     <div>
       <p-floatlabel class="w-full">
         <input
@@ -88,9 +92,11 @@
         </label>
       </p-floatlabel>
     </div>
-    <app-administrative-unit-field [control]="form().controls.administrativeUnit" [state]="dir3()"
-      inputId="applications-filter-administrative-unit" [label]="labels().administrativeUnit"
-      [allowClear]="true" labelMode="float" (action)="dir3Action.emit($event)" />
+    @if (dir3(); as dir3State) {
+      <app-administrative-unit-field [control]="form().controls.administrativeUnit" [state]="dir3State"
+        inputId="applications-filter-administrative-unit" [label]="labels().administrativeUnit"
+        [allowClear]="true" labelMode="float" (action)="dir3Action.emit($event)" />
+    }
   </div>
   <div class="application-filter-row application-filter-row--resources" appSearchFilterGrid>
     <div>
@@ -181,6 +187,21 @@
     </div>
   </div>
   <div class="application-filter-row application-filter-row--state" appSearchFilterGrid>
+    <div class="application-filter-toggle flex flex-wrap items-center gap-3">
+      <span
+        id="applications-filter-incomplete-label"
+        class="flex items-center gap-2 text-color-secondary"
+      >
+        <span>{{ labels().incomplete }}</span>
+        <i class="pi pi-exclamation-circle text-red-500" aria-hidden="true"></i>
+      </span>
+      <p-toggleswitch
+        class="shrink-0"
+        inputId="applications-filter-incomplete"
+        ariaLabelledBy="applications-filter-incomplete-label"
+        formControlName="incomplete"
+      />
+    </div>
     <div>
       <p-floatlabel class="w-full">
         <p-select
@@ -197,21 +218,6 @@
           {{ labels().status }}
         </label>
       </p-floatlabel>
-    </div>
-    <div class="flex flex-wrap items-center gap-3">
-      <span
-        id="applications-filter-incomplete-label"
-        class="flex items-center gap-2 text-color-secondary"
-      >
-        <span>{{ labels().incomplete }}</span>
-        <i class="pi pi-exclamation-circle text-red-500" aria-hidden="true"></i>
-      </span>
-      <p-toggleswitch
-        class="shrink-0"
-        inputId="applications-filter-incomplete"
-        ariaLabelledBy="applications-filter-incomplete-label"
-        formControlName="incomplete"
-      />
     </div>
   </div>
 </form>

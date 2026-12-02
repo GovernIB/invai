@@ -1,0 +1,36 @@
+@if (chips().length) {
+  <div class="active-filters" role="group" [attr.aria-labelledby]="titleId">
+    <span class="active-filters__title" [id]="titleId">{{ title() }}</span>
+    <ul class="active-filters__list">
+      @for (chip of chips(); track chip.key) {
+        @let hidden = hiddenValues(chip);
+        <!-- The values left out of sight show on hover; a screen reader reads them all already. -->
+        <li class="active-filters__chip" [attr.title]="hidden.length ? chipText(chip) : null">
+          <span class="active-filters__text">
+            <span class="active-filters__label">{{ chip.label }}{{ chip.values.length ? ': ' : '' }}</span>
+            @if (chip.values.length) {
+              <span class="active-filters__value">{{ shownValues(chip) }}</span>
+            }
+            @if (hidden.length) {
+              <span class="active-filters__more" aria-hidden="true">+{{ hidden.length }}</span>
+              <span class="sr-only">, {{ hidden.join(', ') }}</span>
+            }
+          </span>
+          @if (chip.removable) {
+            <button
+              #removeButton
+              class="active-filters__remove"
+              type="button"
+              [attr.aria-label]="removeLabel(chip)"
+              (click)="onRemove(chip, removeButton)"
+            >
+              <i class="pi pi-times" aria-hidden="true"></i>
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+}
+<!-- Kept while the chips come and go, so the removal is announced even when none is left. -->
+<span class="sr-only" role="status">{{ announcement() }}</span>
