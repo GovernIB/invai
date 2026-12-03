@@ -27,7 +27,7 @@ No se empieza la siguiente sin el visto bueno de la anterior.
 | D-10 | La búsqueda empieza a partir de 2 caracteres: con 1 casi todos los temas coincidían. RUPER usa el mismo mínimo. | Aplicada (fase 2) |
 | D-11 | Cada resultado es el título del tema más un fragmento en texto plano con la coincidencia en negrita (`<mark>`). El nombre accesible de la opción es el título del tema y, desde D-17, también su grupo. | Aplicada (fase 2) |
 | D-12 | El índice de temas deja el PanelMenu de PrimeNG por una navegación nativa, porque PanelMenu anida un `<ul>` dentro de otro (axe `list`). Cada grupo es un botón con `aria-expanded` y `aria-controls` que muestra u oculta su lista; cada tema, un botón que abre su documento. En cada apertura solo se despliegan los antecesores del tema activo; durante la consulta se abre la rama de cualquier tema elegido y se conservan las expansiones manuales. El tema abierto lleva `aria-current="true"`, negrita y una barra lateral, no solo color. Se recorre con **Tab**; **Intro** y **Espai** abren el tema o pliegan el grupo. | Aplicada el 05/11/2026 (fase 3), tras descartar D-18; apertura revisada el 06/11/2026 |
-| D-13 | Solo se documentan pantallas que existen: «Documentació» es una página vacía y «Ut. Orgànica» e «Informes» no tienen ruta. Se añadirán cuando existan. | Aplicada (fase 5) |
+| D-13 | Solo se documentan pantallas que existen: «Documentació» es una página vacía y «Ut. Orgànica» e «Informes» no tenían ruta. Se añaden cuando existen. | Aplicada (fase 5); «Ut. Orgànica» e «Informes» documentadas en la 5.7 |
 | D-14 | Se mantienen los dos idiomas. RUPER escribe la ayuda solo en castellano y cita los botones en catalán (**Desar**); en INVAI el que usa la versión en castellano ve **Guardar**, y cada nombre catalán dentro de un texto en castellano necesitaría `lang="ca"` (WCAG 3.1.2). Coste: doble texto y doble tanda de capturas. | Aceptada el 05/11/2026 |
 | D-15 | Estructura del tema como RUPER, sin emojis ni separadores `---` (los lectores de pantalla leen «dardo», «lápiz», «separador»). Apartados, en este orden y solo los que apliquen: Objectiu / Objetivo · Com s'hi accedeix / Cómo se accede (en la 5.0b se igualó al catalán; antes «Acceso a la pantalla») · Accions disponibles / Acciones disponibles · Cerca i filtres / Búsqueda y filtrado · Taula de resultats / Tabla de resultados · Formulari / Formulario (un subapartado por operación, con los campos obligatorios y los opcionales en listas separadas) · Desar / Guardar · Condicions i permisos / Condiciones y permisos. La pantalla se documenta entera: todas las acciones, campos y opciones de cada menú, una por línea. | Aceptada el 05/11/2026 |
 | D-16 | Los `.md` no llevan comentarios HTML ni notas internas: son ficheros estáticos que se publican tal cual, así que un `<!-- REVISAR -->` llega a producción y lo puede leer cualquiera. Lo que no se puede comprobar en la app va a [Dudas para el equipo](#dudas-para-el-equipo) y el tema solo cuenta lo comprobado. | Aplicada (5.1) |
@@ -477,6 +477,35 @@ que dependa del negocio (qué significa una clasificación ENS, quién debe rell
     document-category-permissions-table que en la línea base. Ambos quedan en `e2e/COVERAGE.md`;
     no se han cambiado los contratos de edición, carga ni estilos de formularios/tablas.
     El paso humano con NVDA/Narrador sigue pendiente en fase 3 y se amplía SCREEN-READER.md.
+- [ ] 5.7 · Ut. Orgànica i Informes (02/12/2026).
+  - [x] Cuatro temas en catalán y castellano: `administrative-units/list.md` (árbol, filtros,
+        recuadro de sincronización, carga por perfil), `detail.md` (datos, jerarquía y aplicaciones
+        asociadas), `sync.md` (última sincronización y sus cambios) y `reports/applications.md`
+        (filtros de la aplicación y de cada pestaña, columnas, exportación CSV y permisos por
+        sección). Cabeceras de las columnas del informe copiadas de `messages_ca/es.properties` del
+        back-end (`report.application.csv.*`).
+  - [x] Grupos «Ut. Orgànica» (`pi pi-sitemap`) e «Informes» (`pi pi-chart-bar`) en los dos índices,
+        en el orden del menú lateral; `HELP_TOPICS` y `helpTopic` en las cuatro rutas, así que la
+        cabecera muestra el botón de ayuda y <kbd>Ctrl</kbd> + <kbd>K</kbd> abre su tema.
+  - [x] `revision.json` con las carpetas de los cuatro temas. `help:check` comparaba la primera línea
+        con el `\r` del checkout de Windows (`core.autocrlf`) y daba 50 errores falsos; ahora la
+        recorta.
+  - [x] Tooltip «Exporta excel (.xls)» del informe, que descarga un CSV, anotado en `e2e/COVERAGE.md`.
+  - [x] Capturas en los dos idiomas con `e2e/help-screenshots/administrative-units-reports.spec.ts`,
+        diez WebP revisadas (cinco por idioma), todas por debajo de 40 KiB: `list.webp`, `detail.webp`
+        y `sync.webp` de Ut. Orgànica y `applications.webp` y `more-filters.webp` del informe. La
+        prueba crea tres aplicaciones de ejemplo en A04013549 (sin aplicaciones propias), así que el
+        detalle y el informe solo enseñan ejemplos, y las da de baja al acabar. «Llançada per» se
+        sustituye por «Usuari de proves».
+  - [x] La última sincronización local es **Fallida** (DIR3CAIB no disponible), así que `sync.webp`
+        enseña un fallo y no la tabla de cambios. No se lanza ninguna sincronización: cambiaría las
+        unidades de las que dependen las pruebas e2e. El «Motiu» sale en inglés con la clave del error;
+        anotado en `e2e/COVERAGE.md`.
+  - [x] Validación del 02/12/2026, 2/2 en cada idioma: en las cuatro pantallas, el botón de la
+        cabecera y <kbd>Ctrl</kbd> + <kbd>K</kbd> abren su tema, las imágenes cargan, Axe en la ayuda,
+        reflujo a 320 px y texto al 200 %. `help:check`: cero errores y los dos avisos previos.
+  - [ ] Revisión en la app real con INV_SUPER y con un perfil sin él (detalle, sincronización,
+        filtros de personas del informe).
 
 La plantilla de tema y las reglas de las capturas están en [TEMPLATE.md](TEMPLATE.md).
 

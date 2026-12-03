@@ -128,7 +128,8 @@ describe('AdministrativeUnitDetailPage', () => {
     await render();
 
     expect(breadcrumbs.setCustomBreadcrumbs).toHaveBeenLastCalledWith([
-      { label: 'Ut. Orgànica', routerLink: ['/', 'unitats-organiques'] },
+      { label: 'Manteniments', routerLink: ['/', 'manteniments'] },
+      { label: 'Ut. Orgànica', routerLink: ['/', 'manteniments', 'unitats-organiques'] },
       { label: 'A04019281 v1' },
     ]);
 
@@ -144,7 +145,7 @@ describe('AdministrativeUnitDetailPage', () => {
     )!;
     tree.click();
 
-    expect(navigate).toHaveBeenCalledWith(['/', 'unitats-organiques']);
+    expect(navigate).toHaveBeenCalledWith(['/', 'manteniments', 'unitats-organiques']);
   });
 
   it('shows the root with itself as root unit and no superior unit', async () => {
@@ -167,6 +168,7 @@ describe('AdministrativeUnitDetailPage', () => {
     expect(root().querySelector('dl, app-administrative-unit-applications')).toBeNull();
     expect(breadcrumbs.setCustomBreadcrumbs).toHaveBeenLastCalledWith([
       expect.anything(),
+      expect.anything(),
       { label: 'NOT-A-UNIT' },
     ]);
     expect(root().querySelector('button')?.textContent).toContain("Arbre d'unitats orgàniques");
@@ -185,6 +187,7 @@ describe('AdministrativeUnitDetailPage', () => {
 
     expect(text(root().querySelector('h1'))).toBe('Direcció General de Medi Natural');
     expect(breadcrumbs.setCustomBreadcrumbs).toHaveBeenLastCalledWith([
+      expect.anything(),
       expect.anything(),
       { label: 'A04032001 v2' },
     ]);

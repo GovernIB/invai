@@ -122,8 +122,25 @@ describe('Sidebar', () => {
     expect(fixture.nativeElement.querySelector('.sidebar-submenu')).toBeNull();
   });
 
+  it('should list the organizational units among the maintenances for superusers only', async () => {
+    const submenuLabels = async (superUser: boolean) => {
+      TestBed.resetTestingModule();
+      const fixture = await render('inline', undefined, { superUser });
+      maintenancesButton(fixture).click();
+      fixture.detectChanges();
+      return Array.from(
+        fixture.nativeElement.querySelectorAll('a.sidebar-submenu-link') as NodeListOf<Element>,
+      ).map((link) => link.textContent?.trim());
+    };
+
+    expect((await submenuLabels(true))[0]).toBe('Ut. Orgànica');
+    const others = await submenuLabels(false);
+    expect(others).not.toContain('Ut. Orgànica');
+    expect(others[0]).toBe('General');
+  });
+
   it('should open the maintenances on one of their pages and mark that page as current', async () => {
-    const [, responsibles] = MAINTENANCE_TABS;
+    const responsibles = MAINTENANCE_TABS.find(({ id }) => id === 'maintenance-responsibles')!;
     const fixture = await render('inline', responsibles.routerLink);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -151,7 +168,7 @@ describe('Sidebar', () => {
       fixture.nativeElement.querySelectorAll('.sidebar-menu > li > .sidebar-menu-link'),
     ).map((element) => (element as HTMLElement).textContent?.trim());
 
-    expect(topLevel).toEqual(['Aplicacions', 'Ut. Orgànica', 'Informes', 'Manteniments']);
+    expect(topLevel).toEqual(['Aplicacions', 'Informes', 'Manteniments']);
   });
 
   // The report shows each user only the sections they can read, so every user can open it.
@@ -161,6 +178,6 @@ describe('Sidebar', () => {
       fixture.nativeElement.querySelectorAll('.sidebar-menu > li > .sidebar-menu-link'),
     ).map((element) => (element as HTMLElement).textContent?.trim());
 
-    expect(topLevel).toEqual(['Aplicacions', 'Ut. Orgànica', 'Informes', 'Manteniments']);
+    expect(topLevel).toEqual(['Aplicacions', 'Informes', 'Manteniments']);
   });
 });

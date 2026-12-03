@@ -1,8 +1,5 @@
 import { Routes } from '@angular/router';
-import {
-  ADMINISTRATIVE_UNITS_ROUTES_LABELS,
-  ADMINISTRATIVE_UNITS_ROUTES_LOC,
-} from '@features/administrative-units/administrative-units.routes.i18n';
+import { ADMINISTRATIVE_UNITS_ROUTES_LOC } from '@features/administrative-units/administrative-units.routes.i18n';
 import { DOCUMENTATION_ROUTES_LOC } from '@features/documentation/documentation.routes.i18n';
 import {
   APPLICATIONS_ROUTES_LABELS,
@@ -35,14 +32,12 @@ export const routes: Routes = [
     },
   },
   {
+    // The units live in the maintenances now; their previous URLs redirect there.
     path: ADMINISTRATIVE_UNITS_ROUTES_LOC.BASE,
     loadChildren: () =>
       import('@features/administrative-units/administrative-units.routes').then(
-        (r) => r.ADMINISTRATIVE_UNITS_ROUTES,
+        (r) => r.ADMINISTRATIVE_UNITS_LEGACY_ROUTES,
       ),
-    data: {
-      breadcrumb: ADMINISTRATIVE_UNITS_ROUTES_LABELS.BASE,
-    },
   },
   {
     path: DOCUMENTATION_ROUTES_LOC.BASE,

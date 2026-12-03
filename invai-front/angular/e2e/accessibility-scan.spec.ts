@@ -228,7 +228,7 @@ test('the organizational units have no automatically detectable WCAG violations'
   page,
 }, testInfo) => {
   test.setTimeout(120_000);
-  await page.goto('/unitats-organiques');
+  await page.goto('/manteniments/unitats-organiques');
   await expectNoViolations(page, testInfo, 'administrative-units-list');
 
   // Without the state filter the state column and its tags show too.
@@ -239,11 +239,11 @@ test('the organizational units have no automatically detectable WCAG violations'
   await expectNoViolations(page, testInfo, 'administrative-units-list-every-state');
 
   // A unit with superior units and the table of its applications.
-  await page.goto('/unitats-organiques/A04027006');
+  await page.goto('/manteniments/unitats-organiques/A04027006');
   await expect(page.getByRole('region', { name: 'Aplicacions associades' })).toBeVisible();
   await expectNoViolations(page, testInfo, 'administrative-unit-detail');
 
-  await page.goto('/unitats-organiques/sincronitzacio');
+  await page.goto('/manteniments/unitats-organiques/sincronitzacio');
   await expect(page.getByRole('region', { name: 'Última sincronització' })).toBeVisible();
   await expectNoViolations(page, testInfo, 'administrative-units-sync');
 });

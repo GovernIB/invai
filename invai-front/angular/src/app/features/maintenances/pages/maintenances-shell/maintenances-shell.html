@@ -1,6 +1,6 @@
 <app-section-container [header]="header">
   <nav class="maintenances-tabs" [attr.aria-label]="sectionsAriaLabel">
-    @for (tab of tabs; track tab.id) {
+    @for (tab of tabs(); track tab.id) {
       <a
         class="maintenances-tab"
         [routerLink]="tab.path"

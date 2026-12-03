@@ -155,8 +155,9 @@ Se quitaron del e2e; los cubren los tests unitarios indicados en cada spec.
 - [x] Árbol: una búsqueda trae las coincidencias con sus superiores hasta el Govern, todas desplegadas
   (`data-depth`), y se pliegan y despliegan; sin búsqueda, el Govern desplegado y las consellerias
   plegadas, sin paginador; el botón de la barra despliega todas las unidades y las vuelve a plegar
-  (solo queda el Govern). La lista paginada de los demás roles no tiene e2e (el usuario e2e es
-  superusuario)
+  (solo queda el Govern). Las unidades son solo para INV_SUPER; que los demás perfiles no vean la
+  pestaña ni la entrada del menú y que sus URL lleven a «Manteniments» no tiene e2e (el usuario e2e
+  es superusuario): lo cubren los unitarios de la pestaña, el menú lateral y el guard
 - [x] Selector de columnas: Nivell y Unitat superior, con el nivel y el código de la superior en la fila
 - [x] Abrir una unidad desde «Consulta» de las acciones de su fila y con Enter en la fila con el foco
 - [x] Detalle: datos básicos, jerarquía (unidad raíz y superior), miga de pan con la versión, vuelta
@@ -170,7 +171,8 @@ Se quitaron del e2e; los cubren los tests unitarios indicados en cada spec.
   recuentos, página de la sincronización con resultado, tipo, autor y recuentos
 - [x] Errores: lista que no carga, sincronización con 500 (aviso y recarga de la última) y con 400
   estructurado (diálogo de error, sin aviso duplicado)
-- [x] Menú lateral y miga de pan
+- [x] Menú lateral (primera sección de «Manteniments» y su pestaña), miga de pan y redirección de
+  las URL anteriores (`/unitats-organiques…` a `/manteniments/unitats-organiques…`)
 
 ### Informes (`reports.spec.ts`)
 
@@ -301,6 +303,12 @@ Se quitaron del e2e; los cubren los tests unitarios indicados en cada spec.
 - [ ] General de la ficha (visto al documentar la ayuda): «Data de creació» se muestra como
   «06-11-2026» y la fecha de la comisión como «12/01/2026»; dos formatos de fecha en la misma
   pestaña.
+- [ ] Informe d'aplicacions (visto al documentar la ayuda, 02/12/2026): el botón de exportar se
+  llama «Exporta l'informe a CSV» y descarga un CSV, pero su tooltip dice «Exporta excel (.xls)»:
+  `section-actions` lo tiene fijo en la plantilla y no acepta otro. La ayuda lo explica así.
+- [ ] Sincronització amb DIR3CAIB (visto en las capturas de ayuda, 02/12/2026): el **Motiu** de una
+  sincronización fallida sale tal como lo guarda el back-end, en inglés y con la clave del error
+  («DIR3CAIB could not be queried (exception.admunit.dir3.unavailable)»), en las dos versiones.
 - [x] Diálogos (visto en la fase 3b de la ayuda): el ✕ de cuatro `p-dialog` no tenía nombre
   (axe `button-name`, crítico) porque PrimeNG solo lo nombra con `closeAriaLabel`. Corregido el
   06/11/2026 en el diálogo de errores del servidor, el aviso de cambios sin desar de la ficha, el

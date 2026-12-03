@@ -1,11 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  ActivatedRouteSnapshot,
-  convertToParamMap,
-  Router,
-  RouterStateSnapshot,
-  UrlTree,
-} from '@angular/router';
+import { ActivatedRouteSnapshot, convertToParamMap, RouterStateSnapshot } from '@angular/router';
 import { provideRouter } from '@angular/router';
 import { provideUserPermissions } from '@core/auth/user-permissions.testing';
 import { ApplicationStatus } from '@features/applications/applications.model';
@@ -15,9 +9,9 @@ import { ApplicationsService } from '@features/applications/services/application
 import { firstValueFrom, Observable, of, throwError } from 'rxjs';
 
 import { AdministrativeUnitDetail } from '../../administrative-units.model';
-import { ADMINISTRATIVE_UNITS_ROUTES } from '../../administrative-units.routes';
+import { ADMINISTRATIVE_UNITS_PAGE_ROUTES } from '../../administrative-units.routes';
 import { AdministrativeUnitsService } from '../../services/administrative-units.service';
-import { administrativeUnitDetailGuard } from './administrative-unit-detail.guard';
+import { administrativeUnitsGuard } from '../../administrative-units.guard';
 import {
   ADMINISTRATIVE_UNIT_DETAIL_RESOLVE_KEY,
   AdministrativeUnitDetailResolvedData,
@@ -111,26 +105,12 @@ describe('administrative unit detail route', () => {
     });
   });
 
-  it('opens the detail to superusers only and sends anyone else back to the list', () => {
-    const guard = () =>
-      TestBed.runInInjectionContext(() =>
-        administrativeUnitDetailGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
-      );
-
-    configure(true);
-    expect(guard()).toBe(true);
-
-    TestBed.resetTestingModule();
-    configure(false);
-    const redirect = guard();
-    expect(redirect).toBeInstanceOf(UrlTree);
-    expect(TestBed.inject(Router).serializeUrl(redirect as UrlTree)).toBe('/unitats-organiques');
-  });
-
   it('is registered with its guard and resolver on the unit code', () => {
-    const route = ADMINISTRATIVE_UNITS_ROUTES.find(({ path }) => path === ':code');
+    const route = ADMINISTRATIVE_UNITS_PAGE_ROUTES.find(
+      ({ path }) => path === 'unitats-organiques/:code',
+    );
 
-    expect(route?.canActivate).toEqual([administrativeUnitDetailGuard]);
+    expect(route?.canActivate).toEqual([administrativeUnitsGuard]);
     expect(route?.resolve?.[ADMINISTRATIVE_UNIT_DETAIL_RESOLVE_KEY]).toBe(
       administrativeUnitDetailResolver,
     );

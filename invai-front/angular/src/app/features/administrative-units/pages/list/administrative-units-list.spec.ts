@@ -1,8 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { provideUserPermissions } from '@core/auth/user-permissions.testing';
-import { SpringPage } from '@models/page.model';
 import { MessageService } from 'primeng/api';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, Subject, throwError } from 'rxjs';
@@ -50,15 +48,22 @@ const CHILD: AdministrativeUnit = {
   level: 3,
 };
 
-const page = (content: AdministrativeUnit[], totalElements = content.length) =>
-  ({ content, totalElements }) as SpringPage<AdministrativeUnit>;
+const GRANDCHILD: AdministrativeUnit = {
+  ...CHILD,
+  code: 'A04019282',
+  name: 'Servei de Sistemes',
+  parentCode: CHILD.code,
+  level: 4,
+};
+const TREE: AdministrativeUnitTreeNode[] = [
+  { ...ROOT, children: [{ ...CHILD, children: [{ ...GRANDCHILD, children: [] }] }] },
+];
 
-// The page as it is rendered: blue frame, filters and table, with the route data of its resolver.
+// The tab as it is rendered: toolbar, filters and table, with the route data of its resolver.
 describe('AdministrativeUnitsList', () => {
   let fixture: ComponentFixture<AdministrativeUnitsList>;
   let component: AdministrativeUnitsList;
   let messageService: MessageService;
-  const getPage = vi.fn();
   const getTree = vi.fn();
   const synchronize = vi.fn();
   const navigate = vi.fn();
@@ -67,11 +72,14 @@ describe('AdministrativeUnitsList', () => {
   const headers = () =>
     [...root().querySelectorAll('thead th')].map((cell) => cell.textContent?.trim());
   const rows = () => root().querySelectorAll('.p-datatable-tbody > tr');
+  const codes = () => [...rows()].map((row) => row.textContent?.match(/A\d{8}/)?.[0]);
   // By its name: the expand-all button comes first in the same toolbar.
   const filtersToggle = () =>
     root().querySelector<HTMLButtonElement>(
-      '.section-container__header button[aria-label^="Mostra o amaga els filtres"]',
+      'app-section-actions button[aria-label^="Mostra o amaga els filtres"]',
     )!;
+  const expandAll = () =>
+    root().querySelector<HTMLButtonElement>('app-section-actions app-expand-all-button button')!;
   // A button of the filters panel, opening the panel first: it starts closed.
   const button = (label: string) => {
     if (!root().querySelector('app-search-filters')) click(filtersToggle());
@@ -86,22 +94,24 @@ describe('AdministrativeUnitsList', () => {
       .componentInstance as AdministrativeUnitsTable;
 
   async function render(
-    resolved: Omit<AdministrativeUnitsListResolvedData, 'sync' | 'tree'> &
-      Partial<Pick<AdministrativeUnitsListResolvedData, 'sync' | 'tree'>>,
-    superUser = false,
+    resolved: Partial<AdministrativeUnitsListResolvedData> = {},
   ): Promise<void> {
     await TestBed.configureTestingModule({
       imports: [AdministrativeUnitsList],
       providers: [
         MessageService,
-        provideUserPermissions({ superUser }),
-        { provide: AdministrativeUnitsService, useValue: { getPage, getTree, synchronize } },
+        { provide: AdministrativeUnitsService, useValue: { getTree, synchronize } },
         {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {
               data: {
-                [ADMINISTRATIVE_UNITS_LIST_RESOLVE_KEY]: { sync: null, tree: null, ...resolved },
+                [ADMINISTRATIVE_UNITS_LIST_RESOLVE_KEY]: {
+                  tree: TREE,
+                  unitsLoadFailed: false,
+                  sync: { last: null, loadFailed: false },
+                  ...resolved,
+                } satisfies AdministrativeUnitsListResolvedData,
               },
             },
           },
@@ -122,22 +132,23 @@ describe('AdministrativeUnitsList', () => {
     fixture.detectChanges();
   }
 
-  const lastRequest = () => getPage.mock.lastCall?.[0];
+  const lastRequest = () => getTree.mock.lastCall?.[0];
 
   beforeEach(() => {
-    getPage.mockReset().mockReturnValue(of(page([CHILD])));
-    getTree.mockReset().mockReturnValue(of([]));
+    getTree.mockReset().mockReturnValue(of(TREE));
     synchronize.mockReset();
     navigate.mockReset();
   });
 
-  it('shows the resolved valid units under the page title without requesting them again', async () => {
-    await render({ page: page([ROOT, CHILD], 25), unitsLoadFailed: false });
+  it('shows the resolved tree in its region, from the Govern, with no paginator, asking for nothing', async () => {
+    await render();
 
-    expect(getPage).not.toHaveBeenCalled();
-    expect(root().querySelector('h1')?.textContent?.trim()).toBe('Unitats orgàniques');
-    expect(rows()).toHaveLength(2);
-    expect(component.itemsList()).toEqual({ items: [ROOT, CHILD], total: 25 });
+    expect(getTree).not.toHaveBeenCalled();
+    expect(root().querySelector('section')?.getAttribute('aria-label')).toBe('Unitats orgàniques');
+    expect(codes()).toEqual([ROOT.code, CHILD.code]);
+    expect(component.itemsList()).toEqual({ items: [ROOT, CHILD, GRANDCHILD], total: 3 });
+    expect(root().querySelector('.p-paginator')).toBeNull();
+    expect(root().querySelector('[psortablecolumn], p-sorticon')).toBeNull();
     expect(root().querySelector('.invai-table-loading-container')?.getAttribute('aria-busy')).toBe(
       'false',
     );
@@ -145,7 +156,7 @@ describe('AdministrativeUnitsList', () => {
   });
 
   it('opens with the filters closed, on the valid units, and the state column hidden', async () => {
-    await render({ page: page([ROOT]), unitsLoadFailed: false });
+    await render();
 
     expect(root().querySelector('app-administrative-unit-filters-form')).toBeNull();
     expect(filtersToggle().getAttribute('aria-expanded')).toBe('false');
@@ -163,40 +174,54 @@ describe('AdministrativeUnitsList', () => {
       status: AdministrativeUnitStateCode.VALID,
     });
     expect(component.selectedFilters()).toBe(1);
-    expect(headers()).toEqual(['Codi', 'Denominació']);
+    expect(headers()).toEqual(['Codi', 'Denominació', 'Accions']);
     expect(root().querySelector('app-section-actions')?.textContent).not.toContain('Exporta');
   });
 
-  it('searches the text and state from the first page, root included', async () => {
-    await render({ page: page([ROOT]), unitsLoadFailed: false });
+  // A tab of the maintenances: their frame has the only blue header and the page title.
+  it('has no frame of its own, and its toolbar comes before the filters and the table', async () => {
+    await render();
 
-    filters().controls.search.setValue('  salut ');
+    expect(root().querySelector('app-section-container, h1')).toBeNull();
+    click(filtersToggle());
+    const toolbar = root().querySelector('app-section-actions')!;
+    for (const selector of ['app-search-filters', 'app-administrative-units-table']) {
+      expect(
+        toolbar.compareDocumentPosition(root().querySelector(selector)!) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+  });
+
+  it('searches the whole tree and opens every unit so the matches are in sight', async () => {
+    await render();
+
+    filters().controls.search.setValue('  sistemes ');
     click(button('Cerca'));
 
-    expect(lastRequest()).toEqual({
-      page: 0,
-      size: 10,
-      sort: undefined,
-      search: 'salut',
+    expect(getTree).toHaveBeenCalledExactlyOnceWith({
+      search: 'sistemes',
       state: AdministrativeUnitStateCode.VALID,
       minLevel: 1,
     });
-    expect(component.itemsList()).toEqual({ items: [CHILD], total: 1 });
+    expect(table().expandAll()).toBe(true);
+    expect(codes()).toEqual([ROOT.code, CHILD.code, GRANDCHILD.code]);
   });
 
-  it('lists every state and shows the state column once the state filter is cleared', async () => {
-    await render({ page: page([ROOT]), unitsLoadFailed: false });
+  it('lists every state without the state filter, with the state column and only the top units open', async () => {
+    await render();
 
     filters().controls.status.setValue(null);
-    expect(getPage).not.toHaveBeenCalled();
+    expect(getTree).not.toHaveBeenCalled();
     click(button('Cerca'));
 
-    expect(lastRequest()).toMatchObject({ state: undefined, minLevel: 1 });
-    expect(headers()).toEqual(['Codi', 'Denominació', 'Estat']);
+    expect(lastRequest()).toEqual({ search: undefined, state: undefined, minLevel: 1 });
+    expect(table().expandAll()).toBe(false);
+    expect(headers()).toEqual(['Codi', 'Denominació', 'Estat', 'Accions']);
   });
 
   it('resets to the valid units without a text search', async () => {
-    await render({ page: page([ROOT]), unitsLoadFailed: false });
+    await render();
     filters().setValue({ search: 'bit', status: null });
     click(button('Cerca'));
 
@@ -206,30 +231,13 @@ describe('AdministrativeUnitsList', () => {
       search: null,
       status: AdministrativeUnitStateCode.VALID,
     });
-    expect(lastRequest()).toMatchObject({
-      page: 0,
-      search: undefined,
-      state: AdministrativeUnitStateCode.VALID,
-    });
-    expect(headers()).toEqual(['Codi', 'Denominació']);
-  });
-
-  it('pages and sorts with the applied filters, not with pending edits', async () => {
-    await render({ page: page([ROOT], 25), unitsLoadFailed: false });
-
-    filters().controls.search.setValue('not applied yet');
-    table().onPageChange.emit({ first: 10, rows: 10, sortField: 'name', sortOrder: -1 });
-    fixture.detectChanges();
-
     expect(lastRequest()).toEqual({
-      page: 1,
-      size: 10,
-      sort: 'name,desc',
       search: undefined,
       state: AdministrativeUnitStateCode.VALID,
       minLevel: 1,
     });
-    expect(table().first()).toBe(10);
+    expect(table().expandAll()).toBe(false);
+    expect(headers()).toEqual(['Codi', 'Denominació', 'Accions']);
   });
 
   describe('applied filter chips', () => {
@@ -241,7 +249,7 @@ describe('AdministrativeUnitsList', () => {
       root().querySelector<HTMLButtonElement>(`button[aria-label="Treu el filtre ${filter}"]`)!;
 
     it('shows the valid state applied from the start, and the search once applied', async () => {
-      await render({ page: page([ROOT]), unitsLoadFailed: false });
+      await render();
 
       expect(chips()).toEqual(['Estat: Vigent']);
 
@@ -253,71 +261,41 @@ describe('AdministrativeUnitsList', () => {
     });
 
     it('takes the state out to list every state, with the state column', async () => {
-      await render({ page: page([ROOT]), unitsLoadFailed: false });
+      await render();
 
       click(removeButton('Estat: Vigent'));
 
       expect(filters().controls.status.value).toBeNull();
-      expect(lastRequest()).toMatchObject({ page: 0, state: undefined, minLevel: 1 });
-      expect(headers()).toEqual(['Codi', 'Denominació', 'Estat']);
+      expect(lastRequest()).toEqual({ search: undefined, state: undefined, minLevel: 1 });
+      expect(headers()).toEqual(['Codi', 'Denominació', 'Estat', 'Accions']);
       expect(chips()).toEqual([]);
       expect(component.selectedFilters()).toBe(0);
     });
 
-    it('takes the search out from the first page, keeping the state', async () => {
-      await render({ page: page([ROOT], 120), unitsLoadFailed: false });
+    it('takes the search out, keeping the state, and folds the tree back', async () => {
+      await render();
       filters().controls.search.setValue('bit');
       click(button('Cerca'));
-      table().onPageChange.emit({ first: 20, rows: 10 });
-      fixture.detectChanges();
+      expect(table().expandAll()).toBe(true);
 
       click(removeButton('Nom o codi: bit'));
 
       expect(filters().controls.search.value).toBeNull();
-      expect(lastRequest()).toMatchObject({
-        page: 0,
+      expect(lastRequest()).toEqual({
         search: undefined,
         state: AdministrativeUnitStateCode.VALID,
+        minLevel: 1,
       });
-      expect(table().first()).toBe(0);
+      expect(table().expandAll()).toBe(false);
       expect(chips()).toEqual(['Estat: Vigent']);
     });
   });
 
-  describe('rows per page', () => {
-    it('has no page size field among the filters', async () => {
-      await render({ page: page([ROOT]), unitsLoadFailed: false });
-      click(filtersToggle());
-
-      expect(root().querySelector('#administrative-units-filter-page-size')).toBeNull();
-      expect(
-        root().querySelector('app-administrative-unit-filters-form')?.textContent,
-      ).not.toContain('Registres per pàgina');
-      expect(table().rows()).toBe(10);
-    });
-
-    it('keeps the paginator choice when searching again, and goes back to 10 on reset', async () => {
-      await render({ page: page([ROOT], 1500), unitsLoadFailed: false });
-
-      table().onPageChange.emit({ first: 1000, rows: 1000 });
-      fixture.detectChanges();
-      expect(lastRequest()).toMatchObject({ page: 1, size: 1000 });
-      expect(table().rows()).toBe(1000);
-
-      click(button('Cerca'));
-      expect(lastRequest()).toMatchObject({ page: 0, size: 1000 });
-      expect(table().first()).toBe(0);
-
-      click(button('Neteja'));
-      expect(lastRequest()).toMatchObject({ page: 0, size: 10 });
-      expect(table().rows()).toBe(10);
-    });
-  });
-
-  it('opens the detail of a unit only for superusers', async () => {
-    await render({ page: page([ROOT, CHILD]), unitsLoadFailed: false }, true);
+  it('opens the detail of a unit', async () => {
+    await render();
 
     expect(rows()[0].classList).toContain('invai-table-consultable-row');
+    expect(rows()[0].getAttribute('tabindex')).toBe('0');
     table().onSelectAction.emit({ action: AdministrativeUnitTableAction.View, params: CHILD });
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith(['A04019281'], {
@@ -325,137 +303,53 @@ describe('AdministrativeUnitsList', () => {
     });
   });
 
-  it('keeps the units read-only for the other roles', async () => {
-    await render({ page: page([ROOT, CHILD]), unitsLoadFailed: false });
+  it('unfolds and folds every unit from the toolbar', async () => {
+    await render();
 
-    expect(table().consultable()).toBe(false);
-    expect(
-      root().querySelector('.invai-table-consultable-row, .invai-table-actions-column'),
-    ).toBeNull();
-    table().onSelectAction.emit({ action: AdministrativeUnitTableAction.View, params: CHILD });
-    expect(navigate).not.toHaveBeenCalled();
+    expect(expandAll().getAttribute('aria-label')).toBe('Desplega totes les unitats orgàniques');
+    expect(expandAll().disabled).toBe(false);
+    expect(codes()).toEqual([ROOT.code, CHILD.code]);
+
+    click(expandAll());
+    expect(codes()).toEqual([ROOT.code, CHILD.code, GRANDCHILD.code]);
+    expect(expandAll().getAttribute('aria-label')).toBe('Plega totes les unitats orgàniques');
+
+    click(expandAll());
+    expect(codes()).toEqual([ROOT.code]);
+    expect(expandAll().getAttribute('aria-label')).toBe('Desplega totes les unitats orgàniques');
   });
 
-  it('reports a page the resolver could not load', async () => {
-    await render({ page: null, unitsLoadFailed: true });
+  it('cannot unfold anything when no unit has children', async () => {
+    await render({ tree: [{ ...ROOT, children: [] }] });
 
-    expect(component.itemsList()).toEqual({ items: [], total: 0 });
+    expect(expandAll().disabled).toBe(true);
+  });
+
+  it('reports a tree that could not be loaded, at first and when searching', async () => {
+    await render({ tree: null, unitsLoadFailed: true });
     expect(messageService.add).toHaveBeenCalledWith(
       expect.objectContaining({
         severity: 'error',
         detail: "No s'han pogut carregar les unitats orgàniques.",
       }),
     );
+    expect(component.itemsList()).toEqual({ items: [], total: 0 });
+
+    getTree.mockReturnValue(throwError(() => new Error('down')));
+    click(button('Cerca'));
+    expect(messageService.add).toHaveBeenCalledTimes(2);
+    expect(component.isLoading()).toBe(false);
   });
 
-  describe('whole tree for superusers', () => {
-    const GRANDCHILD: AdministrativeUnit = {
-      ...CHILD,
-      code: 'A04019282',
-      name: 'Servei de Sistemes',
-      parentCode: CHILD.code,
-      level: 4,
-    };
-    const TREE: AdministrativeUnitTreeNode[] = [
-      { ...ROOT, children: [{ ...CHILD, children: [{ ...GRANDCHILD, children: [] }] }] },
-    ];
-    const codes = () => [...rows()].map((row) => row.textContent?.match(/A\d{8}/)?.[0]);
+  it('empties the table and reports a failed search', async () => {
+    await render();
+    getTree.mockReturnValue(throwError(() => new Error('down')));
 
-    it('unfolds and folds every unit from the toolbar of the page frame', async () => {
-      await render({ page: null, tree: TREE, unitsLoadFailed: false }, true);
-      const expandAll = () =>
-        root().querySelector<HTMLButtonElement>(
-          '.section-container__header app-expand-all-button button',
-        )!;
+    click(button('Cerca'));
 
-      expect(expandAll().getAttribute('aria-label')).toBe('Desplega totes les unitats orgàniques');
-      expect(expandAll().disabled).toBe(false);
-      expect(codes()).toEqual([ROOT.code, CHILD.code]);
-
-      click(expandAll());
-      expect(codes()).toEqual([ROOT.code, CHILD.code, GRANDCHILD.code]);
-      expect(expandAll().getAttribute('aria-label')).toBe('Plega totes les unitats orgàniques');
-
-      click(expandAll());
-      expect(codes()).toEqual([ROOT.code]);
-      expect(expandAll().getAttribute('aria-label')).toBe('Desplega totes les unitats orgàniques');
-    });
-
-    it('cannot unfold anything when no unit has children', async () => {
-      await render({ page: null, tree: [{ ...ROOT, children: [] }], unitsLoadFailed: false }, true);
-
-      expect(
-        root().querySelector<HTMLButtonElement>('app-expand-all-button button')?.disabled,
-      ).toBe(true);
-    });
-
-    it('shows the resolved tree from the Govern with no paginator, asking for nothing', async () => {
-      await render({ page: null, tree: TREE, unitsLoadFailed: false }, true);
-
-      expect(getTree).not.toHaveBeenCalled();
-      expect(getPage).not.toHaveBeenCalled();
-      expect(table().paged()).toBe(false);
-      expect(root().querySelector('.p-paginator')).toBeNull();
-      expect(codes()).toEqual([ROOT.code, CHILD.code]);
-      expect(component.itemsList()).toEqual({ items: [ROOT, CHILD, GRANDCHILD], total: 3 });
-    });
-
-    it('searches the whole tree and opens every unit so the matches are in sight', async () => {
-      await render({ page: null, tree: TREE, unitsLoadFailed: false }, true);
-      getTree.mockReturnValue(of(TREE));
-
-      filters().controls.search.setValue('  sistemes ');
-      click(button('Cerca'));
-
-      expect(getTree).toHaveBeenCalledExactlyOnceWith({
-        search: 'sistemes',
-        state: AdministrativeUnitStateCode.VALID,
-        minLevel: 1,
-      });
-      expect(getPage).not.toHaveBeenCalled();
-      expect(table().expandAll()).toBe(true);
-      expect(codes()).toEqual([ROOT.code, CHILD.code, GRANDCHILD.code]);
-    });
-
-    it('lists every state without the state filter, with only the top units open', async () => {
-      await render({ page: null, tree: TREE, unitsLoadFailed: false }, true);
-      getTree.mockReturnValue(of(TREE));
-
-      filters().controls.status.setValue(null);
-      click(button('Cerca'));
-
-      expect(getTree).toHaveBeenLastCalledWith({
-        search: undefined,
-        state: undefined,
-        minLevel: 1,
-      });
-      expect(table().expandAll()).toBe(false);
-      // Superusers also get the actions column, to open a unit.
-      expect(headers()).toEqual(['Codi', 'Denominació', 'Estat', 'Accions']);
-    });
-
-    it('reports a tree that could not be loaded, at first and when searching', async () => {
-      await render({ page: null, tree: null, unitsLoadFailed: true }, true);
-      expect(messageService.add).toHaveBeenCalledWith(
-        expect.objectContaining({ detail: "No s'han pogut carregar les unitats orgàniques." }),
-      );
-      expect(component.itemsList()).toEqual({ items: [], total: 0 });
-
-      getTree.mockReturnValue(throwError(() => new Error('down')));
-      click(button('Cerca'));
-      expect(messageService.add).toHaveBeenCalledTimes(2);
-      expect(component.isLoading()).toBe(false);
-    });
-
-    it('keeps the paged list, with its paginator, for the other roles', async () => {
-      await render({ page: page([ROOT, CHILD], 25), unitsLoadFailed: false });
-
-      expect(table().paged()).toBe(true);
-      expect(root().querySelector('.p-paginator')).not.toBeNull();
-      click(button('Cerca'));
-      expect(getPage).toHaveBeenCalledTimes(1);
-      expect(getTree).not.toHaveBeenCalled();
-    });
+    expect(component.itemsList()).toEqual({ items: [], total: 0 });
+    expect(component.isLoading()).toBe(false);
+    expect(messageService.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error' }));
   });
 
   describe('synchronization with DIR3CAIB', () => {
@@ -473,17 +367,10 @@ describe('AdministrativeUnitsList', () => {
     };
     const summary = () => root().querySelector('app-administrative-units-sync-summary');
     const syncButton = () => summary()!.querySelector<HTMLButtonElement>('button')!;
-    const renderForSuperuser = () =>
-      render(
-        { page: page([ROOT]), unitsLoadFailed: false, sync: { last: LAST, loadFailed: false } },
-        true,
-      );
+    const renderWithLastRun = () => render({ sync: { last: LAST, loadFailed: false } });
 
-    it('explains it above the units, with the last run, for superusers', async () => {
-      await render(
-        { page: page([ROOT]), unitsLoadFailed: false, sync: { last: LAST, loadFailed: false } },
-        true,
-      );
+    it('explains it above the units, with the last run', async () => {
+      await renderWithLastRun();
 
       expect(summary()?.querySelector('h2')?.textContent?.trim()).toBe(
         'Sincronització amb DIR3CAIB',
@@ -494,7 +381,7 @@ describe('AdministrativeUnitsList', () => {
           root().querySelector('app-administrative-units-table')!,
         ) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
-      expect(root().querySelector('.section-container__header')?.textContent).not.toContain(
+      expect(root().querySelector('app-section-actions')?.textContent).not.toContain(
         'Sincronització',
       );
     });
@@ -502,7 +389,7 @@ describe('AdministrativeUnitsList', () => {
     it('runs one while the icon spins, and opens its page once it ends', async () => {
       const response = new Subject<AdministrativeUnitSync>();
       synchronize.mockReturnValue(response);
-      await renderForSuperuser();
+      await renderWithLastRun();
 
       click(syncButton());
       click(syncButton());
@@ -534,7 +421,7 @@ describe('AdministrativeUnitsList', () => {
             new HttpErrorResponse({ status: 400, error: { error: 'Error', message: 'En curs' } }),
         ),
       );
-      await renderForSuperuser();
+      await renderWithLastRun();
 
       click(syncButton());
 
@@ -546,7 +433,7 @@ describe('AdministrativeUnitsList', () => {
 
     it('reports a run that failed without a message of its own, and opens its page', async () => {
       synchronize.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 504 })));
-      await renderForSuperuser();
+      await renderWithLastRun();
 
       click(syncButton());
 
@@ -561,7 +448,7 @@ describe('AdministrativeUnitsList', () => {
 
     it('does not open the page when the list is left before the run ends', async () => {
       synchronize.mockReturnValue(new Subject<AdministrativeUnitSync>());
-      await renderForSuperuser();
+      await renderWithLastRun();
 
       click(syncButton());
       fixture.destroy();
@@ -570,29 +457,9 @@ describe('AdministrativeUnitsList', () => {
     });
 
     it('says so when the last run could not be read', async () => {
-      await render(
-        { page: page([ROOT]), unitsLoadFailed: false, sync: { last: null, loadFailed: true } },
-        true,
-      );
+      await render({ sync: { last: null, loadFailed: true } });
 
       expect(summary()?.textContent).toContain("No s'ha pogut consultar l'última sincronització.");
     });
-
-    it('is left out for the roles that cannot synchronize', async () => {
-      await render({ page: page([ROOT]), unitsLoadFailed: false });
-
-      expect(summary()).toBeNull();
-    });
-  });
-
-  it('empties the table and reports a failed search', async () => {
-    await render({ page: page([ROOT]), unitsLoadFailed: false });
-    getPage.mockReturnValue(throwError(() => new Error('down')));
-
-    click(button('Cerca'));
-
-    expect(component.itemsList()).toEqual({ items: [], total: 0 });
-    expect(component.isLoading()).toBe(false);
-    expect(messageService.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error' }));
   });
 });

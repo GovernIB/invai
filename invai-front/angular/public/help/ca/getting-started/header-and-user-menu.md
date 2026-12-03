@@ -25,12 +25,13 @@ ho indica.
 
 #### Menú lateral
 
-![Menú lateral amb Aplicacions, Ut. Orgànica, Informes i Manteniments, amb les seccions de Manteniments desplegades a sota, sagnades](imgs/sidebar.webp)
+![Menú lateral amb Aplicacions, Informes i Manteniments, amb les seccions de Manteniments desplegades a sota, sagnades](imgs/sidebar.webp)
 
 - **Aplicacions**: la llista de les aplicacions de l'inventari.
-- **Ut. Orgànica** i **Informes**: encara no porten a cap pantalla.
+- **Informes**: l'informe d'aplicacions.
 - **Manteniments**: en fer-hi clic, desplega a sota, sagnades, les seccions de manteniment; un altre
   clic les plega. Quan sou a una d'aquestes seccions, ja surten desplegades:
+  - **Ut. Orgànica**, només amb el perfil INV_SUPER
   - **General**
   - **Responsables**
   - **Sistemes i DB**

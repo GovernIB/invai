@@ -4,7 +4,6 @@ import { ActionParams } from '@models/table.model';
 import { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
 import { Paginator } from 'primeng/paginator';
-import { TableLazyLoadEvent } from 'primeng/table';
 
 import { ADMINISTRATIVE_UNITS_TABLE_COLUMNS } from '../../administrative-units.constants';
 import { AdministrativeUnit } from '../../administrative-units.model';
@@ -69,8 +68,15 @@ describe('AdministrativeUnitsTable', () => {
       [...row.querySelectorAll('td')].map((cell) => cell.textContent?.replace(/\s+/g, ' ').trim());
     const codeCell = rows()[0].querySelector('td')!;
 
-    expect(headers()).toEqual(['Codi', 'Denominació', 'Estat', 'Nivell', 'Unitat superior']);
-    expect(cells(rows()[0]).slice(1)).toEqual([
+    expect(headers()).toEqual([
+      'Codi',
+      'Denominació',
+      'Estat',
+      'Nivell',
+      'Unitat superior',
+      'Accions',
+    ]);
+    expect(cells(rows()[0]).slice(1, -1)).toEqual([
       'Govern de les Illes Balears',
       'Vigent',
       '1',
@@ -95,7 +101,8 @@ describe('AdministrativeUnitsTable', () => {
       parentCode: EXTINCT.code,
       level: 3,
     };
-    const toggle = (row: Element) => row.querySelector<HTMLButtonElement>('button');
+    const toggle = (row: Element) =>
+      row.querySelector<HTMLButtonElement>('.administrative-units-tree-cell button');
     const shown = () =>
       rows().map((row) => [row.textContent?.match(/A\d{8}/)?.[0], row.dataset['depth']]);
 
@@ -138,7 +145,7 @@ describe('AdministrativeUnitsTable', () => {
       expect(toggle(rows()[0])?.getAttribute('aria-expanded')).toBe('false');
     });
 
-    it('starts every new page again from its roots expanded', () => {
+    it('starts every new set of units again from its roots expanded', () => {
       press(toggle(rows()[0])!);
       render([EXTINCT, ROOT]);
 
@@ -148,7 +155,7 @@ describe('AdministrativeUnitsTable', () => {
       ]);
     });
 
-    it('lists as roots the units whose superior unit is not on the page', () => {
+    it('lists as roots the units whose superior unit is not loaded', () => {
       render([LEAF, ROOT]);
 
       expect(shown()).toEqual([
@@ -209,9 +216,9 @@ describe('AdministrativeUnitsTable', () => {
     });
   });
 
+  // The whole tree of the back-end, complete and sorted by name.
   describe('whole tree', () => {
     beforeEach(() => {
-      fixture.componentRef.setInput('paged', false);
       const children: AdministrativeUnit[] = Array.from({ length: 30 }, (_, index) => ({
         ...EXTINCT,
         code: `U${index}`,
@@ -222,7 +229,9 @@ describe('AdministrativeUnitsTable', () => {
     });
 
     it('shows every unit it gets, with no paginator', () => {
-      const toggleRoot = rows()[0].querySelector<HTMLButtonElement>('button')!;
+      const toggleRoot = rows()[0].querySelector<HTMLButtonElement>(
+        '.administrative-units-tree-cell button',
+      )!;
       expect(toggleRoot.getAttribute('aria-expanded')).toBe('true');
       expect(rows()).toHaveLength(31);
       expect(fixture.debugElement.query(By.directive(Paginator))).toBeNull();
@@ -235,7 +244,7 @@ describe('AdministrativeUnitsTable', () => {
       ).toHaveLength(0);
       expect(
         [...root().querySelectorAll('thead th')].map((cell) => cell.textContent?.trim()),
-      ).toEqual(['Codi', 'Denominació', 'Estat', 'Nivell', 'Unitat superior']);
+      ).toEqual(['Codi', 'Denominació', 'Estat', 'Nivell', 'Unitat superior', 'Accions']);
     });
   });
 
@@ -252,15 +261,6 @@ describe('AdministrativeUnitsTable', () => {
     ]);
     expect(tag(rows()[0])?.classList).not.toContain('invai-status-tag--active');
     expect(tag(rows()[1])).toBeNull();
-  });
-
-  it('is a striped read-only display: no hover, row activation or action column', () => {
-    expect(root().querySelector('.p-datatable-striped')).not.toBeNull();
-    expect(root().querySelector('.p-datatable-hoverable')).toBeNull();
-    expect(
-      root().querySelector('.invai-table-consultable-row, .invai-table-actions-column'),
-    ).toBeNull();
-    expect(rows()[0].getAttribute('tabindex')).toBeNull();
   });
 
   it('keeps the rows under a transparent busy layer while refreshing', () => {
@@ -283,56 +283,25 @@ describe('AdministrativeUnitsTable', () => {
     render([]);
     const empty = rows()[0].querySelector('td');
     expect(empty?.textContent?.trim()).toBe("No s'han trobat resultats");
-    expect(empty?.getAttribute('colspan')).toBe(String(ADMINISTRATIVE_UNITS_TABLE_COLUMNS.length));
+    // The actions column too.
+    expect(empty?.getAttribute('colspan')).toBe(
+      String(ADMINISTRATIVE_UNITS_TABLE_COLUMNS.length + 1),
+    );
   });
 
-  it('asks the owner to sort by the back-end field of a sortable column', () => {
-    const events: TableLazyLoadEvent[] = [];
-    fixture.componentInstance.onPageChange.subscribe((event) => events.push(event));
-
-    const nameHeader = [...root().querySelectorAll<HTMLElement>('thead th')][1];
-    nameHeader.click();
-    fixture.detectChanges();
-
-    expect(events.at(-1)).toMatchObject({ sortField: 'name', sortOrder: 1, first: 0 });
-    expect(
-      root().querySelectorAll('thead th[pSortableColumn], thead th.p-datatable-sortable-column'),
-    ).toHaveLength(4);
-  });
-
-  it('pages by the rows its owner sets, up to 1000 per page', () => {
-    const paginator = () =>
-      fixture.debugElement.query(By.directive(Paginator)).componentInstance as Paginator;
-    const report = () => root().querySelector('.p-paginator-current')?.textContent?.trim();
-
-    fixture.componentRef.setInput('rows', 1000);
-    fixture.componentRef.setInput('itemsList', {
-      items: Array.from({ length: 30 }, (_, index) => ({ ...ROOT, code: `U${index}` })),
-      total: 1500,
-    });
-    fixture.detectChanges();
-
-    expect(paginator().rowsPerPageItems?.map((item) => item.value)).toEqual([
-      10, 20, 50, 100, 1000,
-    ]);
-    expect(rows()).toHaveLength(30);
-    expect(report()).toBe('Mostrant 1 a 1000 de 1500 registres');
-  });
-
-  describe('consultable', () => {
+  describe('consultation', () => {
     let emitted: ActionParams<AdministrativeUnit>[];
 
     beforeEach(() => {
       emitted = [];
       fixture.componentInstance.onSelectAction.subscribe((action) => emitted.push(action));
-      fixture.componentRef.setInput('consultable', true);
-      fixture.detectChanges();
     });
 
     it('opens a unit by a single click or Enter, but not from its disclosure button', () => {
+      expect(root().querySelector('.p-datatable-striped')).not.toBeNull();
+      expect(root().querySelector('.p-datatable-hoverable')).not.toBeNull();
       expect(rows()[0].classList).toContain('invai-table-consultable-row');
       expect(rows()[0].getAttribute('tabindex')).toBe('0');
-      expect(root().querySelector('.p-datatable-hoverable')).not.toBeNull();
 
       rows()[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
       rows()[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
@@ -363,14 +332,6 @@ describe('AdministrativeUnitsTable', () => {
 
       expect(table.rowActions.map((item) => item.label)).toEqual(['Consulta']);
       expect(emitted).toEqual([{ action: AdministrativeUnitTableAction.View, params: EXTINCT }]);
-    });
-
-    it('spans the empty message over the actions column too', () => {
-      render([]);
-
-      expect(rows()[0].querySelector('td')?.getAttribute('colspan')).toBe(
-        String(ADMINISTRATIVE_UNITS_TABLE_COLUMNS.length + 1),
-      );
     });
   });
 });

@@ -171,7 +171,8 @@ describe('AdministrativeUnitsSyncPage', () => {
     await render(data());
 
     expect(setCustomBreadcrumbs).toHaveBeenCalledExactlyOnceWith([
-      { label: 'Ut. Orgànica', routerLink: ['/', 'unitats-organiques'] },
+      { label: 'Manteniments', routerLink: ['/', 'manteniments'] },
+      { label: 'Ut. Orgànica', routerLink: ['/', 'manteniments', 'unitats-organiques'] },
       { label: 'Sincronització' },
     ]);
     fixture.destroy();

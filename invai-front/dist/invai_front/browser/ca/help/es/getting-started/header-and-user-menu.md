@@ -25,12 +25,13 @@ abajo de la cabecera lo indica.
 
 #### Menú lateral
 
-![Menú lateral con Aplicaciones, Ut. Orgànica, Informes y Mantenimientos, con las secciones de Mantenimientos desplegadas debajo, sangradas](imgs/sidebar.webp)
+![Menú lateral con Aplicaciones, Informes y Mantenimientos, con las secciones de Mantenimientos desplegadas debajo, sangradas](imgs/sidebar.webp)
 
 - **Aplicaciones**: la lista de las aplicaciones del inventario.
-- **Ut. Orgànica** e **Informes**: todavía no llevan a ninguna pantalla.
+- **Informes**: el informe de aplicaciones.
 - **Mantenimientos**: al hacer clic, despliega debajo, sangradas, las secciones de mantenimiento;
   otro clic las pliega. Cuando está en una de estas secciones, ya aparecen desplegadas:
+  - **Ut. Orgánica**, solo con el perfil INV_SUPER
   - **General**
   - **Responsables**
   - **Sistemas y BD**

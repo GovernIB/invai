@@ -1,7 +1,15 @@
+import { MAINTENANCES_ROUTES_LOC } from '@features/maintenances/maintenances.routes.i18n';
 import { KeyLabel } from '@models/table.model';
-import { ROWS_PER_PAGE_OPTIONS } from '@shared/constants/table.constants';
 
 import { AdministrativeUnitStateCode } from './administrative-units.model';
+import { ADMINISTRATIVE_UNITS_ROUTES_LOC } from './administrative-units.routes.i18n';
+
+/** The list of units, the first tab of the maintenances (/manteniments/unitats-organiques). */
+export const ADMINISTRATIVE_UNITS_LIST_COMMANDS: readonly string[] = [
+  '/',
+  MAINTENANCES_ROUTES_LOC.BASE,
+  ADMINISTRATIVE_UNITS_ROUTES_LOC.BASE,
+];
 
 /** The list opens on the valid units; clearing the state filter lists every state. */
 export const ADMINISTRATIVE_UNITS_DEFAULT_STATE = AdministrativeUnitStateCode.VALID;
@@ -18,13 +26,6 @@ export const ADMINISTRATIVE_UNITS_LIST_MIN_LEVEL = 1;
  * root unit ("Unitat orgànica arrel").
  */
 export const ADMINISTRATIVE_UNITS_DEPARTMENT_LEVEL = 2;
-
-/**
- * The shared rows per page plus 1000, for the paged list of the roles without INV_SUPER: the table
- * hangs each unit from its superior unit only when both are on the same page, so a large page shows
- * most of the tree at once. INV_SUPER gets the whole tree instead (GET adm-unit/tree), unpaged.
- */
-export const ADMINISTRATIVE_UNITS_ROWS_PER_PAGE_OPTIONS = [...ROWS_PER_PAGE_OPTIONS, 1000];
 
 export const ADMINISTRATIVE_UNIT_STATE_OPTIONS: {
   value: AdministrativeUnitStateCode;
@@ -54,7 +55,6 @@ export const ADMINISTRATIVE_UNITS_TABLE_COLUMNS: KeyLabel[] = [
   {
     key: 'name',
     label: $localize`:@@administrativeUnitsColumnName:Denominació`,
-    sortBy: 'name',
     wrap: true,
     maxWidth: '24rem',
     minWidth: '17rem',
@@ -62,19 +62,16 @@ export const ADMINISTRATIVE_UNITS_TABLE_COLUMNS: KeyLabel[] = [
   {
     key: 'status',
     label: $localize`:@@administrativeUnitsColumnState:Estat`,
-    sortBy: 'state',
     minWidth: '8rem',
   },
   {
     key: 'level',
     label: $localize`:@@administrativeUnitsColumnLevel:Nivell`,
-    sortBy: 'level',
     minWidth: '6rem',
   },
   {
     key: 'parentCode',
     label: $localize`:@@administrativeUnitsColumnParent:Unitat superior`,
-    sortBy: 'parentCode',
     minWidth: '10rem',
   },
 ];

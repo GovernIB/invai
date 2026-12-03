@@ -57,13 +57,16 @@ export class Sidebar {
 
   private readonly _permissions = inject(OAuthService).permissions;
 
-  /** The menu without the destinations the user is not allowed to open. */
+  /** The menu without the destinations the user is not allowed to open, submenus included. */
   protected readonly menuItems = computed<MenuItem[]>(() => {
     const permissions = this._permissions();
-    return MENU_ITEMS.filter((item) => {
+    const allowed = (item: MenuItem) => {
       const permission = menuItemPermission(item);
       return !permission || permissions[permission];
-    });
+    };
+    return MENU_ITEMS.filter(allowed).map((item) =>
+      item.items ? { ...item, items: item.items.filter(allowed) } : item,
+    );
   });
 
   private readonly _currentUrl = toSignal(

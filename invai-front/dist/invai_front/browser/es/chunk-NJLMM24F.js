@@ -1,2 +1,0 @@
-import{sd as n}from"./chunk-LKYCDCNC.js";function s(r){if(typeof r!="object"||r===null)return!1;let e=r;return typeof e.error=="string"&&e.error.trim().length>0&&typeof e.message=="string"&&e.message.trim().length>0}function i(r){return r instanceof n&&r.status===400&&s(r.error)}var t=new Set([400,502,504]);function p(r){return r instanceof n&&t.has(r.status)&&s(r.error)?r.error.message:null}export{i as a,p as b};
-/**i18n:4b716d77d93dcb87661a2e5387c37fdde63163c97979a250c9cd1309daa5e294*/

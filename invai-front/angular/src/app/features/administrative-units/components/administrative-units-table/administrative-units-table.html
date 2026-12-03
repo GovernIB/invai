@@ -7,67 +7,36 @@
     </div>
   }
 
+  <!-- The whole tree, sorted by name in the back-end: no paginator and no sortable column. -->
   <p-table
-    [paginatorStyleClass]="PAGINATOR_STYLE_CLASS"
     [columns]="columns()"
-    [currentPageReportTemplate]="CURRENT_PAGE_REPORT_TEMPLATE"
-    [first]="first()"
-    [lazy]="true"
-    [lazyLoadOnInit]="false"
-    [paginator]="paged()"
-    [rowHover]="consultable()"
+    [rowHover]="true"
     [stripedRows]="true"
-    [rows]="rows()"
-    [rowsPerPageOptions]="rowsPerPageOptions"
     [scrollable]="true"
-    [showCurrentPageReport]="true"
-    [totalRecords]="totalRecords()"
     [value]="treeRows()"
-    (onLazyLoad)="onPage($event)"
     dataKey="unit.code"
-    paginatorDropdownAppendTo="body"
     styleClass="invai-scrollable-table"
   >
     <ng-template let-columns pTemplate="header">
       <tr>
         @for (column of columns; track column.key) {
-          @if (column.sortBy && paged()) {
-            <th
-              [pSortableColumn]="column.sortBy"
-              [style.min-width]="column.minWidth"
-              [style.width]="column.width"
-            >
-              <div class="invai-table-header-content">
-                <span class="invai-table-header-label">{{ column.label }}</span>
-                <p-sortIcon [field]="column.sortBy" />
-              </div>
-            </th>
-          } @else {
-            <th [style.min-width]="column.minWidth" [style.width]="column.width">
-              <span class="invai-table-header-label">{{ column.label }}</span>
-            </th>
-          }
-        }
-        @if (consultable()) {
-          <th class="invai-table-actions-column" pFrozenColumn alignFrozen="right">
-            <span class="sr-only">{{ ACTIONS }}</span>
+          <th [style.min-width]="column.minWidth" [style.width]="column.width">
+            <span class="invai-table-header-label">{{ column.label }}</span>
           </th>
         }
+        <th class="invai-table-actions-column" pFrozenColumn alignFrozen="right">
+          <span class="sr-only">{{ ACTIONS }}</span>
+        </th>
       </tr>
     </ng-template>
 
     <ng-template let-columns="columns" let-row pTemplate="body">
-      <!-- Only a unit the user can consult opens; the others keep a read-only row. -->
       <tr
+        class="invai-table-consultable-row"
+        tabindex="0"
         [attr.data-depth]="row.depth"
-        [class.invai-table-consultable-row]="consultable()"
-        [attr.tabindex]="consultable() ? 0 : null"
-        (click)="
-          consultable() && onRowActivate($event, AdministrativeUnitTableAction.View, row.unit)
-        "
-        (keydown.enter)="
-          consultable() && onRowActivate($event, AdministrativeUnitTableAction.View, row.unit)
-        "
+        (click)="onRowActivate($event, AdministrativeUnitTableAction.View, row.unit)"
+        (keydown.enter)="onRowActivate($event, AdministrativeUnitTableAction.View, row.unit)"
       >
         @for (column of columns; track column.key) {
           <td [style.min-width]="column.minWidth" [style.width]="column.width">
@@ -125,24 +94,22 @@
             </span>
           </td>
         }
-        @if (consultable()) {
-          <td class="invai-table-actions-column" pFrozenColumn alignFrozen="right">
-            <p-button
-              [text]="true"
-              severity="secondary"
-              [icon]="PrimeIcons.ELLIPSIS_H"
-              [ariaLabel]="actionsLabel(row.unit.name)"
-              [pt]="{
-                root: {
-                  'aria-haspopup': 'menu',
-                  'aria-expanded': menuVisible() && selectedCode() === row.unit.code,
-                  'aria-controls': rowMenu.id,
-                },
-              }"
-              (onClick)="openActionsMenu($event, row.unit, rowMenu)"
-            />
-          </td>
-        }
+        <td class="invai-table-actions-column" pFrozenColumn alignFrozen="right">
+          <p-button
+            [text]="true"
+            severity="secondary"
+            [icon]="PrimeIcons.ELLIPSIS_H"
+            [ariaLabel]="actionsLabel(row.unit.name)"
+            [pt]="{
+              root: {
+                'aria-haspopup': 'menu',
+                'aria-expanded': menuVisible() && selectedCode() === row.unit.code,
+                'aria-controls': rowMenu.id,
+              },
+            }"
+            (onClick)="openActionsMenu($event, row.unit, rowMenu)"
+          />
+        </td>
       </tr>
     </ng-template>
 
@@ -155,16 +122,14 @@
                 <p-skeleton width="75%" height="1rem" />
               </td>
             }
-            @if (consultable()) {
-              <td class="invai-table-actions-column">
-                <p-skeleton shape="circle" size="2rem" />
-              </td>
-            }
+            <td class="invai-table-actions-column">
+              <p-skeleton shape="circle" size="2rem" />
+            </td>
           </tr>
         }
       } @else {
         <tr>
-          <td [attr.colspan]="columns().length + (consultable() ? 1 : 0)">
+          <td [attr.colspan]="columns().length + 1">
             {{ RESULTS_NOT_FOUND }}
           </td>
         </tr>

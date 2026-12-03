@@ -98,9 +98,41 @@
     ]
   },
   {
+    "label": "Informes",
+    "icon": "pi pi-chart-bar",
+    "items": [
+      {
+        "label": "Informe de aplicaciones",
+        "icon": "pi pi-table",
+        "document": "reports/applications.md"
+      }
+    ]
+  },
+  {
     "label": "Mantenimientos",
     "icon": "pi pi-wrench",
     "items": [
+      {
+        "label": "Ut. Orgánica",
+        "icon": "pi pi-sitemap",
+        "items": [
+          {
+            "label": "Unidades orgánicas",
+            "icon": "pi pi-list",
+            "document": "administrative-units/list.md"
+          },
+          {
+            "label": "Detalle de una unidad orgánica",
+            "icon": "pi pi-id-card",
+            "document": "administrative-units/detail.md"
+          },
+          {
+            "label": "Sincronización con DIR3CAIB",
+            "icon": "pi pi-sync",
+            "document": "administrative-units/sync.md"
+          }
+        ]
+      },
       {
         "label": "General",
         "icon": "pi pi-cog",

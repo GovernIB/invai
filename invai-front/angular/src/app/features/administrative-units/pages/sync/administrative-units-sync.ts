@@ -12,6 +12,10 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { BreadcrumbService } from '@core/components/breadcrumbs/breadcrumb.service';
+import {
+  MAINTENANCES_ROUTES_LABELS,
+  MAINTENANCES_ROUTES_LOC,
+} from '@features/maintenances/maintenances.routes.i18n';
 import { isStructuredBadRequest } from '@core/models/api-error.model';
 import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
 import { SearchFiltersComponent } from '@components/search-filters/search-filters.component';
@@ -33,16 +37,14 @@ import {
   ADMINISTRATIVE_UNIT_SYNC_RESULT_LABELS,
   ADMINISTRATIVE_UNIT_SYNC_TYPE_LABELS,
 } from '../../administrative-units-sync.constants';
+import { ADMINISTRATIVE_UNITS_LIST_COMMANDS } from '../../administrative-units.constants';
 import {
   AdministrativeUnitSync,
   AdministrativeUnitSyncDifference,
   AdministrativeUnitSyncDifferencePageParams,
   AdministrativeUnitSyncResult,
 } from '../../administrative-units.model';
-import {
-  ADMINISTRATIVE_UNITS_ROUTES_LABELS,
-  ADMINISTRATIVE_UNITS_ROUTES_LOC,
-} from '../../administrative-units.routes.i18n';
+import { ADMINISTRATIVE_UNITS_ROUTES_LABELS } from '../../administrative-units.routes.i18n';
 import { AdministrativeUnitSyncDifferenceFiltersForm } from '../../components/administrative-unit-sync-difference-filters-form/administrative-unit-sync-difference-filters-form';
 import { AdministrativeUnitSyncDifferencesTable } from '../../components/administrative-unit-sync-differences-table/administrative-unit-sync-differences-table';
 import {
@@ -144,9 +146,10 @@ export class AdministrativeUnitsSyncPage
 
   override ngOnInit(): void {
     this.breadcrumbService.setCustomBreadcrumbs([
+      { label: MAINTENANCES_ROUTES_LABELS.BASE, routerLink: ['/', MAINTENANCES_ROUTES_LOC.BASE] },
       {
         label: ADMINISTRATIVE_UNITS_ROUTES_LABELS.BASE,
-        routerLink: ['/', ADMINISTRATIVE_UNITS_ROUTES_LOC.BASE],
+        routerLink: [...ADMINISTRATIVE_UNITS_LIST_COMMANDS],
       },
       { label: ADMINISTRATIVE_UNITS_ROUTES_LABELS.SYNC },
     ]);
