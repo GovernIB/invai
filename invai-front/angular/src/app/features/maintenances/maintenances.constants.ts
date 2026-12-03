@@ -1,4 +1,9 @@
+import { UserPermission } from '@core/auth/user-permissions.model';
 import { PrimeIcons } from 'primeng/api';
+import {
+  ADMINISTRATIVE_UNITS_ROUTES_LABELS,
+  ADMINISTRATIVE_UNITS_ROUTES_LOC,
+} from '@features/administrative-units/administrative-units.routes.i18n';
 import { SYSTEMS_ROUTES_LABELS, SYSTEMS_ROUTES_LOC } from '@features/systems/systems.routes.i18n';
 
 import { MAINTENANCES_ROUTES_LABELS, MAINTENANCES_ROUTES_LOC } from './maintenances.routes.i18n';
@@ -16,6 +21,8 @@ export interface MaintenanceTab {
   label: string;
   path: string;
   routerLink: string;
+  /** Who can see and open the tab; without one, every user. */
+  permission?: UserPermission;
 }
 
 export interface MaintenancePanel {
@@ -25,6 +32,14 @@ export interface MaintenancePanel {
 }
 
 export const MAINTENANCE_TABS: MaintenanceTab[] = [
+  {
+    id: 'maintenance-administrative-units',
+    icon: PrimeIcons.SITEMAP,
+    label: ADMINISTRATIVE_UNITS_ROUTES_LABELS.BASE,
+    path: ADMINISTRATIVE_UNITS_ROUTES_LOC.BASE,
+    routerLink: `/${MAINTENANCES_ROUTES_LOC.BASE}/${ADMINISTRATIVE_UNITS_ROUTES_LOC.BASE}`,
+    permission: 'superUser',
+  },
   {
     id: 'maintenance-general',
     icon: PrimeIcons.COG,

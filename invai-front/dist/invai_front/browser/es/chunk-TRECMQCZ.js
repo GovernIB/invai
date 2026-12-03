@@ -1,1 +1,0 @@
-var l={BASE:"aplicaciones",APPLICATION:{NEW:"nueva",EDIT:"editar",DETAIL:"detalle"}},o={BASE:"Aplicaciones"};export{l as a,o as b};/**i18n:acaeaed71fb79b41da026502e30400c775304bdd26c2072644e5df2de0c4fc66*/

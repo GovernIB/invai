@@ -13,7 +13,7 @@ import {
 } from './support/maintenance-resources';
 import { dialogFooterButton, selectRowAction } from './support/ui';
 
-const LIST_ROUTE = '/unitats-organiques';
+const LIST_ROUTE = '/manteniments/unitats-organiques';
 const SYNC_ROUTE = `${LIST_ROUTE}/sincronitzacio`;
 const ADM_UNIT_API = '/invaiback/api/adm-unit';
 // The e2e user is INV_SUPER, who gets the whole tree of units (unpaged) instead of a page.
@@ -110,6 +110,11 @@ function unitsTable(page: Page): Locator {
   return page.locator('app-administrative-units-table');
 }
 
+// The list is a tab of the maintenances, whose frame has the page title: its region names it.
+function unitsTab(page: Page): Locator {
+  return page.getByRole('region', { name: 'Unitats orgàniques' });
+}
+
 function unitRow(page: Page, code: string): Locator {
   return unitsTable(page).locator('tbody tr').filter({ hasText: code });
 }
@@ -155,7 +160,7 @@ async function openList(page: Page): Promise<{ tree: UnitTree; lastSync: SyncRun
   await waitForInitialLoader(page);
   const tree = await expectJsonResponse<UnitTree>(await treeResponse);
   const lastSync = await lastSyncBody(await lastSyncResponse);
-  await expect(page.getByRole('heading', { level: 1, name: 'Unitats orgàniques' })).toBeVisible();
+  await expect(unitsTab(page)).toBeVisible();
   return { tree, lastSync };
 }
 
@@ -417,7 +422,7 @@ test.describe('organizational unit detail', () => {
 
     await hierarchy.getByRole('button', { name: "Arbre d'unitats orgàniques" }).click();
     await expect(page).toHaveURL(new RegExp(`${LIST_ROUTE}$`));
-    await expect(page.getByRole('heading', { level: 1, name: 'Unitats orgàniques' })).toBeVisible();
+    await expect(unitsTab(page)).toBeVisible();
   });
 
   test('lists the active applications of the unit and opens them', async ({
@@ -701,12 +706,31 @@ test.describe('synchronization with DIR3CAIB', () => {
   });
 });
 
-test('the sidebar opens the organizational units', async ({ page }) => {
+test('the sidebar opens the organizational units, the first section of the maintenances', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   await waitForInitialLoader(page);
 
-  await page.getByRole('link', { name: 'Ut. Orgànica', exact: true }).click();
+  const sidebar = page.getByRole('navigation', { name: 'Navegació lateral' });
+  await sidebar.getByRole('button', { name: 'Manteniments' }).click();
+  const sections = sidebar.locator('.sidebar-submenu a');
+  await expect(sections.first()).toHaveText('Ut. Orgànica');
+  await sections.first().click();
   await expect(page).toHaveURL(new RegExp(`${LIST_ROUTE}$`));
-  await expect(page.getByRole('heading', { level: 1, name: 'Unitats orgàniques' })).toBeVisible();
+  await expect(
+    page.locator('.maintenances-tabs').getByRole('link', { name: 'Ut. Orgànica' }),
+  ).toHaveAttribute('aria-current', 'page');
+  await expect(unitsTab(page)).toBeVisible();
+});
+
+test('takes the previous URLs of the units to the maintenances', async ({ page }) => {
+  await page.goto('/unitats-organiques');
+  await expect(page).toHaveURL(new RegExp(`${LIST_ROUTE}$`));
+  await expect(unitsTab(page)).toBeVisible();
+
+  await page.goto(`/unitats-organiques/${UNIT.code}`);
+  await expect(page).toHaveURL(new RegExp(`${LIST_ROUTE}/${UNIT.code}$`));
+  await expect(page.getByRole('heading', { level: 1, name: UNIT.name })).toBeVisible();
 });

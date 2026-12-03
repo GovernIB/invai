@@ -1,0 +1,2 @@
+import{a as s}from"./chunk-LDBQPA4N.js";import{rd as o}from"./chunk-LKYCDCNC.js";import{a as i}from"./chunk-XTKXLKF5.js";function g(e,r){let n=s(e)??new o;return Object.entries(r).forEach(([a,t])=>{t!==void 0&&t!==""&&(n=n.set(a,String(t)))}),n.keys().length?n:void 0}function u(e,r){return JSON.stringify(i({page:e?.page??null,size:e?.size??null,sort:Array.isArray(e?.sort)?e.sort.join("|"):e?.sort??""},r))}export{g as a,u as b};
+/**i18n:4b716d77d93dcb87661a2e5387c37fdde63163c97979a250c9cd1309daa5e294*/

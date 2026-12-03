@@ -1,5 +1,5 @@
-<app-section-container [header]="header">
-  @if (canSynchronizeUnits() && syncSummary(); as sync) {
+<section class="flex flex-column gap-4" [attr.aria-label]="header">
+  @if (syncSummary(); as sync) {
     <app-administrative-units-sync-summary
       [last]="sync.last"
       [loadFailed]="sync.loadFailed"
@@ -7,6 +7,32 @@
       (synchronize)="synchronize()"
     />
   }
+
+  <!--
+    Inside the maintenances frame, so its toolbar sits in the body, above the filters and the table it
+    governs, as in the other maintenance lists.
+  -->
+  <app-section-actions
+    class="flex justify-content-end"
+    columnsInputId="administrative-units-columns"
+    [(isFiltersCollapsed)]="isFiltersCollapsed"
+    [(selectedColumns)]="selectedColumns"
+    [availableColumns]="selectableColumns()"
+    [filtersSelected]="selectedFilters()"
+    [hideAddButton]="true"
+    [hideExportButton]="true"
+    [hideQuickSearch]="true"
+  >
+    <!-- Unfolds or folds every loaded unit with children; the table keeps which are unfolded. -->
+    <app-expand-all-button
+      before-buttons
+      [collapseLabel]="collapseAllLabel"
+      [disabled]="!unitsTable.hasExpandableUnits()"
+      [expandLabel]="expandAllLabel"
+      [expanded]="unitsTable.allExpanded()"
+      (toggleAll)="unitsTable.toggleAll()"
+    />
+  </app-section-actions>
 
   @if (!isFiltersCollapsed()) {
     <app-search-filters
@@ -25,42 +51,10 @@
   <app-administrative-units-table
     #unitsTable
     [columns]="sortedSelectedColumns()"
-    [first]="tableFirst()"
-    [rows]="pageSize()"
-    [consultable]="canConsultUnits()"
-    [paged]="!isWholeTree()"
-    [expandAll]="isWholeTree() && hasAppliedSearch()"
+    [expandAll]="hasAppliedSearch()"
     (onSelectAction)="onUnitAction($event)"
     [isInitialLoading]="isInitialTableLoading()"
     [isLoading]="isLoading()"
     [itemsList]="itemsList()"
-    (onPageChange)="onPageChange($event)"
   />
-
-  <!--
-    Last in the source, though it shows in the frame header (right-top): its expand-all button reads
-    the state of the table, so the table must get its units first.
-  -->
-  <app-section-actions
-    appearance="on-primary"
-    columnsInputId="administrative-units-columns"
-    [(isFiltersCollapsed)]="isFiltersCollapsed"
-    [(selectedColumns)]="selectedColumns"
-    [availableColumns]="selectableColumns()"
-    [filtersSelected]="selectedFilters()"
-    [hideAddButton]="true"
-    [hideExportButton]="true"
-    [hideQuickSearch]="true"
-    right-top
-  >
-    <!-- Unfolds or folds every loaded unit with children; the table keeps which are unfolded. -->
-    <app-expand-all-button
-      before-buttons
-      [collapseLabel]="collapseAllLabel"
-      [disabled]="!unitsTable.hasExpandableUnits()"
-      [expandLabel]="expandAllLabel"
-      [expanded]="unitsTable.allExpanded()"
-      (toggleAll)="unitsTable.toggleAll()"
-    />
-  </app-section-actions>
-</app-section-container>
+</section>

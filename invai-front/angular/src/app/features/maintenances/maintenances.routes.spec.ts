@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideUserPermissions } from '@core/auth/user-permissions.testing';
 import { Router, UrlTree } from '@angular/router';
 import {
   CATEGORIES_LIST_RESOLVE_KEY,
@@ -51,16 +52,46 @@ import {
   documentCategoryDetailResolver,
 } from '@features/document-categories/pages/detail/document-category-detail.resolver';
 import { documentCategoryDetailCanDeactivate } from '@features/document-categories/pages/detail/document-category-detail.guard';
+import {
+  ADMINISTRATIVE_UNITS_LIST_ROUTE,
+  ADMINISTRATIVE_UNITS_PAGE_ROUTES,
+} from '@features/administrative-units/administrative-units.routes';
+import { ADMINISTRATIVE_UNITS_ROUTES_LOC } from '@features/administrative-units/administrative-units.routes.i18n';
 import { MAINTENANCES_ROUTES } from './maintenances.routes';
 import { MAINTENANCES_ROUTES_LOC } from './maintenances.routes.i18n';
 
 describe('MAINTENANCES_ROUTES', () => {
   const children = MAINTENANCES_ROUTES[0].children!;
 
-  it('redirects the maintenance root to general', () => {
-    expect(children.find(({ path }) => path === '')?.redirectTo).toBe(
-      MAINTENANCES_ROUTES_LOC.GENERAL,
-    );
+  it.each([
+    [true, ADMINISTRATIVE_UNITS_ROUTES_LOC.BASE],
+    [false, MAINTENANCES_ROUTES_LOC.GENERAL],
+  ])(
+    'redirects the maintenance root to the first tab a user can open (superuser: %s)',
+    (superUser, tab) => {
+      TestBed.configureTestingModule({ providers: [provideUserPermissions({ superUser })] });
+      const redirectTo = children.find(({ path }) => path === '')?.redirectTo as () => string;
+
+      expect(TestBed.runInInjectionContext(redirectTo)).toBe(tab);
+    },
+  );
+
+  it('registers the organizational units as the first tab, before general', () => {
+    const unitsIndex = children.indexOf(ADMINISTRATIVE_UNITS_LIST_ROUTE);
+
+    expect(children.slice(0, 2).map(({ path }) => path)).toEqual(['', 'unitats-organiques']);
+    expect(children[unitsIndex + 1].path).toBe(MAINTENANCES_ROUTES_LOC.GENERAL);
+  });
+
+  it('registers the synchronization and the detail of a unit outside the maintenance tabs', () => {
+    for (const route of ADMINISTRATIVE_UNITS_PAGE_ROUTES) {
+      expect(MAINTENANCES_ROUTES.indexOf(route)).toBeGreaterThan(0);
+      expect(children).not.toContain(route);
+    }
+    expect(ADMINISTRATIVE_UNITS_PAGE_ROUTES.map(({ path }) => path)).toEqual([
+      'unitats-organiques/sincronitzacio',
+      'unitats-organiques/:code',
+    ]);
   });
 
   it('preloads all general maintenance lists on the grouped route', () => {

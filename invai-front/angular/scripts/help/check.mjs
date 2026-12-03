@@ -123,7 +123,11 @@ function checkDocument(locale, { document, label }, imagesUsed) {
   const prose = markdown.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
   const headings = headingsOf(prose);
 
-  const first = prose.split('\n').find((line) => line.trim());
+  // trimEnd: a Windows checkout (core.autocrlf) leaves a \r at the end of each line.
+  const first = prose
+    .split('\n')
+    .find((line) => line.trim())
+    ?.trimEnd();
   if (first !== `### ${label}`)
     error(where, `debe empezar con «### ${label}», empieza con «${first}»`);
   for (const heading of headings.filter(({ level }) => level < 3)) {

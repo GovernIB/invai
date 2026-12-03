@@ -176,6 +176,37 @@
     ],
     "maintenances/document-category.md": [
       "src/app/features/document-categories/"
+    ],
+    "administrative-units/list.md": [
+      "src/app/features/administrative-units/pages/list/",
+      "src/app/features/administrative-units/components/administrative-units-table/",
+      "src/app/features/administrative-units/components/administrative-unit-filters-form/",
+      "src/app/features/administrative-units/components/administrative-units-sync-summary/",
+      "src/app/features/administrative-units/forms/administrative-unit-filters-form.factory.ts",
+      "src/app/features/administrative-units/administrative-units.constants.ts",
+      "src/app/features/administrative-units/administrative-units.tree.ts",
+      "src/app/features/administrative-units/administrative-units.routes.ts"
+    ],
+    "administrative-units/detail.md": [
+      "src/app/features/administrative-units/pages/detail/",
+      "src/app/features/administrative-units/components/administrative-unit-applications/"
+    ],
+    "administrative-units/sync.md": [
+      "src/app/features/administrative-units/pages/sync/",
+      "src/app/features/administrative-units/components/administrative-unit-sync-differences-table/",
+      "src/app/features/administrative-units/components/administrative-unit-sync-difference-filters-form/",
+      "src/app/features/administrative-units/forms/administrative-unit-sync-difference-filters-form.factory.ts",
+      "src/app/features/administrative-units/administrative-units-sync.constants.ts"
+    ],
+    "reports/applications.md": [
+      "src/app/features/reports/pages/",
+      "src/app/features/reports/components/",
+      "src/app/features/reports/forms/",
+      "src/app/features/reports/reports.columns.ts",
+      "src/app/features/reports/reports.filters.ts",
+      "src/app/features/reports/reports.i18n.ts",
+      "src/app/features/reports/reports.permissions.ts",
+      "src/app/features/reports/reports.routes.ts"
     ]
   },
   "ignore": [
@@ -185,6 +216,10 @@
     "src/app/features/applications/application-dir3.model.ts",
     "src/app/features/applications/validation-status.model.ts",
     "src/app/features/applications/components/index.ts",
+    "src/app/features/administrative-units/services/",
+    "src/app/features/administrative-units/administrative-units.model.ts",
+    "src/app/features/reports/services/",
+    "src/app/features/reports/reports.model.ts",
     "src/app/core/services/",
     "src/app/core/interceptors/",
     "src/app/core/models/",

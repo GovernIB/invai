@@ -245,6 +245,7 @@ test.describe('maintenance section navigation', () => {
 
     const tabs = page.locator('.maintenances-tabs');
     await expect(tabs.getByRole('link')).toHaveText([
+      'Ut. Orgànica',
       'General',
       'Responsables',
       'Sistemes i DB',

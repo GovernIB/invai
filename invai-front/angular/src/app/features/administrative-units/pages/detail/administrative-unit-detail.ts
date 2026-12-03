@@ -11,22 +11,26 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import { BreadcrumbService } from '@core/components/breadcrumbs/breadcrumb.service';
+import {
+  MAINTENANCES_ROUTES_LABELS,
+  MAINTENANCES_ROUTES_LOC,
+} from '@features/maintenances/maintenances.routes.i18n';
 import { SectionContainerComponent } from '@components/section-container/section-container.component';
 import { StatusTagComponent } from '@components/status-tag/status-tag.component';
 import { PrimeIcons } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { map } from 'rxjs';
 
-import { ADMINISTRATIVE_UNITS_DEPARTMENT_LEVEL } from '../../administrative-units.constants';
+import {
+  ADMINISTRATIVE_UNITS_DEPARTMENT_LEVEL,
+  ADMINISTRATIVE_UNITS_LIST_COMMANDS,
+} from '../../administrative-units.constants';
 import {
   AdministrativeUnit,
   AdministrativeUnitDetail,
   AdministrativeUnitStateCode,
 } from '../../administrative-units.model';
-import {
-  ADMINISTRATIVE_UNITS_ROUTES_LABELS,
-  ADMINISTRATIVE_UNITS_ROUTES_LOC,
-} from '../../administrative-units.routes.i18n';
+import { ADMINISTRATIVE_UNITS_ROUTES_LABELS } from '../../administrative-units.routes.i18n';
 import { AdministrativeUnitApplications } from '../../components/administrative-unit-applications/administrative-unit-applications';
 import { ADMINISTRATIVE_UNITS_TABLE_VERSION_LABEL } from '../../components/administrative-units-table/administrative-units-table.i18n';
 import {
@@ -94,8 +98,12 @@ export class AdministrativeUnitDetailPage implements OnDestroy {
       untracked(() =>
         this.breadcrumbService.setCustomBreadcrumbs([
           {
+            label: MAINTENANCES_ROUTES_LABELS.BASE,
+            routerLink: ['/', MAINTENANCES_ROUTES_LOC.BASE],
+          },
+          {
             label: ADMINISTRATIVE_UNITS_ROUTES_LABELS.BASE,
-            routerLink: ['/', ADMINISTRATIVE_UNITS_ROUTES_LOC.BASE],
+            routerLink: [...ADMINISTRATIVE_UNITS_LIST_COMMANDS],
           },
           { label },
         ]),
@@ -108,6 +116,6 @@ export class AdministrativeUnitDetailPage implements OnDestroy {
   }
 
   protected openTree(): void {
-    void this.router.navigate(['/', ADMINISTRATIVE_UNITS_ROUTES_LOC.BASE]);
+    void this.router.navigate([...ADMINISTRATIVE_UNITS_LIST_COMMANDS]);
   }
 }

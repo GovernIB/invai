@@ -12,17 +12,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
 import { ExpandAllButtonComponent } from '@components/expand-all-button/expand-all-button.component';
 import { isStructuredBadRequest } from '@core/models/api-error.model';
-import { OAuthService } from '@core/services/auth.service';
 import { ActiveFilterField } from '@models/active-filter.model';
 import { ActionParams, PaginatedList } from '@models/table.model';
 import { SearchFiltersComponent } from '@components/search-filters/search-filters.component';
 import { SectionActionsComponent } from '@components/section-actions/section-actions.component';
-import { SectionContainerComponent } from '@components/section-container/section-container.component';
 import { SearchComponentBase } from '@shared/classes/search-component-base';
-import { PAGINATOR_ROWS } from '@shared/constants/table.constants';
 import { fnOptionsFilterFormat } from '@shared/utils/active-filters.utils';
-import { TableLazyLoadEvent } from 'primeng/table';
-import { catchError, EMPTY, finalize, map, Observable, Subject, switchMap } from 'rxjs';
+import { catchError, EMPTY, finalize, map, Subject, switchMap } from 'rxjs';
 
 import {
   ADMINISTRATIVE_UNIT_STATE_OPTIONS,
@@ -32,7 +28,6 @@ import {
 import {
   AdministrativeUnit,
   AdministrativeUnitFilterParams,
-  AdministrativeUnitPageParams,
   AdministrativeUnitTreeNode,
 } from '../../administrative-units.model';
 import { flattenAdministrativeUnitTree } from '../../administrative-units.tree';
@@ -77,7 +72,6 @@ import {
     ExpandAllButtonComponent,
     SearchFiltersComponent,
     SectionActionsComponent,
-    SectionContainerComponent,
   ],
   templateUrl: './administrative-units-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -108,9 +102,6 @@ export class AdministrativeUnitsList
       format: fnOptionsFilterFormat(() => ADMINISTRATIVE_UNIT_STATE_OPTIONS),
     },
   ];
-  /** Rows per page chosen in the paginator, kept when searching again from the filters. */
-  protected readonly pageSize = signal(PAGINATOR_ROWS);
-  protected readonly tableFirst = signal(0);
   private readonly hasLoadedResults = signal(false);
   protected readonly isInitialTableLoading = computed(
     () => this.isLoading() && !this.hasLoadedResults(),
@@ -120,21 +111,12 @@ export class AdministrativeUnitsList
   private readonly router = inject(Router);
   private readonly administrativeUnitsService = inject(AdministrativeUnitsService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly searchRequests = new Subject<UnitsRequest>();
-  private readonly authService = inject(OAuthService);
-  // The detail of a unit is INV_SUPER only in the back-end; the list is for every role.
-  protected readonly canConsultUnits = computed(() => this.authService.permissions().superUser);
-  /**
-   * INV_SUPER gets the whole tree at once (GET adm-unit/tree is theirs only), with no paginator;
-   * the other roles page the units and see the tree of each page.
-   */
-  protected readonly isWholeTree = computed(() => this.authService.permissions().superUser);
-  /** A text search is applied: the whole tree then opens every unit, so the matches are in sight. */
+  /** Every search asks for the whole tree of units, with no paginator. */
+  private readonly searchRequests = new Subject<AdministrativeUnitFilterParams>();
+  /** A text search is applied: the tree then opens every unit, so the matches are in sight. */
   protected readonly hasAppliedSearch = signal(false);
-  // So is the synchronization with DIR3CAIB, which has a page of its own.
-  protected readonly canSynchronizeUnits = computed(() => this.authService.permissions().superUser);
-  /** The last synchronization, resolved only for INV_SUPER. */
-  protected readonly syncSummary = signal<AdministrativeUnitsListResolvedData['sync']>(null);
+  /** The last synchronization with DIR3CAIB, which has a page of its own. */
+  protected readonly syncSummary = signal<AdministrativeUnitsListResolvedData['sync'] | null>(null);
   protected readonly isSynchronizing = signal(false);
 
   override ngOnInit(): void {
@@ -142,16 +124,9 @@ export class AdministrativeUnitsList
     super.ngOnInit();
   }
 
-  protected override fetchFilteredList(
-    filters: AdministrativeUnitFilters,
-    event?: TableLazyLoadEvent,
-  ): void {
+  protected override fetchFilteredList(filters: AdministrativeUnitFilters): void {
     this.hasAppliedSearch.set(!!filters.search?.trim());
-    this.searchRequests.next(
-      this.isWholeTree()
-        ? { tree: toFilterParams(filters) }
-        : { page: toPageParams(filters, this.pageSize(), event) },
-    );
+    this.searchRequests.next(toFilterParams(filters));
   }
 
   protected override initializeResults(): void {
@@ -162,19 +137,8 @@ export class AdministrativeUnitsList
     this.updateSearchState();
     this.hasLoadedResults.set(true);
     this.syncSummary.set(resolvedData.sync);
-    this.itemsList.set(
-      resolvedData.tree
-        ? toTreeList(resolvedData.tree)
-        : resolvedData.page
-          ? { items: resolvedData.page.content, total: resolvedData.page.totalElements }
-          : { items: [], total: 0 },
-    );
+    this.itemsList.set(resolvedData.tree ? toTreeList(resolvedData.tree) : { items: [], total: 0 });
     if (resolvedData.unitsLoadFailed) this.notifyLoadError();
-  }
-
-  protected override onFilterSearch(): void {
-    this.tableFirst.set(0);
-    this.applyFiltersAndSearch();
   }
 
   /**
@@ -191,14 +155,8 @@ export class AdministrativeUnitsList
     this.onFilterSearch();
   }
 
-  protected onPageChange(event: TableLazyLoadEvent): void {
-    if (event.rows) this.pageSize.set(event.rows);
-    this.tableFirst.set(event.first ?? 0);
-    this.onSearch(event);
-  }
-
   protected onUnitAction({ action, params: unit }: ActionParams<AdministrativeUnit>): void {
-    if (action === AdministrativeUnitTableAction.View && this.canConsultUnits()) {
+    if (action === AdministrativeUnitTableAction.View) {
       void this.router.navigate([unit.code], { relativeTo: this.route });
     }
   }
@@ -209,7 +167,7 @@ export class AdministrativeUnitsList
    * back-end carries on), so it never opens the page from elsewhere.
    */
   protected synchronize(): void {
-    if (this.isSynchronizing() || !this.canSynchronizeUnits()) return;
+    if (this.isSynchronizing()) return;
 
     this.isSynchronizing.set(true);
     this.administrativeUnitsService
@@ -238,18 +196,13 @@ export class AdministrativeUnitsList
     void this.router.navigate([ADMINISTRATIVE_UNITS_ROUTES_LOC.SYNC], { relativeTo: this.route });
   }
 
-  override reset(): void {
-    this.pageSize.set(PAGINATOR_ROWS);
-    this.tableFirst.set(0);
-    super.reset();
-  }
-
   private observeSearchRequests(): void {
     this.searchRequests
       .pipe(
-        switchMap((request) => {
+        switchMap((params) => {
           this.isLoading.set(true);
-          return this.loadUnits(request).pipe(
+          return this.administrativeUnitsService.getTree(params).pipe(
+            map(toTreeList),
             catchError(() => {
               this.itemsList.set({ items: [], total: 0 });
               this.notifyLoadError();
@@ -266,14 +219,6 @@ export class AdministrativeUnitsList
       });
   }
 
-  private loadUnits(request: UnitsRequest): Observable<PaginatedList<AdministrativeUnit>> {
-    return 'tree' in request
-      ? this.administrativeUnitsService.getTree(request.tree).pipe(map(toTreeList))
-      : this.administrativeUnitsService
-          .getPage(request.page)
-          .pipe(map((page) => ({ items: page.content, total: page.totalElements })));
-  }
-
   private notifyLoadError(): void {
     this.messageService.add({
       severity: 'error',
@@ -283,33 +228,11 @@ export class AdministrativeUnitsList
   }
 }
 
-/** A page of units for the paged list, or the whole tree for INV_SUPER. */
-type UnitsRequest =
-  { page: AdministrativeUnitPageParams } | { tree: AdministrativeUnitFilterParams };
-
 function toFilterParams(filters: AdministrativeUnitFilters): AdministrativeUnitFilterParams {
   return {
     search: filters.search || undefined,
     state: filters.status ?? undefined,
     minLevel: ADMINISTRATIVE_UNITS_LIST_MIN_LEVEL,
-  };
-}
-
-function toPageParams(
-  filters: AdministrativeUnitFilters,
-  pageSize: number,
-  event?: TableLazyLoadEvent,
-): AdministrativeUnitPageParams {
-  const first = event?.first ?? 0;
-  const size = event?.rows ?? pageSize;
-  const sortField = Array.isArray(event?.sortField) ? event.sortField[0] : event?.sortField;
-  const direction = event?.sortOrder === -1 ? 'desc' : event?.sortOrder === 1 ? 'asc' : null;
-
-  return {
-    page: Math.floor(first / size),
-    size,
-    sort: sortField && direction ? `${sortField},${direction}` : undefined,
-    ...toFilterParams(filters),
   };
 }
 

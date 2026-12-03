@@ -8,8 +8,8 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { StatusTagComponent } from '@components/status-tag/status-tag.component';
+import { PaginatedList } from '@models/table.model';
 import { TableComponentBase } from '@shared/classes/table-component-base';
-import { PAGINATOR_ROWS } from '@shared/constants/table.constants';
 import {
   areAllKeysExpanded,
   toggleAllExpandedKeys,
@@ -21,7 +21,6 @@ import { Menu } from 'primeng/menu';
 import { Skeleton } from 'primeng/skeleton';
 import { TableModule } from 'primeng/table';
 
-import { ADMINISTRATIVE_UNITS_ROWS_PER_PAGE_OPTIONS } from '../../administrative-units.constants';
 import { AdministrativeUnit, AdministrativeUnitStateCode } from '../../administrative-units.model';
 import {
   allExpandedAdministrativeUnits,
@@ -43,11 +42,9 @@ export enum AdministrativeUnitTableAction {
 
 /**
  * Organizational units arranged as a tree of the loaded units: each unit hangs from its superior unit
- * when that one is loaded too, and a disclosure button folds its children. The loaded units are a
- * page, with the paginator and the sortable columns, or the whole tree of the back-end (`paged` off),
- * which has neither: it comes complete and sorted by name. Consultable rows (single click, Enter or
- * the actions menu) only when the owner says the user can open a unit's detail; otherwise a
- * read-only display with no hover state or action column.
+ * when that one is loaded too, and a disclosure button folds its children. The units are the whole
+ * tree of the back-end, complete and sorted by name, so there is no paginator and no sortable
+ * column. A single click, Enter or the actions menu opens a unit's detail.
  */
 @Component({
   selector: 'app-administrative-units-table',
@@ -62,14 +59,13 @@ export enum AdministrativeUnitTableAction {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdministrativeUnitsTable extends TableComponentBase<AdministrativeUnit> {
-  first = input(0);
+  /**
+   * Not required, unlike the other tables: the toolbar of the list comes before the table in the
+   * source and its expand-all button reads `hasExpandableUnits` and `allExpanded` before the list
+   * binds the units. Until then there are none, so it does not fail (NG0950).
+   */
+  override itemsList = input<PaginatedList<AdministrativeUnit>>({ items: [], total: 0 });
   isInitialLoading = input(false);
-  /** Rows per page, one of the paginator options, kept by the owner across searches. */
-  rows = input(PAGINATOR_ROWS);
-  /** Whether the user can open a unit's detail (INV_SUPER in the back-end). */
-  consultable = input(false);
-  /** The units are a page of the server; off when they are its whole tree, with no paginator. */
-  paged = input(true);
   /** Every unit with children starts expanded, as after a search; otherwise only the top ones. */
   expandAll = input(false);
 
@@ -89,7 +85,6 @@ export class AdministrativeUnitsTable extends TableComponentBase<AdministrativeU
     },
   ];
 
-  protected readonly rowsPerPageOptions = ADMINISTRATIVE_UNITS_ROWS_PER_PAGE_OPTIONS;
   private readonly forest = computed(() => buildAdministrativeUnitForest(this.value()));
   // Every new set of units starts again from its roots expanded, or all of it after a search.
   private readonly expandedCodes = linkedSignal<ReadonlySet<string>>(() =>

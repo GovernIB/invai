@@ -1,2 +1,0 @@
-import{sd as n}from"./chunk-HZFZ52ZS.js";function s(r){if(typeof r!="object"||r===null)return!1;let e=r;return typeof e.error=="string"&&e.error.trim().length>0&&typeof e.message=="string"&&e.message.trim().length>0}function i(r){return r instanceof n&&r.status===400&&s(r.error)}var t=new Set([400,502,504]);function p(r){return r instanceof n&&t.has(r.status)&&s(r.error)?r.error.message:null}export{i as a,p as b};
-/**i18n:acaeaed71fb79b41da026502e30400c775304bdd26c2072644e5df2de0c4fc66*/

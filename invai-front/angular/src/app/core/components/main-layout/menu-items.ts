@@ -1,8 +1,4 @@
 import {
-  ADMINISTRATIVE_UNITS_ROUTES_LABELS,
-  ADMINISTRATIVE_UNITS_ROUTES_LOC,
-} from '@features/administrative-units/administrative-units.routes.i18n';
-import {
   APPLICATIONS_ROUTES_LABELS,
   APPLICATIONS_ROUTES_LOC,
 } from '@features/applications/applications.routes.i18n';
@@ -29,11 +25,6 @@ export const MENU_ITEMS: MenuItem[] = [
     routerLink: APPLICATIONS_ROUTES_LOC.BASE,
   },
   {
-    label: ADMINISTRATIVE_UNITS_ROUTES_LABELS.BASE,
-    icon: PrimeIcons.SITEMAP,
-    routerLink: ADMINISTRATIVE_UNITS_ROUTES_LOC.BASE,
-  },
-  {
     label: REPORTS_ROUTES_LABELS.BASE,
     icon: PrimeIcons.CHART_BAR,
     routerLink: REPORTS_ROUTES_LOC.BASE,
@@ -47,6 +38,7 @@ export const MENU_ITEMS: MenuItem[] = [
       label: tab.label,
       icon: tab.icon,
       routerLink: tab.routerLink,
+      ...(tab.permission && { state: { [MENU_ITEM_PERMISSION]: tab.permission } }),
     })),
   },
 ];

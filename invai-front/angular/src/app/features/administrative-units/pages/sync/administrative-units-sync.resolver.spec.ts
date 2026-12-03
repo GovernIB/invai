@@ -1,12 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  ActivatedRouteSnapshot,
-  provideRouter,
-  Router,
-  RouterStateSnapshot,
-  UrlTree,
-} from '@angular/router';
-import { provideUserPermissions } from '@core/auth/user-permissions.testing';
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { SpringPage } from '@models/page.model';
 import { firstValueFrom, Observable, of, throwError } from 'rxjs';
 
@@ -17,9 +10,9 @@ import {
   AdministrativeUnitSyncResult,
   AdministrativeUnitSyncType,
 } from '../../administrative-units.model';
-import { ADMINISTRATIVE_UNITS_ROUTES } from '../../administrative-units.routes';
+import { ADMINISTRATIVE_UNITS_PAGE_ROUTES } from '../../administrative-units.routes';
+import { administrativeUnitsGuard } from '../../administrative-units.guard';
 import { AdministrativeUnitsService } from '../../services/administrative-units.service';
-import { administrativeUnitsSyncGuard } from './administrative-units-sync.guard';
 import {
   ADMINISTRATIVE_UNITS_SYNC_RESOLVE_KEY,
   AdministrativeUnitsSyncResolvedData,
@@ -124,33 +117,17 @@ describe('administrativeUnitsSyncResolver', () => {
 });
 
 describe('synchronization route', () => {
-  const route = () => ADMINISTRATIVE_UNITS_ROUTES.find(({ path }) => path === 'sincronitzacio');
+  const SYNC_PATH = 'unitats-organiques/sincronitzacio';
+  const route = () => ADMINISTRATIVE_UNITS_PAGE_ROUTES.find(({ path }) => path === SYNC_PATH);
 
   it('is registered before the detail, so its path is not read as a unit code', () => {
-    const paths = ADMINISTRATIVE_UNITS_ROUTES.map(({ path }) => path);
+    const paths = ADMINISTRATIVE_UNITS_PAGE_ROUTES.map(({ path }) => path);
 
-    expect(paths.indexOf('sincronitzacio')).toBeGreaterThan(-1);
-    expect(paths.indexOf('sincronitzacio')).toBeLessThan(paths.indexOf(':code'));
+    expect(paths.indexOf(SYNC_PATH)).toBeGreaterThan(-1);
+    expect(paths.indexOf(SYNC_PATH)).toBeLessThan(paths.indexOf('unitats-organiques/:code'));
     expect(route()?.resolve?.[ADMINISTRATIVE_UNITS_SYNC_RESOLVE_KEY]).toBe(
       administrativeUnitsSyncResolver,
     );
-    expect(route()?.canActivate).toEqual([administrativeUnitsSyncGuard]);
-  });
-
-  it.each([
-    [true, true],
-    [false, '/unitats-organiques'],
-  ])('lets superusers in (%s) and sends the others back to the list', (superUser, expected) => {
-    TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideUserPermissions({ superUser })],
-    });
-
-    const result = TestBed.runInInjectionContext(() =>
-      administrativeUnitsSyncGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
-    );
-
-    expect(result instanceof UrlTree ? TestBed.inject(Router).serializeUrl(result) : result).toBe(
-      expected,
-    );
+    expect(route()?.canActivate).toEqual([administrativeUnitsGuard]);
   });
 });
