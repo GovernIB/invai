@@ -1,5 +1,5 @@
 <form class="invai-search-filter-grid--semantic" appSearchFilterGrid [formGroup]="form()">
-  <div class="invai-filter-field--standard">
+  <div class="invai-filter-field--compact">
     <p-floatlabel class="w-full">
       <p-select
         inputId="application-servers-filter-environment"
@@ -22,7 +22,7 @@
     </p-floatlabel>
   </div>
 
-  <div class="invai-filter-field--wide">
+  <div class="invai-filter-field--standard">
     <p-floatlabel class="w-full">
       <p-select
         inputId="application-servers-filter-server"
@@ -91,6 +91,24 @@
     </p-floatlabel>
   </div>
 
+  <div class="invai-filter-field--half">
+    <p-floatlabel class="w-full">
+      <input
+        id="application-servers-filter-observations"
+        class="w-full"
+        type="text"
+        formControlName="observations"
+        pInputText
+      />
+      <label
+        id="application-servers-filter-observations-label"
+        for="application-servers-filter-observations"
+      >
+        {{ labels().observations }}
+      </label>
+    </p-floatlabel>
+  </div>
+
   <div class="invai-filter-field--compact">
     <p-floatlabel class="w-full">
       <p-select
@@ -105,24 +123,6 @@
       />
       <label id="application-servers-filter-status-label" for="application-servers-filter-status">
         {{ labels().status }}
-      </label>
-    </p-floatlabel>
-  </div>
-
-  <div class="invai-filter-field--full">
-    <p-floatlabel class="w-full">
-      <input
-        id="application-servers-filter-observations"
-        class="w-full"
-        type="text"
-        formControlName="observations"
-        pInputText
-      />
-      <label
-        id="application-servers-filter-observations-label"
-        for="application-servers-filter-observations"
-      >
-        {{ labels().observations }}
       </label>
     </p-floatlabel>
   </div>

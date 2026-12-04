@@ -48,7 +48,7 @@ les columnes de sempre.
 - **Ordenar**: feu clic al títol d'una columna amb fletxes; un altre clic inverteix l'ordre. Només
   s'ordena per una columna alhora. Amb el teclat, arribeu al títol amb <kbd>Tab</kbd> i premeu
   <kbd>Intro</kbd> o <kbd>Espai</kbd>.
-- **Obrir un registre**: feu doble clic a la fila, o situeu-vos-hi amb <kbd>Tab</kbd> i premeu
+- **Obrir un registre**: feu un clic a la fila, o situeu-vos-hi amb <kbd>Tab</kbd> i premeu
   <kbd>Intro</kbd>.
 - **Accions d'un registre**: els tres punts del final de la fila obren el menú del registre, per
   exemple **Consulta** i **Edita**.
@@ -92,4 +92,4 @@ Si una cerca no troba res, la taula diu «No s'han trobat resultats».
 - <kbd>Esc</kbd>: tanca el desplegable o la finestra oberta, primer el desplegable.
 - <kbd>Intro</kbd>: obre la fila de la taula on sou, o ordena per la columna on sou.
 - <kbd>Tab</kbd> i <kbd>Maj</kbd> + <kbd>Tab</kbd>: passen al control següent o a l'anterior.
-- Fletxes: recorren les opcions dels desplegables, dels menús de les files i del menú lateral.
+- Fletxes: recorren les opcions dels desplegables i dels menús de les files.

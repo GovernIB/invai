@@ -130,7 +130,7 @@ export abstract class ResponsibleMaintenanceListBase<
     this.quickSearchChanges.next(value);
   }
 
-  protected onFilterSearch(): void {
+  protected override onFilterSearch(): void {
     this.tableFirst.set(0);
     this.lastPageEvent = undefined;
     this.applyFiltersAndSearch();

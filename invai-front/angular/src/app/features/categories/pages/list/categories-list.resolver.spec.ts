@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { SpringPage } from '@models/page.model';
+import { SoftDeleteStatus } from '@models/soft-delete-status.model';
 import { Observable, firstValueFrom, of, throwError } from 'rxjs';
 
 import { MAINTENANCES_ROUTES } from '@features/maintenances/maintenances.routes';
@@ -30,10 +31,14 @@ describe('categoriesListResolver', () => {
     });
   });
 
-  it('should resolve the first category page', async () => {
+  it('should resolve the first page of the active categories', async () => {
     const result = await resolveList();
 
-    expect(getAll).toHaveBeenCalledWith({ page: 0, size: 10 });
+    expect(getAll).toHaveBeenCalledWith({
+      page: 0,
+      size: 10,
+      statusId: SoftDeleteStatus.ACTIVE,
+    });
     expect(result).toEqual({ page: page([CATEGORY]), pageLoadFailed: false });
   });
 

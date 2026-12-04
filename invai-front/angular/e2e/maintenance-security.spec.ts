@@ -66,7 +66,7 @@ function securityCase(copy: SecurityResourceCopy): NamedResourceCase {
     route: SECURITY_ROUTE,
     panelId: copy.panelId,
     title: copy.title,
-    apiPath: `/invaiback/${copy.key}`,
+    apiPath: `/invaiback/api/${copy.key}`,
     idPrefix: `security-${copy.key}`,
     bilingual: copy.bilingual,
     singular,

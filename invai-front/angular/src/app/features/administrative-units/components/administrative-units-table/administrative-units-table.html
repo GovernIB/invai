@@ -1,0 +1,149 @@
+<div class="invai-table-loading-container" [attr.aria-busy]="isLoading()">
+  @if (isLoading()) {
+    <div class="invai-table-loading-shield" aria-hidden="true">
+      @if (isRefreshing()) {
+        <span class="invai-table-refresh-indicator"></span>
+      }
+    </div>
+  }
+
+  <!-- The whole tree, sorted by name in the back-end: no paginator and no sortable column. -->
+  <p-table
+    [columns]="columns()"
+    [rowHover]="true"
+    [stripedRows]="true"
+    [scrollable]="true"
+    [value]="treeRows()"
+    dataKey="unit.code"
+    styleClass="invai-scrollable-table"
+  >
+    <ng-template let-columns pTemplate="header">
+      <tr>
+        @for (column of columns; track column.key) {
+          <th [style.min-width]="column.minWidth" [style.width]="column.width">
+            <span class="invai-table-header-label">{{ column.label }}</span>
+          </th>
+        }
+        <th class="invai-table-actions-column" pFrozenColumn alignFrozen="right">
+          <span class="sr-only">{{ ACTIONS }}</span>
+        </th>
+      </tr>
+    </ng-template>
+
+    <ng-template let-columns="columns" let-row pTemplate="body">
+      <tr
+        class="invai-table-consultable-row"
+        tabindex="0"
+        [attr.data-depth]="row.depth"
+        (click)="onRowActivate($event, AdministrativeUnitTableAction.View, row.unit)"
+        (keydown.enter)="onRowActivate($event, AdministrativeUnitTableAction.View, row.unit)"
+      >
+        @for (column of columns; track column.key) {
+          <td [style.min-width]="column.minWidth" [style.width]="column.width">
+            <span
+              class="invai-table-cell-content"
+              [class.invai-table-cell-content--wrap]="column.wrap"
+              [style.max-width]="column.wrap ? (column.maxWidth ?? '24rem') : null"
+            >
+              @switch (column.key) {
+                @case ('code') {
+                  <span
+                    class="administrative-units-tree-cell"
+                    [style.padding-inline-start.rem]="row.depth * TREE_INDENT_REM"
+                  >
+                    @if (row.hasChildren) {
+                      <p-button
+                        styleClass="administrative-units-tree-toggle"
+                        severity="secondary"
+                        [text]="true"
+                        [icon]="row.expanded ? PrimeIcons.CHEVRON_DOWN : PrimeIcons.CHEVRON_RIGHT"
+                        [ariaLabel]="childrenLabel(row.unit.name)"
+                        [pt]="{ root: { 'aria-expanded': row.expanded ? 'true' : 'false' } }"
+                        (onClick)="toggle(row.unit.code)"
+                      />
+                    } @else {
+                      <span
+                        class="administrative-units-tree-toggle-space"
+                        aria-hidden="true"
+                      ></span>
+                    }
+                    <span>
+                      {{ row.unit.code }}
+                      @if (row.unit.version != null) {
+                        <span class="administrative-units-table__version" aria-hidden="true"
+                          >v{{ row.unit.version }}</span
+                        >
+                        <span class="sr-only">{{ versionLabel(row.unit.version) }}</span>
+                      }
+                      @if (row.unit.level != null) {
+                        <span class="sr-only">{{ levelLabel(row.unit.level) }}</span>
+                      }
+                    </span>
+                  </span>
+                }
+                @case ('status') {
+                  <app-status-tag
+                    [active]="row.unit.state?.code === validState"
+                    [label]="row.unit.state?.name ?? ''"
+                  />
+                }
+                @default {
+                  {{ row.unit[column.key] }}
+                }
+              }
+            </span>
+          </td>
+        }
+        <td class="invai-table-actions-column" pFrozenColumn alignFrozen="right">
+          <p-button
+            [text]="true"
+            severity="secondary"
+            [icon]="PrimeIcons.ELLIPSIS_H"
+            [ariaLabel]="actionsLabel(row.unit.name)"
+            [pt]="{
+              root: {
+                'aria-haspopup': 'menu',
+                'aria-expanded': menuVisible() && selectedCode() === row.unit.code,
+                'aria-controls': rowMenu.id,
+              },
+            }"
+            (onClick)="openActionsMenu($event, row.unit, rowMenu)"
+          />
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      @if (isInitialLoading()) {
+        @for (_ of skeletonRows; track $index) {
+          <tr class="invai-table-skeleton-row" aria-hidden="true">
+            @for (column of columns(); track column.key) {
+              <td [style.min-width]="column.minWidth" [style.width]="column.width">
+                <p-skeleton width="75%" height="1rem" />
+              </td>
+            }
+            <td class="invai-table-actions-column">
+              <p-skeleton shape="circle" size="2rem" />
+            </td>
+          </tr>
+        }
+      } @else {
+        <tr>
+          <td [attr.colspan]="columns().length + 1">
+            {{ RESULTS_NOT_FOUND }}
+          </td>
+        </tr>
+      }
+    </ng-template>
+  </p-table>
+</div>
+
+<p-menu
+  #rowMenu
+  [model]="rowActions"
+  [popup]="true"
+  appendTo="body"
+  styleClass="maintenance-row-menu"
+  (onShow)="menuVisible.set(true)"
+  (onHide)="menuVisible.set(false)"
+/>

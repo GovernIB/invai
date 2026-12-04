@@ -10,7 +10,7 @@ describe('ApplicationIntegrationService', () => {
   let service: ApplicationIntegrationService;
   let http: HttpTestingController;
   const clearCache = vi.fn();
-  const url = '/invaiback/application/integration';
+  const url = '/invaiback/api/application/integration';
   const record = { id: 5, applicationId: 7, observation: null, deletedAt: null };
   const payload: ApplicationIntegrationInput = { applicationId: 7, observation: '<p>Notes</p>' };
 

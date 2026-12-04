@@ -4,12 +4,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -24,6 +27,7 @@ import es.caib.invai.back.utils.Constants;
 
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Global controller advice responsible for intercepting, translating, and standardizing
@@ -207,6 +211,28 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ValidationErrorResponse> handleUnsupportedMediaTypeExceptions(HttpMediaTypeNotSupportedException ex) {
         log.warn("Unsupported media type: {}", ex.getMessage());
         return buildLocalizedErrorResponse(Constants.ERR_UNSUPPORTED_MEDIA_TYPE, null, HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    }
+
+    /**
+     * Intercepts a request whose HTTP method the resource does not accept (e.g. a {@code GET} on an
+     * endpoint that is a {@code POST}). Without this it would reach the catch-all below and be
+     * reported as a 500, with an error trace in the log, when it is really a mistake of the client.
+     * The {@code Allow} header tells which methods the resource does accept.
+     *
+     * @param ex the intercepted exception
+     * @return a localized HTTP 405 (Method Not Allowed) response
+     */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ValidationErrorResponse> handleMethodNotAllowedExceptions(HttpRequestMethodNotSupportedException ex) {
+        log.warn("HTTP method not allowed: {}", ex.getMessage());
+        HttpHeaders headers = new HttpHeaders();
+        Set<HttpMethod> allowed = ex.getSupportedHttpMethods();
+        if (Objects.nonNull(allowed)) {
+            headers.setAllow(allowed);
+        }
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .headers(headers)
+                .body(buildLocalizedErrorResponse(Constants.ERR_METHOD_NOT_ALLOWED, null, HttpStatus.METHOD_NOT_ALLOWED).getBody());
     }
 
     /**

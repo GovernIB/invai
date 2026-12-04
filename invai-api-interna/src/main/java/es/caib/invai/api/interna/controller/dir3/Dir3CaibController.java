@@ -1,6 +1,6 @@
 package es.caib.invai.api.interna.controller.dir3;
 
-import es.caib.invai.api.interna.rest.dir3.Dir3CaibTreeCache;
+import es.caib.invai.api.interna.rest.dir3.Dir3CaibClient;
 import es.caib.invai.api.interna.rest.dir3.UnidadRest;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -22,11 +22,13 @@ import java.util.List;
 @RequiredArgsConstructor
 public class Dir3CaibController {
 
-    /** Serves the tree from a proactively refreshed cache when possible, see {@link Dir3CaibTreeCache}. */
-    private final Dir3CaibTreeCache dir3CaibTreeCache;
+    /** Calls DIR3CAIB on every request: the tree is only read to synchronize the local copy, so it is not cached. */
+    private final Dir3CaibClient dir3CaibClient;
 
     /**
-     * Fetches the full, flattened tree of organizational units under the given root code.
+     * Fetches the full, flattened tree of organizational units under the given root code, straight from
+     * DIR3CAIB and in every state (valid, extinct, annulled and transitory): each unit carries its own
+     * state in {@code codigoEstadoEntidad}.
      *
      * @param rootCode   the root unit's code
      * @param coOfficial whether to prefer the co-official denomination when one exists
@@ -34,6 +36,6 @@ public class Dir3CaibController {
      */
     @GetMapping("/tree")
     public List<UnidadRest> getTree(@RequestParam String rootCode, @RequestParam boolean coOfficial) {
-        return dir3CaibTreeCache.getTree(rootCode, coOfficial);
+        return dir3CaibClient.getTree(rootCode, coOfficial);
     }
 }

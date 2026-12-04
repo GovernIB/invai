@@ -28,6 +28,8 @@
       <app-responsible-authorization-filters-form [form]="filtersForm" [labels]="filterLabels" />
     </app-search-filters>
   }
+
+  <app-active-filters [chips]="activeFilterChips()" (remove)="onRemoveFilter($event)" />
   <app-responsible-authorizations-table
     [columns]="sortedSelectedColumns()"
     [first]="tableFirst()"

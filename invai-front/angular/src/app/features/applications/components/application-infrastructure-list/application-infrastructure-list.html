@@ -28,6 +28,10 @@
     </app-search-filters>
   }
 
+  @if (activeFilterChips(); as chips) {
+    <app-active-filters [chips]="chips" (remove)="filterRemove.emit($event)" />
+  }
+
   <app-application-infrastructure-table
     [columns]="visibleColumns()"
     [first]="first()"

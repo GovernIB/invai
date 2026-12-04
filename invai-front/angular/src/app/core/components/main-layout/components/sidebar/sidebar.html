@@ -30,50 +30,71 @@
       </div>
     }
 
-    <p-tieredMenu
-      [styleClass]="tieredMenuClass()"
-      [model]="menuItems()"
-      [ariaLabel]="navigationAriaLabel"
-      [autoDisplay]="true"
-    >
-      <ng-template let-isParentMenu="hasSubmenu" let-menuItem pTemplate="menuItem">
-        @if (isParentMenu) {
-          <a
-            class="p-tieredmenu-item-link sidebar-menu-link"
-            pRipple
-            [attr.aria-label]="menuItem.label"
-            [attr.aria-haspopup]="true"
-            tabindex="0"
-            [class.p-menuitem-active]="isFragmentActive(menuItem.fragment)"
-            [pTooltip]="menuItem.label"
-            [tooltipDisabled]="!isCollapsed()"
-            tooltipEvent="both"
-            tooltipPosition="right"
-            (focus)="onParentMenuFocus($event)"
-          >
-            <span class="p-tieredmenu-item-icon sidebar-menu-icon" [class]="menuItem.icon"></span>
-            <span class="p-tieredmenu-item-label sidebar-menu-label">{{ menuItem.label }}</span>
-            <i class="pi pi-angle-right p-tieredmenu-submenu-icon sidebar-submenu-icon"></i>
-          </a>
-        } @else {
-          <a
-            class="p-tieredmenu-item-link sidebar-menu-link"
-            pRipple
-            [class.pointer-events-none]="menuItem.disabled"
-            [routerLink]="menuItem.routerLink"
-            [attr.aria-label]="menuItem.label"
-            routerLinkActive="p-menuitem-active"
-            [pTooltip]="menuItem.label"
-            [tooltipDisabled]="!isCollapsed()"
-            tooltipEvent="both"
-            tooltipPosition="right"
-            (click)="onLeafMenuClick()"
-          >
-            <span class="p-tieredmenu-item-icon sidebar-menu-icon" [class]="menuItem.icon"></span>
-            <span class="p-tieredmenu-item-label sidebar-menu-label">{{ menuItem.label }}</span>
-          </a>
-        }
-      </ng-template>
-    </p-tieredMenu>
+    <ul class="sidebar-menu">
+      @for (menuItem of menuItems(); track menuItem.label) {
+        <li>
+          @if (menuItem.items?.length) {
+            @let submenuId = submenuIdFor(menuItem);
+            @let expanded = isExpanded(menuItem);
+            <button
+              type="button"
+              class="sidebar-menu-link"
+              pRipple
+              [class.sidebar-menu-link-active]="!expanded && isFragmentActive(menuItem.fragment)"
+              [attr.aria-expanded]="expanded"
+              [attr.aria-controls]="submenuId"
+              [attr.aria-label]="menuItem.label"
+              [pTooltip]="menuItem.label"
+              [tooltipDisabled]="!isCollapsed()"
+              tooltipEvent="both"
+              tooltipPosition="right"
+              (click)="toggleSubmenu(menuItem)"
+            >
+              <span class="sidebar-menu-icon" [class]="menuItem.icon" aria-hidden="true"></span>
+              <span class="sidebar-menu-label">{{ menuItem.label }}</span>
+              <i
+                class="pi pi-angle-down sidebar-submenu-icon"
+                [class.sidebar-submenu-icon-expanded]="expanded"
+                aria-hidden="true"
+              ></i>
+            </button>
+            @if (expanded) {
+              <ul class="sidebar-submenu" [attr.id]="submenuId">
+                @for (subItem of menuItem.items; track subItem.id ?? subItem.label) {
+                  <li>
+                    <ng-container
+                      *ngTemplateOutlet="leafLink; context: { $implicit: subItem, nested: true }"
+                    />
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <ng-container *ngTemplateOutlet="leafLink; context: { $implicit: menuItem }" />
+          }
+        </li>
+      }
+    </ul>
   }
 </nav>
+
+<ng-template #leafLink let-menuItem let-nested="nested">
+  <a
+    class="sidebar-menu-link"
+    pRipple
+    [class.sidebar-submenu-link]="nested"
+    [class.pointer-events-none]="menuItem.disabled"
+    [routerLink]="menuItem.routerLink"
+    [attr.aria-label]="menuItem.label"
+    routerLinkActive="sidebar-menu-link-active"
+    ariaCurrentWhenActive="page"
+    [pTooltip]="menuItem.label"
+    [tooltipDisabled]="!isCollapsed()"
+    tooltipEvent="both"
+    tooltipPosition="right"
+    (click)="onLeafMenuClick()"
+  >
+    <span class="sidebar-menu-icon" [class]="menuItem.icon" aria-hidden="true"></span>
+    <span class="sidebar-menu-label">{{ menuItem.label }}</span>
+  </a>
+</ng-template>

@@ -5,6 +5,7 @@ import es.caib.invai.back.service.model.catalog.status.StatusEnum;
 import org.springframework.data.jpa.domain.Specification;
 
 import jakarta.persistence.criteria.Predicate;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -63,8 +64,12 @@ public final class CommissionSpecification {
                 predicates.add(cb.equal(root.get("commissionType"), criteria.getCommissionType()));
             }
 
-            if (Objects.nonNull(criteria.getApprovalDate())) {
-                predicates.add(cb.equal(root.get("approvalDate"), criteria.getApprovalDate()));
+            if (Objects.nonNull(criteria.getApprovalDateFrom())) {
+                predicates.add(cb.greaterThanOrEqualTo(root.<LocalDate>get("approvalDate"), criteria.getApprovalDateFrom()));
+            }
+
+            if (Objects.nonNull(criteria.getApprovalDateTo())) {
+                predicates.add(cb.lessThanOrEqualTo(root.<LocalDate>get("approvalDate"), criteria.getApprovalDateTo()));
             }
 
             if (Objects.nonNull(criteria.getExpedientNumber()) && !criteria.getExpedientNumber().trim().isEmpty()) {

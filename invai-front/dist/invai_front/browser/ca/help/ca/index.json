@@ -75,7 +75,7 @@
           },
           {
             "label": "Dades",
-            "icon": "pi pi-database",
+            "icon": "pi pi-table",
             "document": "application-detail/data.md"
           },
           {
@@ -98,9 +98,41 @@
     ]
   },
   {
+    "label": "Informes",
+    "icon": "pi pi-chart-bar",
+    "items": [
+      {
+        "label": "Informe d'aplicacions",
+        "icon": "pi pi-table",
+        "document": "reports/applications.md"
+      }
+    ]
+  },
+  {
     "label": "Manteniments",
     "icon": "pi pi-wrench",
     "items": [
+      {
+        "label": "Ut. Orgànica",
+        "icon": "pi pi-sitemap",
+        "items": [
+          {
+            "label": "Unitats orgàniques",
+            "icon": "pi pi-list",
+            "document": "administrative-units/list.md"
+          },
+          {
+            "label": "Detall d'una unitat orgànica",
+            "icon": "pi pi-id-card",
+            "document": "administrative-units/detail.md"
+          },
+          {
+            "label": "Sincronització amb DIR3CAIB",
+            "icon": "pi pi-sync",
+            "document": "administrative-units/sync.md"
+          }
+        ]
+      },
       {
         "label": "General",
         "icon": "pi pi-cog",
@@ -185,7 +217,7 @@
       },
       {
         "label": "Integracions",
-        "icon": "pi pi-sitemap",
+        "icon": "pi pi-share-alt",
         "document": "maintenances/integrations.md"
       },
       {

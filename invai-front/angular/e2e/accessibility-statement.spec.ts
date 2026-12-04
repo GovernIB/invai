@@ -1,4 +1,4 @@
-import { version } from '../package.json';
+import { accessibilityEvaluation, version } from '../package.json';
 import { expect, test } from './support/auth.fixture';
 import type { Page } from '@playwright/test';
 
@@ -34,11 +34,17 @@ test('opens the statement from the keyboard and returns focus when it is dismiss
   const dialog = statementDialog(page);
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('heading', { level: 2 })).toHaveText("Declaració d'accessibilitat");
+  // The statement opens on its first paragraph, the commitment, with the name of the application.
   const notice = dialog.locator('.accessibility-statement__start');
-  await expect(notice).toContainText("La primera auditoria d'accessibilitat");
+  await expect(notice).toContainText(
+    `El Govern de les Illes Balears s'ha compromès a fer accessible l'aplicació ${accessibilityEvaluation.app}`,
+  );
   await expect(notice).toBeFocused();
 
+  // Tab goes on to the first link of that paragraph; the close button, in the header, comes before.
   await page.keyboard.press('Tab');
+  await expect(notice.getByRole('link', { name: 'Reial Decret 1112/2018' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
   await expect(
     dialog.getByRole('button', { name: "Tanca la declaració d'accessibilitat" }),
   ).toBeFocused();

@@ -1,5 +1,5 @@
 <form class="invai-search-filter-grid--semantic" appSearchFilterGrid [formGroup]="form()">
-  <div class="invai-filter-field--wide">
+  <div class="invai-filter-field--standard">
     <p-floatlabel class="w-full">
       <p-select
         inputId="responsible-people-filter-company"
@@ -19,7 +19,7 @@
       </label>
     </p-floatlabel>
   </div>
-  <div class="invai-filter-field--wide">
+  <div class="invai-filter-field--standard">
     <p-floatlabel class="w-full">
       <input
         id="responsible-people-filter-first-name"
@@ -31,7 +31,7 @@
       <label for="responsible-people-filter-first-name">{{ labels().firstName }}</label>
     </p-floatlabel>
   </div>
-  <div class="invai-filter-field--wide">
+  <div class="invai-filter-field--standard">
     <p-floatlabel class="w-full">
       <input
         id="responsible-people-filter-last-name"
@@ -43,7 +43,7 @@
       <label for="responsible-people-filter-last-name">{{ labels().lastName }}</label>
     </p-floatlabel>
   </div>
-  <div class="invai-filter-field--wide">
+  <div class="invai-filter-field--half">
     <p-floatlabel class="w-full">
       <input
         id="responsible-people-filter-email"
@@ -53,6 +53,14 @@
         pInputText
       />
       <label for="responsible-people-filter-email">{{ labels().email }}</label>
+    </p-floatlabel>
+  </div>
+  <div class="invai-filter-field--standard">
+    <p-floatlabel class="w-full">
+      <p-select inputId="responsible-people-filter-origin" styleClass="w-full" formControlName="personalCaib"
+        ariaLabelledBy="responsible-people-filter-origin-label" [options]="originOptions" [showClear]="true"
+        optionLabel="label" optionValue="value" />
+      <label id="responsible-people-filter-origin-label" for="responsible-people-filter-origin">{{ originLabel }}</label>
     </p-floatlabel>
   </div>
   <div class="invai-filter-field--compact">
@@ -70,14 +78,6 @@
       <label id="responsible-people-filter-status-label" for="responsible-people-filter-status">
         {{ labels().status }}
       </label>
-    </p-floatlabel>
-  </div>
-  <div class="invai-filter-field--compact">
-    <p-floatlabel class="w-full">
-      <p-select inputId="responsible-people-filter-origin" styleClass="w-full" formControlName="personalCaib"
-        ariaLabelledBy="responsible-people-filter-origin-label" [options]="originOptions" [showClear]="true"
-        optionLabel="label" optionValue="value" />
-      <label id="responsible-people-filter-origin-label" for="responsible-people-filter-origin">{{ originLabel }}</label>
     </p-floatlabel>
   </div>
 </form>

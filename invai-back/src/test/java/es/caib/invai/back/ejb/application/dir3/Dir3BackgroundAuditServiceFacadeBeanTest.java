@@ -7,6 +7,7 @@ import es.caib.invai.back.service.facade.maintenance.responsible.person.PersonSe
 import es.caib.invai.back.config.BackgroundJobAuthentication;
 import es.caib.invai.back.config.UserSessionTokenProvider;
 import es.caib.invai.back.exception.BusinessRuleException;
+import es.caib.invai.back.exception.ServiceAccountTokenException;
 import es.caib.invai.back.exception.UserSessionTokenException;
 import es.caib.invai.back.interna.application.dir3.DTO.ApplicationDir3MismatchOutputDTO;
 import es.caib.invai.back.service.model.application.dir3.Dir3MismatchAuditState;
@@ -43,6 +44,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -245,6 +247,7 @@ class Dir3BackgroundAuditServiceFacadeBeanTest {
         BackgroundJobAuthentication seen = assertInstanceOf(BackgroundJobAuthentication.class, authentication.get());
         assertEquals("jperez", seen.getPrincipal());
         assertSame(login, seen.getUserAuthentication());
+        assertFalse(seen.isSystem());
     }
 
     @Test
@@ -341,5 +344,94 @@ class Dir3BackgroundAuditServiceFacadeBeanTest {
         Dir3MismatchAuditStatusOutputDTO ended = awaitEnd();
 
         assertEquals(3, ended.getTotalApplications());
+    }
+
+    @Test
+    void startScheduled_needsNoUserSessionAndIsAttributedToTheSystem() throws Exception {
+        SecurityContextHolder.clearContext();
+        when(applicationService.getAllApplicationIds()).thenReturn(List.of(1L, 2L));
+        when(dir3CheckService.checkDir3Mismatch(eq(1L), any())).thenReturn(result(1L, false));
+        when(dir3CheckService.checkDir3Mismatch(eq(2L), any())).thenReturn(result(2L, true));
+
+        Dir3MismatchAuditStatusOutputDTO started = service.startScheduled();
+        Dir3MismatchAuditStatusOutputDTO ended = awaitEnd();
+
+        assertEquals(Dir3MismatchAuditState.RUNNING, started.getState());
+        assertEquals(Constants.SYSTEM_USER_FALLBACK, started.getStartedBy());
+        assertEquals(Dir3MismatchAuditState.COMPLETED, ended.getState());
+        assertEquals(2, ended.getProcessedApplications());
+        assertEquals(1, ended.getMismatchedApplications().size());
+        verifyNoInteractions(userSessionTokenProvider);
+    }
+
+    @Test
+    void startScheduled_workerRunsAsTheSystemAndNotAsAUser() throws Exception {
+        when(applicationService.getAllApplicationIds()).thenReturn(List.of(1L));
+        AtomicReference<Object> authentication = new AtomicReference<>();
+        when(dir3CheckService.checkDir3Mismatch(eq(1L), any())).thenAnswer(invocation -> {
+            authentication.set(SecurityContextHolder.getContext().getAuthentication());
+            return result(1L, false);
+        });
+
+        service.startScheduled();
+        awaitEnd();
+
+        BackgroundJobAuthentication seen = assertInstanceOf(BackgroundJobAuthentication.class, authentication.get());
+        assertTrue(seen.isSystem());
+        assertEquals(Constants.SYSTEM_USER_FALLBACK, seen.getPrincipal());
+    }
+
+    @Test
+    void startScheduled_whileAnAuditIsRunning_doesNotLaunchASecondOne() throws Exception {
+        sessionRenewable();
+        when(applicationService.getAllApplicationIds()).thenReturn(List.of(1L));
+        CountDownLatch insideAudit = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        when(dir3CheckService.checkDir3Mismatch(eq(1L), any())).thenAnswer(invocation -> {
+            insideAudit.countDown();
+            release.await(10, TimeUnit.SECONDS);
+            return result(1L, false);
+        });
+
+        service.start("jperez");
+        assertTrue(insideAudit.await(10, TimeUnit.SECONDS));
+        Dir3MismatchAuditStatusOutputDTO scheduled = service.startScheduled();
+
+        assertEquals(Dir3MismatchAuditState.RUNNING, scheduled.getState());
+        assertEquals("jperez", scheduled.getStartedBy());
+        release.countDown();
+        awaitEnd();
+        verify(applicationService, times(1)).getAllApplicationIds();
+    }
+
+    @Test
+    void startScheduled_integrationAccountCannotGetAToken_endsFailedWithItsOwnReason() throws Exception {
+        when(applicationService.getAllApplicationIds()).thenReturn(List.of(1L));
+        when(personService.getPrimaryGroupDir3FromSoffid(any()))
+                .thenThrow(new RuntimeException("wrapped", new ServiceAccountTokenException("not configured")));
+
+        service.startScheduled();
+        Dir3MismatchAuditStatusOutputDTO ended = awaitEnd();
+
+        assertEquals(Dir3MismatchAuditState.FAILED, ended.getState());
+        assertEquals(Constants.ERR_DIR3AUDIT_SERVICE_ACCOUNT, ended.getFailureReason());
+        verify(dir3CheckService, never()).checkDir3Mismatch(anyLong(), any());
+    }
+
+    @Test
+    void startScheduled_afterAFailedAudit_launchesANewOne() throws Exception {
+        when(applicationService.getAllApplicationIds()).thenReturn(List.of(1L));
+        when(personService.getPrimaryGroupDir3FromSoffid(any()))
+                .thenThrow(new RuntimeException("wrapped", new ServiceAccountTokenException("not configured")))
+                .thenReturn(new PrimaryGroupDir3(java.util.Map.of(), java.util.Map.of()));
+        when(dir3CheckService.checkDir3Mismatch(eq(1L), any())).thenReturn(result(1L, false));
+
+        service.startScheduled();
+        assertEquals(Dir3MismatchAuditState.FAILED, awaitEnd().getState());
+        service.startScheduled();
+        Dir3MismatchAuditStatusOutputDTO second = awaitEnd();
+
+        assertEquals(Dir3MismatchAuditState.COMPLETED, second.getState());
+        assertNull(second.getFailureReason());
     }
 }

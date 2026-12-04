@@ -16,6 +16,7 @@
 
   <div class="application-systems-databases">
     <app-application-infrastructure-list
+      [activeFilterChips]="serverActiveFilterChips()"
       [appliedStatus]="appliedServerStatus()"
       [columns]="serverColumns"
       [filtersButtonAriaLabel]="serversFiltersAriaLabel"
@@ -28,6 +29,7 @@
       [resourceName]="serverName"
       [title]="serversTitle"
       (filterReset)="onServerFilterReset()"
+      (filterRemove)="onServerFilterRemove($event)"
       (filterSearch)="onServerFilterSearch()"
       (addRequested)="openSystemCreateDialog()"
       (pageChange)="onServersPageChange($event)"
@@ -42,6 +44,7 @@
     </app-application-infrastructure-list>
 
     <app-application-infrastructure-list
+      [activeFilterChips]="databaseActiveFilterChips()"
       [appliedStatus]="appliedDatabaseStatus()"
       [columns]="databaseColumns"
       [filtersButtonAriaLabel]="databasesFiltersAriaLabel"
@@ -54,6 +57,7 @@
       [resourceName]="databaseName"
       [title]="databasesTitle"
       (filterReset)="onDatabaseFilterReset()"
+      (filterRemove)="onDatabaseFilterRemove($event)"
       (filterSearch)="onDatabaseFilterSearch()"
       (addRequested)="openDatabaseCreateDialog()"
       (pageChange)="onDatabasesPageChange($event)"

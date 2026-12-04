@@ -29,6 +29,9 @@
       />
     </app-search-filters>
   }
+
+  <app-active-filters [chips]="activeFilterChips()" (remove)="onRemoveFilter($event)" />
+
   <app-technologies-table
     [columns]="sortedSelectedColumns()"
     [first]="tableFirst()"

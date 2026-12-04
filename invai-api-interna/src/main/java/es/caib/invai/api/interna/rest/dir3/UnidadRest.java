@@ -33,4 +33,10 @@ public class UnidadRest {
 
     /** 1-based depth of this unit within the requested tree (1 = the tree's own root). */
     private Integer nivelJerarquico;
+
+    /** State code of the unit ({@code V} = valid), as DIR3CAIB returns it. */
+    private String codigoEstadoEntidad;
+
+    /** Version of the unit in DIR3CAIB. */
+    private Integer version;
 }

@@ -26,9 +26,9 @@ describe('acceptLanguageInterceptor', () => {
   });
 
   it.each([
-    '/invaiback',
-    '/invaiback/application',
-    '/invaiback/application?page=0',
+    '/invaiback/api',
+    '/invaiback/api/application',
+    '/invaiback/api/application?page=0',
     '/invaiapi/externa/api/application',
   ])('adds the Catalan locale to backend request %s', (url) => {
     const { http, httpTesting } = setup('ca');
@@ -52,6 +52,9 @@ describe('acceptLanguageInterceptor', () => {
 
   it.each([
     '/assets/help/index.json',
+    // The front is published under the same context root as the API.
+    '/invaiback/ca/assets/help/index.json',
+    '/invaiback/api-other/application',
     '/invaiback-other/application',
     '/invaiapi/interna/soffid/users',
   ])('does not add the locale to unrelated request %s', (url) => {

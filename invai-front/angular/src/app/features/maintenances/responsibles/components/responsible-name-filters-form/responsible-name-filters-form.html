@@ -13,6 +13,12 @@
   </div>
   <div class="invai-filter-field--compact">
     <p-floatlabel class="w-full">
+      <input pInputText class="w-full" type="text" formControlName="nif" [id]="idPrefix() + '-nif'" />
+      <label [for]="idPrefix() + '-nif'">{{ labels().nif }}</label>
+    </p-floatlabel>
+  </div>
+  <div class="invai-filter-field--compact">
+    <p-floatlabel class="w-full">
       <p-select
         styleClass="w-full"
         formControlName="status"
@@ -26,12 +32,6 @@
       <label [for]="idPrefix() + '-status'" [id]="idPrefix() + '-status-label'">
         {{ labels().status }}
       </label>
-    </p-floatlabel>
-  </div>
-  <div class="invai-filter-field--compact">
-    <p-floatlabel class="w-full">
-      <input pInputText class="w-full" type="text" formControlName="nif" [id]="idPrefix() + '-nif'" />
-      <label [for]="idPrefix() + '-nif'">{{ labels().nif }}</label>
     </p-floatlabel>
   </div>
 </form>

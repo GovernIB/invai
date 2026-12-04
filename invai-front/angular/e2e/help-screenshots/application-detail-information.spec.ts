@@ -58,7 +58,7 @@ const test = authenticatedTest.extend<{
     expect(application.appIntegrationId).toBeGreaterThan(0);
 
     const createCategory = async (name: string, nameEs: string, parentId: number | null = null) => {
-      const pathname = '/invaiback/documentation/category';
+      const pathname = '/invaiback/api/documentation/category';
       const category = await expectApiJsonResponse<{ id: number }>(
         await page.request.post(apiUrl(page, pathname), { data: { name, nameEs, parentId } }),
         `POST ${pathname}`,
@@ -72,10 +72,10 @@ const test = authenticatedTest.extend<{
     const subcategory = await createCategory(`Manuals ${token}`, `Manuales ${token}`, category.id);
     const [statuses, mimeTypes] = await Promise.all([
       expectApiJsonResponse<Array<{ id: number; code: string }>>(
-        await page.request.get(apiUrl(page, '/invaiback/document-status')), 'GET /document-status',
+        await page.request.get(apiUrl(page, '/invaiback/api/document-status')), 'GET /document-status',
       ),
       expectApiJsonResponse<MimeType[]>(
-        await page.request.get(apiUrl(page, '/invaiback/mime-type')), 'GET /mime-type',
+        await page.request.get(apiUrl(page, '/invaiback/api/mime-type')), 'GET /mime-type',
       ),
     ]);
     const status = statuses.find(({ code }) => code === 'ACTIVE');

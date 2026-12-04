@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 import { ApplicationWebContextInput, ApplicationWebContextOutput } from '../applications.model';
 import { ApplicationDevelopmentWebContextsService } from './application-development-web-contexts.service';
 
-const BASE_URL = '/invaiback/application/development/web-context';
+const BASE_URL = '/invaiback/api/application/development/web-context';
 const payload: ApplicationWebContextInput = {
   appDevelopmentId: 9,
   webContextId: 2,

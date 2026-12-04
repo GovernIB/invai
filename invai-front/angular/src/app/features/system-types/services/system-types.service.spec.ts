@@ -1,10 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { SoftDeleteStatus } from '@models/soft-delete-status.model';
 
 import { SystemTypesService } from './system-types.service';
 
-const SYSTEM_TYPES_URL = '/invaiback/system-type';
+const SYSTEM_TYPES_URL = '/invaiback/api/system-type';
 
 describe('SystemTypesService', () => {
   let service: SystemTypesService;
@@ -101,6 +102,57 @@ describe('SystemTypesService', () => {
     expect(secondResult).toHaveBeenCalledWith(
       expect.objectContaining({ content: [{ id: 2, name: 'Corporatiu' }] }),
     );
+  });
+
+  it('sends the filters, the status and the quick search as the back-end criteria', () => {
+    service
+      .getAll({
+        page: 0,
+        size: 10,
+        name: 'Web',
+        nameEs: 'Web ES',
+        statusId: SoftDeleteStatus.INACTIVE,
+        search: ' port ',
+      })
+      .subscribe();
+
+    const request = httpTesting.expectOne((req) => req.url === SYSTEM_TYPES_URL);
+    const params = request.request.params;
+    expect(params.get('name')).toBe('Web');
+    expect(params.get('nameEs')).toBe('Web ES');
+    expect(params.get('statusId')).toBe('2');
+    expect(params.get('search')).toBe('port');
+    expect(params.has('quickSearch')).toBe(false);
+    request.flush(page([]));
+  });
+
+  it('keeps the active and the inactive system type pages apart in the cache', () => {
+    const inactiveResult = vi.fn();
+
+    service.getAll({ page: 0, size: 10, statusId: SoftDeleteStatus.ACTIVE }).subscribe();
+    httpTesting
+      .expectOne((req) => req.url === SYSTEM_TYPES_URL && req.params.get('statusId') === '1')
+      .flush(page([{ id: 1, name: 'Web' }]));
+
+    service
+      .getAll({ page: 0, size: 10, statusId: SoftDeleteStatus.INACTIVE })
+      .subscribe(inactiveResult);
+    httpTesting
+      .expectOne((req) => req.url === SYSTEM_TYPES_URL && req.params.get('statusId') === '2')
+      .flush(page([{ id: 2, name: 'Antic' }]));
+
+    expect(inactiveResult).toHaveBeenCalledWith(
+      expect.objectContaining({ content: [{ id: 2, name: 'Antic' }] }),
+    );
+  });
+
+  it('does not cache quick searches', () => {
+    service.getAll({ page: 0, size: 10, search: 'port' }).subscribe();
+    service.getAll({ page: 0, size: 10, search: 'port' }).subscribe();
+
+    const requests = httpTesting.match((req) => req.url === SYSTEM_TYPES_URL);
+    expect(requests).toHaveLength(2);
+    requests.forEach((request) => request.flush(page([])));
   });
 
   it('retries loading system types after a failed cached request', () => {
@@ -214,6 +266,26 @@ describe('SystemTypesService', () => {
     expect(refreshedResult).toHaveBeenCalledWith(
       expect.objectContaining({ content: [{ id: 1, name: 'B' }] }),
     );
+  });
+
+  it('reactivates a system type and clears the cached pages', () => {
+    const result = vi.fn();
+    const refreshedResult = vi.fn();
+
+    service.getAll().subscribe();
+    httpTesting.expectOne(SYSTEM_TYPES_URL).flush(page([{ id: 1, name: 'A' }]));
+
+    service.reactivate(1).subscribe(result);
+    const request = httpTesting.expectOne(`${SYSTEM_TYPES_URL}/reactivate/1`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toBeNull();
+    request.flush({ id: 1, name: 'A', nameEs: 'A ES', deletedAt: null });
+
+    service.getAll().subscribe(refreshedResult);
+    httpTesting.expectOne(SYSTEM_TYPES_URL).flush(page([{ id: 1, name: 'A' }]));
+
+    expect(result).toHaveBeenCalledWith(expect.objectContaining({ id: 1, deletedAt: null }));
+    expect(refreshedResult).toHaveBeenCalledWith(expect.objectContaining({ totalElements: 1 }));
   });
 
   it('deletes a system type', () => {

@@ -31,37 +31,167 @@ import { selectOption, selectRowAction } from './support/ui';
 
 const FILTERS_BUTTON = 'Mostra o amaga els filtres';
 const GENERAL_ROUTE = '/manteniments/general';
-const UNSUPPORTED_STATUS = 'La consulta de registres inactius encara no està disponible.';
-const UNSUPPORTED_STATUS_LISTS: Array<{
+const STATUS_FILTER_LISTS: Array<{
   panelId: string;
   title: string;
   prefix: string;
   apiPath: string;
-  searchMessage: string | null;
+  quickSearchLabel: string;
+  viewDialogTitle: string;
+  restoreButton: string;
+  restoredToast: string;
+  // Each path is covered by at least one list: the read-only view or the row menu.
+  restoreFrom: 'view' | 'row';
+  // Required fields besides the names.
+  extraPayload?: (token: string) => Record<string, string>;
 }> = [
   {
     panelId: 'categories',
     title: 'Categories',
     prefix: 'categories',
-    apiPath: '/invaiback/category',
-    searchMessage: null,
+    apiPath: '/invaiback/api/category',
+    quickSearchLabel: 'Cerca ràpida de categories',
+    viewDialogTitle: 'Consultar categoria',
+    restoreButton: 'Restaura la categoria',
+    restoredToast: "La categoria s'ha restaurat correctament.",
+    restoreFrom: 'view',
   },
   {
     panelId: 'system-types',
     title: "Sistemes d'informació",
     prefix: 'system-types',
-    apiPath: '/invaiback/system-type',
-    searchMessage:
-      "La cerca i els filtres de sistemes d'informació encara no estan suportats pel backend.",
+    apiPath: '/invaiback/api/system-type',
+    quickSearchLabel: "Cerca ràpida de sistemes d'informació",
+    viewDialogTitle: "Consultar sistema d'informació",
+    restoreButton: "Restaura el sistema d'informació",
+    restoredToast: "El sistema d'informació s'ha restaurat correctament.",
+    restoreFrom: 'view',
   },
   {
     panelId: 'fields',
     title: 'Àmbits',
     prefix: 'fields',
-    apiPath: '/invaiback/field',
-    searchMessage: "La cerca i els filtres d'àmbits encara no estan suportats pel backend.",
+    apiPath: '/invaiback/api/field',
+    quickSearchLabel: "Cerca ràpida d'àmbits",
+    viewDialogTitle: 'Consultar àmbit',
+    restoreButton: "Restaura l'àmbit",
+    restoredToast: "L'àmbit s'ha restaurat correctament.",
+    restoreFrom: 'row',
+  },
+  {
+    panelId: 'commissions',
+    title: 'Comissió informàtica',
+    prefix: 'commissions',
+    apiPath: '/invaiback/api/commission',
+    quickSearchLabel: 'Cerca ràpida de comissions',
+    viewDialogTitle: 'Consultar comissió informàtica',
+    restoreButton: 'Restaura la comissió informàtica',
+    restoredToast: "La comissió informàtica s'ha restaurat correctament.",
+    restoreFrom: 'row',
+    extraPayload: (token) => ({
+      expedientNumber: `E2E-R${token}`,
+      approvalDate: '2026-07-21',
+      commissionType: 'TECNICA',
+    }),
   },
 ];
+
+interface CatalogRecord {
+  id: number;
+  name: string;
+  nameEs: string;
+  deletedAt: string | null;
+}
+
+test.describe('general catalogs restore', () => {
+  for (const list of STATUS_FILTER_LISTS) {
+    test(`${list.panelId}: an inactive record is found with the inactive filter and restored from its ${list.restoreFrom}`, async ({
+      page,
+    }, testInfo) => {
+      test.setTimeout(180_000);
+      const cleanup = new CleanupRegistry(testInfo);
+      const token = uniqueToken(testInfo);
+      const payload = {
+        name: `E2E Restaurable ${token}`,
+        nameEs: `E2E Restaurable ES ${token}`,
+        ...list.extraPayload?.(token),
+      };
+
+      try {
+        await page.goto(`${GENERAL_ROUTE}#${list.panelId}`);
+        await waitForInitialLoader(page);
+        const record = await expectApiJsonResponse<CatalogRecord>(
+          await page.request.post(apiUrl(page, list.apiPath), { data: payload }),
+          `POST ${list.apiPath}`,
+        );
+        registerSoftDeleteCleanup<CatalogRecord>({
+          page,
+          cleanup,
+          label: `${list.panelId} ${payload.name}`,
+          pathname: list.apiPath,
+          target: { id: record.id, matches: (item) => item.name === payload.name },
+        });
+        const deleteResponse = await page.request.delete(
+          apiUrl(page, `${list.apiPath}/${record.id}`),
+        );
+        expect(deleteResponse.ok(), await deleteResponse.text()).toBeTruthy();
+
+        const panel = await openMaintenancePanel(page, list.title);
+        await showFilters(panel, FILTERS_BUTTON);
+        await page.locator(`#${list.prefix}-filter-name`).fill(payload.name);
+        await selectOption(page, `${list.prefix}-filter-status`, 'Inactiu');
+        const inactivePromise = waitForApiResponse(page, 'GET', list.apiPath, (url) =>
+          hasQuery(url, { name: payload.name, statusId: INACTIVE_STATUS_ID }),
+        );
+        await panel.getByRole('button', { name: SEARCH_BUTTON }).click();
+        const inactive = await expectJsonResponse<{ content: CatalogRecord[] }>(
+          await inactivePromise,
+        );
+        expect(inactive.content.map(({ id }) => id)).toEqual([record.id]);
+
+        const restorePromise = waitForApiResponse(
+          page,
+          'PUT',
+          `${list.apiPath}/reactivate/${record.id}`,
+        );
+        // After restoring, the list goes back to the default active filter.
+        const activePromise = waitForApiResponse(
+          page,
+          'GET',
+          list.apiPath,
+          (url) => hasQuery(url, { statusId: ACTIVE_STATUS_ID }) && !url.searchParams.has('name'),
+        );
+        const row = findRow(panel, payload.name);
+        if (list.restoreFrom === 'row') {
+          await selectRowAction(page, row, 'Restaura', INACTIVE_ROW_ACTIONS_BUTTON);
+        } else {
+          await row.click();
+          const dialog = page.getByRole('dialog');
+          await expect(
+            dialog.getByRole('heading', { name: list.viewDialogTitle, exact: true }),
+          ).toBeVisible();
+          await dialog.getByRole('button', { name: list.restoreButton, exact: true }).click();
+        }
+
+        const response = await restorePromise;
+        expect(response.request().postDataJSON()).toBeNull();
+        expect(await expectJsonResponse<CatalogRecord>(response)).toMatchObject({
+          id: record.id,
+          deletedAt: null,
+        });
+        await expectToast(page, list.restoredToast);
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await expectSuccessfulResponse(await activePromise);
+        // The filters fold away after a change; the chip shows the status in force.
+        await expect(
+          panel.getByRole('button', { name: 'Treu el filtre Estat: Actiu', exact: true }),
+        ).toBeVisible();
+      } finally {
+        await cleanup.runAll();
+      }
+    });
+  }
+});
 
 test.describe('environments restore', () => {
   test('an inactive environment is found with the inactive filter and restored', async ({
@@ -109,7 +239,7 @@ test.describe('environments restore', () => {
       expect(inactive.content.map(({ id }) => id)).toEqual([environment.id]);
 
       const row = findRow(panel, payload.code);
-      await row.dblclick();
+      await row.click();
       const dialog = page.getByRole('dialog');
       await expect(
         dialog.getByRole('heading', { name: 'Consultar entorn', exact: true }),
@@ -158,7 +288,7 @@ test.describe('general maintenance filters', () => {
   }) => {
     const requests = recordApiRequests(page);
     const commissionRequests = () =>
-      requests.filter((url) => url.pathname === '/invaiback/commission');
+      requests.filter((url) => url.pathname === '/invaiback/api/commission');
     await page.goto(`${GENERAL_ROUTE}#commissions`);
     await waitForInitialLoader(page);
     const panel = await openMaintenancePanel(page, 'Comissió informàtica');
@@ -192,28 +322,27 @@ test.describe('general maintenance filters', () => {
       commissionType: 'TECNICA',
       statusId: ACTIVE_STATUS_ID,
     };
-    const filteredPromise = waitForApiResponse(page, 'GET', '/invaiback/commission', (url) =>
+    const filteredPromise = waitForApiResponse(page, 'GET', '/invaiback/api/commission', (url) =>
       hasQuery(url, filtered),
     );
     await panel.getByRole('button', { name: SEARCH_BUTTON }).click();
     const filteredUrl = new URL((await filteredPromise).url());
-    expect(filteredUrl.searchParams.has('quickSearch')).toBe(false);
+    expect(filteredUrl.searchParams.has('search')).toBe(false);
     await expect(
       panel.getByRole('button', { name: `${FILTERS_BUTTON} (4 filtres aplicats)`, exact: true }),
     ).toBeVisible();
 
-    const quickSearchPromise = waitForApiResponse(page, 'GET', '/invaiback/commission', (url) =>
-      hasQuery(url, { ...filtered, quickSearch: 'EXP-42' }),
+    const quickSearchPromise = waitForApiResponse(page, 'GET', '/invaiback/api/commission', (url) =>
+      hasQuery(url, { ...filtered, search: 'EXP-42' }),
     );
     await panel.getByRole('textbox', { name: 'Cerca ràpida de comissions' }).fill('  EXP-42 ');
     await quickSearchPromise;
   });
 
-  for (const list of UNSUPPORTED_STATUS_LISTS) {
-    test(`${list.panelId}: selecting an unsupported status informs and never requests it`, async ({
+  for (const list of STATUS_FILTER_LISTS) {
+    test(`${list.panelId}: the status and the quick search reach the back-end`, async ({
       page,
     }) => {
-      const requests = recordApiRequests(page);
       await page.goto(`${GENERAL_ROUTE}#${list.panelId}`);
       await waitForInitialLoader(page);
       const panel = await openMaintenancePanel(page, list.title);
@@ -221,38 +350,44 @@ test.describe('general maintenance filters', () => {
       await expect(page.locator(`#${list.prefix}-filter-status`)).toHaveText('Actiu');
 
       await selectOption(page, `${list.prefix}-filter-status`, 'Inactiu');
-      await expectToast(page, UNSUPPORTED_STATUS);
-      await panel.getByRole('button', { name: SEARCH_BUTTON }).click();
-      if (list.searchMessage) await expectToast(page, list.searchMessage);
-      const inactiveRequests = requests.filter(
-        (url) =>
-          url.pathname === list.apiPath &&
-          url.searchParams.get('statusId') === String(INACTIVE_STATUS_ID),
+      await expect(page.locator(`#${list.prefix}-filter-status`)).toHaveText('Inactiu');
+      const inactivePromise = waitForApiResponse(page, 'GET', list.apiPath, (url) =>
+        hasQuery(url, { statusId: INACTIVE_STATUS_ID }),
       );
-      expect(inactiveRequests.map(String)).toEqual([]);
+      await panel.getByRole('button', { name: SEARCH_BUTTON }).click();
+      const inactive = await expectJsonResponse<{ content: { deletedAt: string | null }[] }>(
+        await inactivePromise,
+      );
+      expect(inactive.content.filter(({ deletedAt }) => deletedAt === null)).toEqual([]);
+
+      const searchPromise = waitForApiResponse(page, 'GET', list.apiPath, (url) =>
+        hasQuery(url, { statusId: INACTIVE_STATUS_ID, search: 'E2E' }),
+      );
+      await panel.getByRole('textbox', { name: list.quickSearchLabel }).fill('  E2E ');
+      const searchUrl = new URL((await searchPromise).url());
+      expect(searchUrl.searchParams.has('quickSearch')).toBe(false);
+
+      // Taking the status chip out lists the active and the inactive ones.
+      const allPromise = waitForApiResponse(
+        page,
+        'GET',
+        list.apiPath,
+        (url) => !url.searchParams.has('statusId') && hasQuery(url, { search: 'E2E' }),
+      );
+      await panel
+        .getByRole('button', { name: 'Treu el filtre Estat: Inactiu', exact: true })
+        .click();
+      await expectSuccessfulResponse(await allPromise);
+      await expect(panel.getByRole('button', { name: /^Treu el filtre Estat/ })).toHaveCount(0);
     });
   }
-
-  test.fixme(
-    'categories: the status select keeps showing Actiu after the unsupported status is rejected',
-    // The form control is reset to Actiu, but PrimeNG Select still renders "Inactiu".
-    async ({ page }) => {
-      await page.goto(`${GENERAL_ROUTE}#categories`);
-      await waitForInitialLoader(page);
-      const panel = await openMaintenancePanel(page, 'Categories');
-      await showFilters(panel, FILTERS_BUTTON);
-      await selectOption(page, 'categories-filter-status', 'Inactiu');
-      await expectToast(page, UNSUPPORTED_STATUS);
-      await expect(page.locator('#categories-filter-status')).toHaveText('Actiu');
-    },
-  );
 });
 
 function recordApiRequests(page: Page): URL[] {
   const requests: URL[] = [];
   page.on('request', (request) => {
     const url = new URL(request.url());
-    if (url.pathname.startsWith('/invaiback/')) requests.push(url);
+    if (url.pathname.startsWith('/invaiback/api/')) requests.push(url);
   });
   return requests;
 }

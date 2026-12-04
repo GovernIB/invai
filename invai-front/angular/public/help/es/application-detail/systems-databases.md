@@ -26,7 +26,7 @@ En los paneles **Servidores** y **Bases de datos**:
 - **Añadir** (el botón **+**), en edición: relaciona un servidor o una base de datos.
 
 En edición, los tres puntos de cada fila abren el menú del registro, con **Consultar** y
-**Eliminar**. En consulta, la ventana **Consultar** se abre con doble clic o con <kbd>Intro</kbd> en
+**Eliminar**. En consulta, la ventana **Consultar** se abre con un clic o con <kbd>Intro</kbd> en
 la fila.
 
 #### Búsqueda y filtrado

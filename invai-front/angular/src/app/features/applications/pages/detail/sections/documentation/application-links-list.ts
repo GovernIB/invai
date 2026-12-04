@@ -56,9 +56,12 @@ import {
   APPLICATION_LINKS_TEXTS,
 } from './application-documentation.i18n';
 import { ApplicationDocumentationAction } from './application-documentation-table-action';
-import { documentationLabel } from './application-documentation.utils';
+import { documentationLabel, sortCategoryOptionsByTab } from './application-documentation.utils';
 import { ApplicationLinkDialog } from './application-link-dialog';
 import { ApplicationLinksTable } from './application-links-table';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
+import { ActiveFilterField } from '@models/active-filter.model';
+import { fnOptionsFilterFormat } from '@shared/utils/active-filters.utils';
 
 export interface ApplicationLinkFilters {
   categoryId: number | null;
@@ -72,6 +75,7 @@ const QUICK_SEARCH_DEBOUNCE_MS = 400;
   selector: 'app-application-links-list',
   standalone: true,
   imports: [
+    ActiveFiltersComponent,
     ApplicationLinkDialog,
     ApplicationLinksTable,
     ConfirmationDialogComponent,
@@ -97,6 +101,13 @@ export class ApplicationLinksList
 
   protected override readonly ALL_TABLE_COLUMNS = APPLICATION_LINKS_COLUMNS;
   protected override filtersForm = createApplicationLinkFiltersForm(this.fb);
+  protected override readonly ACTIVE_FILTER_FIELDS: ActiveFilterField<keyof ApplicationLinkFilters>[] = [
+    {
+      key: 'categoryId',
+      label: APPLICATION_LINKS_TEXTS.categoryFilter,
+      format: fnOptionsFilterFormat(() => this.categories(), 'id'),
+    },
+  ];
   protected readonly entityForm = createApplicationLinkForm(this.fb);
   protected readonly texts = APPLICATION_LINKS_TEXTS;
   protected readonly common = APPLICATION_DOCUMENTATION_TEXTS;
@@ -173,7 +184,7 @@ export class ApplicationLinksList
     this.quickSearchChanges.next(value);
   }
 
-  protected onFilterSearch(): void {
+  protected override onFilterSearch(): void {
     this.tableFirst.set(0);
     this.applyFiltersAndSearch();
   }
@@ -338,13 +349,13 @@ export class ApplicationLinksList
     });
   }
 
-  // Categories a link can be filed under, for the filter and the dialog.
+  // Categories a link can be filed under, for the filter and the dialog, in the order of the tabs.
   private loadCategories(): Observable<void> {
     this.isCategoriesLoading.set(true);
     return this.categoryCatalog.getActiveCategoryOptions().pipe(
       map((categories) => {
         this.categoriesLoaded = true;
-        this.categories.set(categories);
+        this.categories.set(sortCategoryOptionsByTab(categories));
       }),
       catchError(() => {
         this.showError(this.texts.categoriesLoadError);

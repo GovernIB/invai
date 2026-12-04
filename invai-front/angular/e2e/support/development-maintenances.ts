@@ -10,9 +10,9 @@ import {
 } from './systems';
 
 export const DEVELOPMENT_MAINTENANCE_API = {
-  roles: '/invaiback/role',
-  layers: '/invaiback/layer',
-  technologies: '/invaiback/technology',
+  roles: '/invaiback/api/role',
+  layers: '/invaiback/api/layer',
+  technologies: '/invaiback/api/technology',
 } as const;
 
 export interface DevelopmentRoleRecord {

@@ -1,0 +1,112 @@
+<app-section-container [header]="title()">
+  @if (unit(); as unit) {
+    <div class="administrative-unit-detail__summary">
+      <section
+        class="administrative-unit-detail__section"
+        aria-labelledby="administrative-unit-basic-data"
+      >
+        <h2 id="administrative-unit-basic-data">{{ texts.basicData }}</h2>
+        <dl class="administrative-unit-detail__fields">
+          <dt>{{ texts.code }}</dt>
+          <dd>
+            <ng-container
+              [ngTemplateOutlet]="codeWithVersion"
+              [ngTemplateOutletContext]="{ $implicit: unit }"
+            />
+          </dd>
+          <dt>{{ texts.name }}</dt>
+          <dd>{{ unit.name }}</dd>
+          <dt>{{ texts.state }}</dt>
+          <dd>
+            @if (unit.state; as state) {
+              <app-status-tag [active]="state.code === validState" [label]="state.name" />
+            } @else {
+              {{ texts.none }}
+            }
+          </dd>
+        </dl>
+      </section>
+
+      <section
+        class="administrative-unit-detail__section"
+        aria-labelledby="administrative-unit-hierarchy"
+      >
+        <div class="administrative-unit-detail__section-header">
+          <h2 id="administrative-unit-hierarchy">{{ texts.hierarchy }}</h2>
+          <p-button
+            type="button"
+            [icon]="icons.ARROW_LEFT"
+            [label]="texts.tree"
+            [text]="true"
+            (onClick)="openTree()"
+          />
+        </div>
+        <dl class="administrative-unit-detail__fields">
+          <dt>{{ texts.level }}</dt>
+          <dd>{{ unit.level ?? texts.none }}</dd>
+          <dt>{{ texts.department }}</dt>
+          <dd>
+            <ng-container
+              [ngTemplateOutlet]="unitReference"
+              [ngTemplateOutletContext]="{ $implicit: department() }"
+            />
+          </dd>
+          <dt>{{ texts.parent }}</dt>
+          <dd>
+            <ng-container
+              [ngTemplateOutlet]="unitReference"
+              [ngTemplateOutletContext]="{ $implicit: parent() }"
+            />
+          </dd>
+        </dl>
+      </section>
+    </div>
+
+    <!-- Rebuilt for another unit, so its filters and pages start again. -->
+    @for (current of [resolved()]; track current.code) {
+      <app-administrative-unit-applications
+        class="administrative-unit-detail__applications"
+        [title]="texts.applications"
+        [unitCode]="current.code"
+        [initialPage]="current.applications"
+        [initialLoadFailed]="current.applicationsLoadFailed"
+        [options]="current.options"
+        [infrastructureOptions]="current.infrastructureOptions"
+      />
+    }
+  } @else {
+    <p class="administrative-unit-detail__notice" role="alert">
+      <i aria-hidden="true" [class]="icons.EXCLAMATION_CIRCLE"></i>
+      <span>{{ texts.loadError }}</span>
+    </p>
+    <div>
+      <p-button
+        type="button"
+        [icon]="icons.ARROW_LEFT"
+        [label]="texts.tree"
+        [text]="true"
+        (onClick)="openTree()"
+      />
+    </div>
+  }
+</app-section-container>
+
+<ng-template #codeWithVersion let-unit>
+  {{ unit.code }}
+  @if (unit.version != null) {
+    <span class="administrative-unit-detail__version" aria-hidden="true">v{{ unit.version }}</span>
+    <span class="sr-only">{{ versionLabel(unit.version) }}</span>
+  }
+</ng-template>
+
+<ng-template #unitReference let-reference>
+  @if (reference) {
+    <ng-container
+      [ngTemplateOutlet]="codeWithVersion"
+      [ngTemplateOutletContext]="{ $implicit: reference }"
+    />
+    - {{ reference.name }}
+  } @else {
+    {{ texts.none }}
+  }
+</ng-template>

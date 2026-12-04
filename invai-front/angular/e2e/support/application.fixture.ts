@@ -7,7 +7,7 @@ import { apiUrl, expectApiJsonResponse, expectJsonResponse, waitForApiResponse }
 import { selectFirstOption } from './ui';
 import { expect, test as authenticatedTest } from './auth.fixture';
 
-const APPLICATION_API_PATH = '/invaiback/application';
+const APPLICATION_API_PATH = '/invaiback/api/application';
 const ACTIVE_STATUS_ID = 1;
 
 interface ApplicationOutput {

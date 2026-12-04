@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class Dir3CaibClientTest {
 
     private static final String EXPECTED_TREE_URI =
-            "https://dir3caib.example.local/rest/unidades/obtenerArbolUnidades?codigo=A04003003&denominacionCooficial=true";
+            "https://dir3caib.example.local/rest/unidades/obtenerArbolUnidades?codigo=A04003003&denominacionCooficial=true&fechaActualizacion=1900-01-01&fechaSincronizacion=1900-01-01";
 
     private Dir3CaibClient buildClient(ExchangeFunction exchangeFunction) {
         WebClient webClient = WebClient.builder()

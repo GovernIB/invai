@@ -45,7 +45,7 @@
       <tr
         class="invai-table-consultable-row"
         tabindex="0"
-        (dblclick)="onRowActivate($event, ExternalSystemTableAction.View, rowData)"
+        (click)="onRowActivate($event, ExternalSystemTableAction.View, rowData)"
         (keydown.enter)="onRowActivate($event, ExternalSystemTableAction.View, rowData)"
       >
         @for (column of columns; track column.key) {

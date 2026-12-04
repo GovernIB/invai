@@ -25,7 +25,7 @@ interface TechnicalAnchors {
 
 // Read current reference data instead of fixing database identifiers in screenshots.
 async function catalog(page: Page, resource: string, name?: string): Promise<CatalogItem> {
-  const pathname = `/invaiback/${resource}`;
+  const pathname = `/invaiback/api/${resource}`;
   const body = await expectApiJsonResponse<CatalogItem[] | { content: CatalogItem[] }>(
     await page.request.get(apiUrl(page, pathname), {
       params: { page: 0, size: 100, statusId: 1 },
@@ -134,7 +134,7 @@ test('the detail of an application: Desenvolupament, Accessibilitat and Segureta
       version: '1.0',
       architecture: '64 bits',
     });
-    await createResource(page, cleanup, '/invaiback/application/development/web-context', {
+    await createResource(page, cleanup, '/invaiback/api/application/development/web-context', {
       appDevelopmentId: anchors.appDevelopmentId,
       webContextId: webContext.id,
       fieldId: field.id,
@@ -143,7 +143,7 @@ test('the detail of an application: Desenvolupament, Accessibilitat and Segureta
     });
 
     const inaccessibleContent = text('Vídeos sense subtítols.', 'Vídeos sin subtítulos.');
-    await update(page, '/invaiback/application/accessibility', anchors.appAccessibilityId, {
+    await update(page, '/invaiback/api/application/accessibility', anchors.appAccessibilityId, {
       applicationId: application.id,
       complianceId: compliance.id,
       classificationSegmentId: segment.id,

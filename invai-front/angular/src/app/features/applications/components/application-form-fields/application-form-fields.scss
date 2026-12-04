@@ -49,8 +49,9 @@
   gap: 1.25rem 1rem;
 }
 
+// red-600 keeps the 4.5:1 contrast small text needs on the white form (#ef4444, red-500, is 3.8:1).
 .application-form-fields__error {
-  color: var(--p-red-500, #ef4444);
+  color: var(--p-red-600, #dc2626);
 }
 
 @media (min-width: 992px) {

@@ -84,6 +84,11 @@ import {
   DATABASES_UPDATE_SUCCESS_DETAIL,
   DATABASES_UPDATE_SUCCESS_TITLE,
 } from './databases-list.i18n';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
+import { ActiveFilterField } from '@models/active-filter.model';
+import { ActiveFiltersState } from '@shared/classes/active-filters-state';
+import { fnOptionsFilterFormat, fnSoftDeleteStatusFilterField } from '@shared/utils/active-filters.utils';
+import { DatabaseFiltersFormControls } from '../../forms/database-filters-form.factory';
 
 const DEFAULT_PAGE_SIZE = 10;
 const QUICK_SEARCH_DEBOUNCE_MS = 400;
@@ -92,6 +97,7 @@ const QUICK_SEARCH_DEBOUNCE_MS = 400;
   standalone: true,
   selector: 'app-databases-list',
   imports: [
+    ActiveFiltersComponent,
     ConfirmationDialogComponent,
     DatabaseFiltersForm,
     DatabaseMaintenanceDialog,
@@ -163,9 +169,32 @@ export class DatabasesList implements OnInit {
   };
   private appliedFilters = this.filtersForm.getRawValue();
   private appliedStatusFilter = this.appliedFilters.status;
+  private readonly ACTIVE_FILTER_FIELDS: ActiveFilterField<keyof DatabaseFiltersFormControls>[] = [
+    {
+      key: 'serverId',
+      label: this.filterLabels.server,
+      format: fnOptionsFilterFormat(() => this.serverOptions(), 'id'),
+    },
+    { key: 'service', label: this.filterLabels.service },
+    {
+      key: 'databaseTypeId',
+      label: this.filterLabels.databaseType,
+      format: fnOptionsFilterFormat(
+        () => this.databaseTypeOptions().map(({ id, name }) => ({ id, label: name })),
+        'id',
+      ),
+    },
+    fnSoftDeleteStatusFilterField(this.filterLabels.status),
+  ];
+  private readonly activeFilters = new ActiveFiltersState(
+    () => this.ACTIVE_FILTER_FIELDS,
+    this.locale,
+  );
+  protected readonly activeFilterChips = this.activeFilters.chips;
   private readonly quickSearchChanges = new Subject<string>();
 
   ngOnInit(): void {
+    this.activeFilters.apply(this.appliedFilters);
     this.selectedColumns.set([...this.columns]);
     this.synchronizeStatusColumnSelection(true);
     this.observeQuickSearch();
@@ -180,10 +209,16 @@ export class DatabasesList implements OnInit {
 
   protected onFilterSearch(): void {
     this.appliedFilters = this.filtersForm.getRawValue();
+    this.activeFilters.apply(this.appliedFilters);
     this.synchronizeStatusColumnSelection();
     this.selectedFilters.set(fnCountSelectedFilters(this.filtersForm));
     this.resetPage();
     this.refresh();
+  }
+
+  /** Takes a filter out with its chip: clears its field and searches again. */
+  protected onRemoveFilter(key: string): void {
+    if (this.activeFilters.clear(this.filtersForm, key)) this.onFilterSearch();
   }
 
   protected onPageChange(event: TableLazyLoadEvent): void {
@@ -195,6 +230,7 @@ export class DatabasesList implements OnInit {
   protected reset(): void {
     this.filtersForm.reset();
     this.appliedFilters = this.filtersForm.getRawValue();
+    this.activeFilters.apply(this.appliedFilters);
     this.synchronizeStatusColumnSelection(true);
     this.quickSearchTerm = '';
     this.selectedFilters.set(1);
@@ -571,6 +607,7 @@ export class DatabasesList implements OnInit {
   private resetAfterMutation(): void {
     this.filtersForm.reset();
     this.appliedFilters = this.filtersForm.getRawValue();
+    this.activeFilters.apply(this.appliedFilters);
     this.synchronizeStatusColumnSelection(true);
     this.quickSearchTerm = '';
     this.selectedFilters.set(1);

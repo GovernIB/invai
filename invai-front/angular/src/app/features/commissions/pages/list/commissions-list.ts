@@ -11,12 +11,14 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { ConfirmationDialogComponent } from '@components/confirmation-dialog/confirmation-dialog.component';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
 import { SearchFiltersComponent } from '@components/search-filters/search-filters.component';
 import { SectionActionsComponent } from '@components/section-actions/section-actions.component';
 import { isStructuredBadRequest } from '@core/models/api-error.model';
 import { ActionParams } from '@models/table.model';
+import { ActiveFilterField } from '@models/active-filter.model';
 import { SearchComponentBase } from '@shared/classes/search-component-base';
-import { showRestorePending } from '@shared/utils/soft-delete-actions.utils';
+import { fnOptionsFilterFormat, fnSoftDeleteStatusFilterField } from '@shared/utils/active-filters.utils';
 import { TableLazyLoadEvent } from 'primeng/table';
 import {
   catchError,
@@ -30,7 +32,7 @@ import {
   tap,
 } from 'rxjs';
 
-import { COMMISSIONS_TABLE_COLUMNS } from '../../commissions.constants';
+import { COMMISSION_TYPE_OPTIONS, COMMISSIONS_TABLE_COLUMNS } from '../../commissions.constants';
 import {
   Commission,
   CommissionFilters,
@@ -80,6 +82,9 @@ import {
   COMMISSION_DELETE_SUCCESS_DETAIL,
   COMMISSION_DELETE_SUCCESS_TITLE,
   COMMISSION_LOAD_ERROR_DETAIL,
+  COMMISSION_RESTORE_ERROR_DETAIL,
+  COMMISSION_RESTORE_SUCCESS_DETAIL,
+  COMMISSION_RESTORE_SUCCESS_TITLE,
   COMMISSION_SAVE_ERROR_DETAIL,
   COMMISSION_UPDATE_SUCCESS_DETAIL,
   COMMISSION_UPDATE_SUCCESS_TITLE,
@@ -96,6 +101,7 @@ const QUICK_SEARCH_DEBOUNCE_MS = 400;
   standalone: true,
   selector: 'app-commissions-list',
   imports: [
+    ActiveFiltersComponent,
     CommissionDialog,
     CommissionFiltersForm,
     CommissionsTable,
@@ -122,6 +128,21 @@ export class CommissionsList
     status: $localize`Estat`,
     invalidDateRange: COMMISSIONS_FILTER_INVALID_DATE_RANGE,
   };
+  protected override readonly ACTIVE_FILTER_FIELDS: ActiveFilterField<
+    keyof CommissionFilters
+  >[] = [
+    { key: 'name', label: this.filterLabels.name },
+    { key: 'nameEs', label: this.filterLabels.nameEs },
+    { key: 'expedientNumber', label: this.filterLabels.expedientNumber },
+    { key: 'approvalDateFrom', label: this.filterLabels.approvalDateFrom },
+    { key: 'approvalDateTo', label: this.filterLabels.approvalDateTo },
+    {
+      key: 'commissionType',
+      label: this.filterLabels.commissionType,
+      format: fnOptionsFilterFormat(() => COMMISSION_TYPE_OPTIONS),
+    },
+    fnSoftDeleteStatusFilterField(this.filterLabels.status),
+  ];
   protected readonly quickSearchPlaceholder = COMMISSIONS_QUICK_SEARCH_PLACEHOLDER;
   protected readonly quickSearchAriaLabel = COMMISSIONS_QUICK_SEARCH_ARIA_LABEL;
   protected readonly addAriaLabel = COMMISSIONS_ADD_ARIA_LABEL;
@@ -214,7 +235,7 @@ export class CommissionsList
     this.quickSearchChanges.next(value);
   }
 
-  protected onFilterSearch(): void {
+  protected override onFilterSearch(): void {
     if (this.filtersForm.invalid) {
       this.filtersForm.markAllAsTouched();
       return;
@@ -260,7 +281,7 @@ export class CommissionsList
         this.isDeleteDialogVisible.set(true);
         break;
       case CommissionTableAction.Restore:
-        this.restoreSelectedEntity();
+        this.restoreSelectedEntity(event.params);
         break;
     }
   }
@@ -304,8 +325,34 @@ export class CommissionsList
     this.isDeleteDialogVisible.set(true);
   }
 
-  protected restoreSelectedEntity(): void {
-    showRestorePending(this.messageService);
+  protected restoreSelectedEntity(commission: Commission | null = this.selectedEntity()): void {
+    if (!commission || this.hasMutationInProgress()) return;
+
+    this.isSaving.set(true);
+    this.commissionsService
+      .reactivate(commission.id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isSaving.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          this.isDialogVisible.set(false);
+          this.selectedEntityId.set(null);
+          this.selectedEntity.set(null);
+          this.selectedEntityCanRestore.set(false);
+          this.messageService.add({
+            severity: 'success',
+            summary: COMMISSION_RESTORE_SUCCESS_TITLE,
+            detail: COMMISSION_RESTORE_SUCCESS_DETAIL,
+          });
+          this.resetAfterMutation();
+        },
+        error: (error: unknown) => {
+          if (isStructuredBadRequest(error)) return;
+          this.showError(COMMISSION_RESTORE_ERROR_DETAIL);
+        },
+      });
   }
 
   protected submitEntity(): void {
@@ -542,7 +589,7 @@ export class CommissionsList
     const size = event?.rows ?? DEFAULT_PAGE_SIZE;
     const sortField = Array.isArray(event?.sortField) ? event.sortField[0] : event?.sortField;
     const sortDirection = event?.sortOrder === -1 ? 'desc' : event?.sortOrder === 1 ? 'asc' : null;
-    const quickSearch = this.quickSearchTerm.trim();
+    const search = this.quickSearchTerm.trim();
 
     return {
       page: Math.floor(first / size),
@@ -555,7 +602,7 @@ export class CommissionsList
       approvalDateTo: filters.approvalDateTo || undefined,
       commissionType: filters.commissionType ?? undefined,
       statusId: filters.status ?? undefined,
-      quickSearch: quickSearch || undefined,
+      search: search || undefined,
     };
   }
 }

@@ -12,7 +12,7 @@ import {
 } from '../systems.model';
 import { ServersService } from './servers.service';
 
-const URL = '/invaiback/server';
+const URL = '/invaiback/api/server';
 const SERVER: InfrastructureServer = {
   id: 1,
   name: 'app01.caib.es',

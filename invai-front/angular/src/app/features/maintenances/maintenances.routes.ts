@@ -7,7 +7,13 @@ import {
   environmentsListResolver,
 } from '@features/environments/pages/list/environments-list.resolver';
 import { SYSTEMS_ROUTES_LABELS, SYSTEMS_ROUTES_LOC } from '@features/systems/systems.routes.i18n';
+import {
+  ADMINISTRATIVE_UNITS_LIST_ROUTE,
+  ADMINISTRATIVE_UNITS_PAGE_ROUTES,
+} from '@features/administrative-units/administrative-units.routes';
+import { OAuthService } from '@core/services/auth.service';
 
+import { maintenanceTabsFor } from './maintenance-tabs.permissions';
 import { MAINTENANCES_ROUTES_LABELS, MAINTENANCES_ROUTES_LOC } from './maintenances.routes.i18n';
 import {
   CATEGORIES_LIST_RESOLVE_KEY,
@@ -74,10 +80,12 @@ export const MAINTENANCES_ROUTES: Routes = [
       import('./pages/maintenances-shell/maintenances-shell').then((m) => m.MaintenancesShell),
     children: [
       {
+        // The first tab the user can open: the organizational units for INV_SUPER, else General.
         path: '',
-        redirectTo: MAINTENANCES_ROUTES_LOC.GENERAL,
+        redirectTo: () => maintenanceTabsFor(inject(OAuthService).permissions())[0].path,
         pathMatch: 'full',
       },
+      ADMINISTRATIVE_UNITS_LIST_ROUTE,
       {
         path: MAINTENANCES_ROUTES_LOC.GENERAL,
         loadComponent: () =>
@@ -217,6 +225,7 @@ export const MAINTENANCES_ROUTES: Routes = [
       legacyEnvironmentRoute(MAINTENANCES_ROUTES_LOC.ENVIRONMENTS),
     ],
   },
+  ...ADMINISTRATIVE_UNITS_PAGE_ROUTES,
   // The detail of a document category is a page of its own, outside the maintenance tabs; the
   // router reaches it once no tab matches the URL.
   {

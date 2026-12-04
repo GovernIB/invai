@@ -77,8 +77,8 @@ export async function setApplicationUnit(
 
 export async function responsibleTypes(page: Page): Promise<ResponsibleType[]> {
   return expectApiJsonResponse<ResponsibleType[]>(
-    await page.request.get(apiUrl(page, '/invaiback/responsible-type')),
-    'GET /invaiback/responsible-type',
+    await page.request.get(apiUrl(page, '/invaiback/api/responsible-type')),
+    'GET /invaiback/api/responsible-type',
   );
 }
 
@@ -95,10 +95,10 @@ export async function activeCatalogItem(page: Page, pathname: string): Promise<N
 
 export async function authorizationTypes(page: Page): Promise<NamedRecord[]> {
   const body = await expectApiJsonResponse<{ content: NamedRecord[] }>(
-    await page.request.get(apiUrl(page, '/invaiback/authorization-type'), {
+    await page.request.get(apiUrl(page, '/invaiback/api/authorization-type'), {
       params: { page: 0, size: 100, statusId: ACTIVE_STATUS_ID },
     }),
-    'GET /invaiback/authorization-type',
+    'GET /invaiback/api/authorization-type',
   );
   return body.content;
 }
@@ -113,7 +113,7 @@ export async function createExternalPerson(
 ): Promise<PersonRecord> {
   const token = uniqueToken(testInfo);
   const person = await expectApiJsonResponse<PersonRecord>(
-    await page.request.post(apiUrl(page, '/invaiback/person'), {
+    await page.request.post(apiUrl(page, '/invaiback/api/person'), {
       data: {
         companyId: company.id,
         firstName,
@@ -122,13 +122,13 @@ export async function createExternalPerson(
         personalCaib: false,
       },
     }),
-    'POST /invaiback/person',
+    'POST /invaiback/api/person',
   );
   registerSoftDeleteCleanup<PersonRecord>({
     page,
     cleanup,
     label: `person ${person.lastName}`,
-    pathname: '/invaiback/person',
+    pathname: '/invaiback/api/person',
     target: { id: person.id, matches: (item) => item.id === person.id },
   });
   return person;
@@ -163,7 +163,7 @@ export async function assignResponsible(
   }: { jobTitle?: string | null; observation?: string | null; dir3Matches?: boolean } = {},
 ): Promise<AssignmentRecord> {
   return expectApiJsonResponse<AssignmentRecord>(
-    await page.request.post(apiUrl(page, '/invaiback/application/responsible'), {
+    await page.request.post(apiUrl(page, '/invaiback/api/application/responsible'), {
       data: {
         appResponsibleAuthorizedId: application.appResponsibleAuthorizedId,
         ...personFields(person, dir3Matches),
@@ -172,7 +172,7 @@ export async function assignResponsible(
         observation,
       },
     }),
-    `POST /invaiback/application/responsible ${type.name}`,
+    `POST /invaiback/api/application/responsible ${type.name}`,
   );
 }
 
@@ -187,7 +187,7 @@ export async function assignAuthorized(
   }: { observation?: string | null; dir3Matches?: boolean } = {},
 ): Promise<AssignmentRecord> {
   return expectApiJsonResponse<AssignmentRecord>(
-    await page.request.post(apiUrl(page, '/invaiback/application/authorized'), {
+    await page.request.post(apiUrl(page, '/invaiback/api/application/authorized'), {
       data: {
         appResponsibleAuthorizedId: application.appResponsibleAuthorizedId,
         ...personFields(person, dir3Matches),
@@ -195,7 +195,7 @@ export async function assignAuthorized(
         observation,
       },
     }),
-    'POST /invaiback/application/authorized',
+    'POST /invaiback/api/application/authorized',
   );
 }
 
@@ -204,7 +204,7 @@ export async function validateManually(
   assignment: AssignmentRecord,
   reason: string,
 ): Promise<void> {
-  const path = `/invaiback/application/dir3-validation/manual-validate/${assignment.dir3Validation!.id}`;
+  const path = `/invaiback/api/application/dir3-validation/manual-validate/${assignment.dir3Validation!.id}`;
   await expectApiJsonResponse(
     await page.request.put(apiUrl(page, path), { data: { reason } }),
     `PUT ${path}`,

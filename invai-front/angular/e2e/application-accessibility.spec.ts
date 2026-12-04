@@ -4,7 +4,7 @@ import { type DisposableApplication, expect, test } from './support/application.
 import { apiUrl, expectApiJsonResponse, failApiRequest } from './support/http';
 import { selectOption } from './support/ui';
 
-const ACCESSIBILITY_API = '/invaiback/application/accessibility';
+const ACCESSIBILITY_API = '/invaiback/api/application/accessibility';
 const PUBLIC_URL = 'https://www.caib.es/invai';
 
 const SECTION = 'Accessibilitat';
@@ -36,10 +36,10 @@ interface AccessibilityTab {
 
 async function catalogIds(page: Page, catalog: Catalog): Promise<Record<string, number>> {
   const body = await expectApiJsonResponse<{ content: Array<{ id: number; name: string }> }>(
-    await page.request.get(apiUrl(page, `/invaiback/${catalog}`), {
+    await page.request.get(apiUrl(page, `/invaiback/api/${catalog}`), {
       params: { page: 0, size: 100, statusId: 1 },
     }),
-    `GET /invaiback/${catalog}`,
+    `GET /invaiback/api/${catalog}`,
   );
   return Object.fromEntries(body.content.map(({ id, name }) => [name, id]));
 }
@@ -94,7 +94,7 @@ async function openAccessibilityTab(
       tab.reads.push(catalog);
       tab.catalogParams.push(url.searchParams);
     } else if (url.pathname.startsWith(ACCESSIBILITY_API)) {
-      const path = url.pathname.replace('/invaiback/', '');
+      const path = url.pathname.replace('/invaiback/api/', '');
       if (request.method() === 'GET') tab.reads.push(path);
       else tab.writes.push({ method: request.method(), path, body: request.postDataJSON() });
     }
@@ -104,7 +104,7 @@ async function openAccessibilityTab(
   return tab;
 }
 
-const recordRead = (tab: AccessibilityTab) => tab.recordPath.replace('/invaiback/', '');
+const recordRead = (tab: AccessibilityTab) => tab.recordPath.replace('/invaiback/api/', '');
 
 const section = (page: Page) => page.locator('app-application-accessibility-section');
 const value = (page: Page, label: string) => section(page).getByLabel(label, { exact: true });
@@ -427,7 +427,7 @@ for (const problem of CATALOG_PROBLEMS) {
   }) => {
     const tab = await openAccessibilityTab(page, disposableApplication, {
       before: async () => {
-        await failApiRequest(page, 'GET', '/invaiback/classification-segment', {
+        await failApiRequest(page, 'GET', '/invaiback/api/classification-segment', {
           status: problem.status,
           json: { message: 'Catalog test failure' },
         });
@@ -458,7 +458,7 @@ test('keeps the tab read-only for an inactive application', async ({
   await openAccessibilityTab(page, disposableApplication, {
     before: async () => {
       const deactivated = await page.request.delete(
-        apiUrl(page, `/invaiback/application/${disposableApplication.id}`),
+        apiUrl(page, `/invaiback/api/application/${disposableApplication.id}`),
       );
       expect(deactivated.ok(), await deactivated.text()).toBeTruthy();
     },

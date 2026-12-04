@@ -19,4 +19,9 @@ export interface FieldFilters {
   status: SoftDeleteStatus | null;
 }
 
-export type FieldPageParams = PageParams;
+export interface FieldPageParams extends PageParams {
+  name?: string;
+  nameEs?: string;
+  statusId?: SoftDeleteStatus;
+  search?: string;
+}

@@ -1,0 +1,120 @@
+<app-section-container [header]="texts.title">
+  <app-section-actions
+    appearance="on-primary"
+    [hideAddButton]="true"
+    [hideCollapseButton]="true"
+    [hideColumnsButton]="true"
+    [hideExportButton]="true"
+    [hideQuickSearch]="true"
+    right-top
+  >
+    <p-button
+      before-search
+      type="button"
+      [icon]="icons.SYNC"
+      [label]="isSynchronizing() ? texts.synchronizing : texts.synchronize"
+      [loading]="isSynchronizing()"
+      [loadingIcon]="icons.SYNC"
+      [disabled]="isSynchronizing()"
+      styleClass="section-actions__text-button"
+      (onClick)="synchronize()"
+    />
+  </app-section-actions>
+  <span class="sr-only" role="status">{{ isSynchronizing() ? texts.progress : '' }}</span>
+
+  <section
+    class="administrative-units-sync__part"
+    aria-labelledby="administrative-units-sync-last-title"
+  >
+    <h2 id="administrative-units-sync-last-title">{{ texts.lastSync }}</h2>
+    @if (lastSync(); as sync) {
+      <dl class="administrative-units-sync__fields">
+        <dt>{{ texts.startedAt }}</dt>
+        <dd>{{ sync.startedAt | date: dateTimeFormat }}</dd>
+        @if (sync.finishedAt) {
+          <dt>{{ texts.finishedAt }}</dt>
+          <dd>{{ sync.finishedAt | date: dateTimeFormat }}</dd>
+        }
+        <dt>{{ texts.result }}</dt>
+        <dd>
+          <app-status-tag [active]="sync.result === okResult" [label]="resultLabel()" />
+        </dd>
+        @if (sync.result === koResult && sync.failureReason) {
+          <dt>{{ texts.failureReason }}</dt>
+          <dd>{{ sync.failureReason }}</dd>
+        }
+        @if (sync.result === okResult) {
+          <dt>{{ texts.added }}</dt>
+          <dd>{{ sync.addedCount ?? 0 }}</dd>
+          <dt>{{ texts.modified }}</dt>
+          <dd>{{ sync.modifiedCount ?? 0 }}</dd>
+          <dt>{{ texts.removed }}</dt>
+          <dd>{{ sync.removedCount ?? 0 }}</dd>
+        }
+        <dt>{{ texts.type }}</dt>
+        <dd>{{ typeLabel() }}</dd>
+        @if (sync.executedBy) {
+          <dt>{{ texts.executedBy }}</dt>
+          <dd>{{ sync.executedBy }}</dd>
+        }
+      </dl>
+      @if (sync.result === okResult && !showsDifferences()) {
+        <p class="administrative-units-sync__text">{{ texts.noChanges }}</p>
+      }
+    } @else if (lastLoadFailed()) {
+      <p class="administrative-units-sync__notice">
+        <i aria-hidden="true" [class]="icons.EXCLAMATION_CIRCLE"></i>
+        <span>{{ texts.lastLoadError }}</span>
+      </p>
+    } @else {
+      <p class="administrative-units-sync__text">{{ texts.noSync }}</p>
+    }
+  </section>
+
+  @if (showsDifferences()) {
+    <section
+      class="administrative-units-sync__part"
+      aria-labelledby="administrative-units-sync-differences-title"
+    >
+      <div class="administrative-units-sync__header">
+        <h2 id="administrative-units-sync-differences-title">{{ texts.differences }}</h2>
+        <app-section-actions
+          [(isFiltersCollapsed)]="isFiltersCollapsed"
+          [filtersButtonAriaLabel]="texts.differencesFilters"
+          [filtersSelected]="selectedFilters()"
+          [hideAddButton]="true"
+          [hideColumnsButton]="true"
+          [hideExportButton]="true"
+          [hideQuickSearch]="true"
+        />
+      </div>
+
+      @if (!isFiltersCollapsed()) {
+        <app-search-filters
+          [headingLevel]="3"
+          [hideMoreFiltersButton]="true"
+          [isDisable]="isLoading()"
+          [isLoading]="isLoading()"
+          (onReset)="reset()"
+          (onSearch)="onFilterSearch()"
+        >
+          <app-administrative-unit-sync-difference-filters-form
+            [form]="filtersForm"
+            [labels]="filterLabels"
+          />
+        </app-search-filters>
+      }
+
+      <app-active-filters [chips]="activeFilterChips()" (remove)="onRemoveFilter($event)" />
+
+      <app-administrative-unit-sync-differences-table
+        [columns]="sortedSelectedColumns()"
+        [first]="tableFirst()"
+        [isInitialLoading]="isInitialTableLoading()"
+        [isLoading]="isLoading()"
+        [itemsList]="itemsList()"
+        (onPageChange)="onPageChange($event)"
+      />
+    </section>
+  }
+</app-section-container>

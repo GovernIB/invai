@@ -81,7 +81,7 @@ class ConfigControllerTest {
         assertInstanceOf(Map.class, response.getBody());
         @SuppressWarnings("unchecked")
         Map<String, String> body = (Map<String, String>) response.getBody();
-        assertEquals("https://invai.example.com/api/auth/login", body.get("url"));
+        assertEquals("https://invai.example.com/auth/login", body.get("url"));
     }
 
     @Test

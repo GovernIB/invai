@@ -10,7 +10,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.context.annotation.PropertySource;
-import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * Main application entry point and configuration bootstrap configuration for the INVAI
@@ -24,7 +23,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * @since 1.0.5
  */
 @SpringBootApplication
-@EnableScheduling
 @PropertySource("file:${es.caib.invai.system.properties}")
 @OpenAPIDefinition(
 		info = @Info(

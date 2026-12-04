@@ -21,7 +21,20 @@
       (onAdd)="openCreateDialog()"
       (onEmail)="openEmailDialog()"
       (onQuickSearchChange)="onQuickSearchChange($event)"
-    />
+    >
+      <!-- Its name, not aria-pressed nor aria-expanded, tells what pressing it does next. -->
+      <p-button
+        before-buttons
+        styleClass="invai-table-toolbar-button"
+        tooltipPosition="top"
+        [ariaLabel]="toggleAllGroupsLabel()"
+        [disabled]="!hasGroups()"
+        [icon]="allGroupsExpanded() ? icons.ANGLE_DOUBLE_UP : icons.ANGLE_DOUBLE_DOWN"
+        [outlined]="true"
+        [pTooltip]="toggleAllGroupsLabel()"
+        (onClick)="toggleAllGroups()"
+      />
+    </app-section-actions>
   </div>
 
   @if (!isFiltersCollapsed()) {
@@ -125,14 +138,17 @@
     </app-search-filters>
   }
 
+  <app-active-filters [chips]="activeFilterChips()" (remove)="onRemoveFilter($event)" />
+
   <app-application-attachments-table
+    [(expandedGroups)]="expandedGroups"
     [canManage]="canManage()"
     [columns]="sortedSelectedColumns()"
-    [first]="tableFirst()"
     [isInitialLoading]="isInitialTableLoading()"
     [isLoading]="isLoading()"
     [itemsList]="itemsList()"
-    (onPageChange)="onPageChange($event)"
+    [mimeTypes]="mimeTypes()"
+    (onPageChange)="onSortChange($event)"
     (onSelectAction)="onTableAction($event)"
   />
 </section>

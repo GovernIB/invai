@@ -19,6 +19,8 @@ import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { map } from 'rxjs';
+import { MAINTENANCE_TABS } from '@features/maintenances/maintenances.constants';
+import { PrimeIcons } from 'primeng/api';
 
 import {
   APPLICATIONS_ROUTES_LABELS,
@@ -53,6 +55,11 @@ import {
   APPLICATION_DETAIL_RESOLVE_KEY,
   ApplicationDetailResolvedData,
 } from './application-detail.resolver';
+
+// Each tab shows the icon of its area in the maintenances; Dades has no maintenance of its own.
+function maintenanceIcon(id: string): string {
+  return MAINTENANCE_TABS.find((tab) => tab.id === id)?.icon ?? '';
+}
 
 @Component({
   standalone: true,
@@ -109,24 +116,28 @@ export class ApplicationDetail implements OnDestroy {
     {
       label: APPLICATION_DETAIL_TABS.general,
       route: 'general' as const,
+      icon: maintenanceIcon('maintenance-general'),
       incompleteMessage: '',
       warning: false,
     },
     {
       label: APPLICATION_DETAIL_TABS.responsible,
       route: 'responsible' as const,
+      icon: maintenanceIcon('maintenance-responsibles'),
       incompleteMessage: this.responsibleIncompleteMessage(),
       warning: false,
     },
     {
       label: APPLICATION_DETAIL_TABS.systemsDatabases,
       route: 'systems-databases' as const,
+      icon: maintenanceIcon('maintenance-systems'),
       incompleteMessage: this.systemsDatabasesIncompleteMessage(),
       warning: false,
     },
     {
       label: APPLICATION_DETAIL_TABS.development,
       route: 'development' as const,
+      icon: maintenanceIcon('maintenance-development'),
       incompleteMessage: this.detailState.application()?.missingDevelopmentFields
         ? APPLICATION_DETAIL_DEVELOPMENT_INCOMPLETE
         : '',
@@ -135,6 +146,7 @@ export class ApplicationDetail implements OnDestroy {
     {
       label: APPLICATION_DETAIL_TABS.accessibility,
       route: 'accessibility' as const,
+      icon: maintenanceIcon('maintenance-accessibility'),
       incompleteMessage: this.detailState.application()?.missingAccessibilityFields
         ? APPLICATION_DETAIL_ACCESSIBILITY_INCOMPLETE
         : '',
@@ -143,6 +155,7 @@ export class ApplicationDetail implements OnDestroy {
     {
       label: APPLICATION_DETAIL_TABS.security,
       route: 'security' as const,
+      icon: maintenanceIcon('maintenance-security'),
       incompleteMessage: [
         this.detailState.application()?.missingSecurityData ? APPLICATION_DETAIL_SECURITY_INCOMPLETE : '',
         this.detailState.hasUnverifiedWebContexts() ? APPLICATION_DETAIL_SECURITY_UNVERIFIED_CONTEXTS : '',
@@ -152,12 +165,14 @@ export class ApplicationDetail implements OnDestroy {
     {
       label: APPLICATION_DETAIL_TABS.data,
       route: 'data' as const,
+      icon: PrimeIcons.TABLE,
       incompleteMessage: '',
       warning: false,
     },
     {
       label: APPLICATION_DETAIL_TABS.integrations,
       route: 'integrations' as const,
+      icon: maintenanceIcon('maintenance-integrations'),
       incompleteMessage: this.detailState.application()?.missingIntegrationData
         ? APPLICATION_DETAIL_INTEGRATIONS_INCOMPLETE
         : '',
@@ -166,6 +181,7 @@ export class ApplicationDetail implements OnDestroy {
     {
       label: APPLICATION_DETAIL_TABS.documentation,
       route: 'documentation' as const,
+      icon: maintenanceIcon('maintenance-documentation'),
       incompleteMessage: '',
       warning: false,
     },

@@ -15,9 +15,9 @@ import {
   waitForInitialLoader,
 } from './support/maintenance-resources';
 import { type DatabaseVendorRecord, registerSoftDeleteCleanup, SYSTEMS_API } from './support/systems';
-import { selectOption, selectRowAction } from './support/ui';
+import { dialogFooterButton, selectOption, selectRowAction } from './support/ui';
 
-const WEB_CONTEXTS_API = '/invaiback/web-context';
+const WEB_CONTEXTS_API = '/invaiback/api/web-context';
 const FILTERS_BUTTON = 'Mostra o amaga els filtres de contexts web';
 const ACTIONS = {
   accept: 'Accepta la consulta del context web',
@@ -58,7 +58,7 @@ test.describe('shared CRUD entity dialog', () => {
     await quickSearch(panel, token);
     const dialog = editDialog(page);
 
-    await findRow(panel, intranet.name).dblclick();
+    await findRow(panel, intranet.name).click();
     await expect(dialog.getByRole('heading', { name: 'Consultar context web' })).toBeVisible();
     await dialog.getByRole('button', { name: ACTIONS.edit, exact: true }).click();
     await expect(dialog.getByRole('heading', { name: 'Editar context web' })).toBeVisible();
@@ -80,7 +80,7 @@ test.describe('shared CRUD entity dialog', () => {
     await expect(prompt).toHaveCount(0);
     await expect(dialog).toHaveCount(0);
 
-    await findRow(panel, intranet.name).dblclick();
+    await findRow(panel, intranet.name).click();
     await expect(page.locator('#security-web-context-dialog-name')).toHaveValue(intranet.name);
     expect(requests.filter(({ method }) => method === 'PUT')).toEqual([]);
   });
@@ -213,15 +213,11 @@ test.describe('shared CRUD entity dialog', () => {
     await expect(
       confirmation.getByRole('heading', { name: 'Donar de baixa el registre?' }),
     ).toBeVisible();
-    await confirmation
-      .getByRole('button', { name: 'Cancel·la la baixa del registre', exact: true })
-      .click();
+    await dialogFooterButton(confirmation, 'Cancel·la la baixa del registre').click();
     await expect(confirmation).toHaveCount(0);
 
     await selectRowAction(page, findRow(panel, intranet.name), 'Dona de baixa');
-    await expect(
-      confirmation.getByRole('button', { name: 'Cancel·la la baixa del registre', exact: true }),
-    ).toBeFocused();
+    await expect(dialogFooterButton(confirmation, 'Cancel·la la baixa del registre')).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(confirmation).toHaveCount(0);
     expect(requests.filter(({ method }) => method === 'DELETE')).toEqual([]);

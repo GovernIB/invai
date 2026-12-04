@@ -31,6 +31,9 @@ Leyenda: `[x]` hecho · `[ ]` pendiente.
   integracions, responsables, DIR3 y roles de Soffid.
 - `applications-dir3-audit.spec.ts` lanza la validación DIR3 real de **todas** las aplicaciones
   activas, que guarda su resultado.
+- `administrative-units.spec.ts` lanza una sincronización real de las unidades orgánicas con
+  DIR3CAIB (necesita la VPN), que aplica los cambios que encuentre a la copia local, como la
+  ejecución programada.
 
 ## Datos reales de los que dependen
 
@@ -49,6 +52,15 @@ Si cambian, los tests afectados fallan; los valores están en los helpers de `su
 - Catálogos de referencia: niveles de seguridad, proveedores de identidad, segmentos, situaciones
   de cumplimiento, tipos de autorización, secciones, estados y formatos de documento, la aplicación
   INVAI y el sistema externo Soffid.
+- Unidades de DIR3CAIB en la copia local (`administrative-units.spec.ts`, `reports.spec.ts`): la raíz
+  `A04003003` (Govern de les Illes Balears), la conselleria `A04026949` (Conselleria d'Agricultura,
+  Pesca i Medi Natural) con sus unidades `A04027006` (v2, nivel 3) y `A04027054`; «Agricultura»
+  encuentra exactamente esas tres vigentes; «ABAQUA» encuentra `A04013559` (vigente) y `A04003690`
+  (extinguida, nivel 3, bajo la conselleria extinguida `A04003009`, Conselleria D'Agricultura, Medi
+  Ambient i Territori); `A04013549` (Fundació Jardí Botànic de Sóller) no tiene aplicaciones
+  propias. Una sincronización que las renombre o mueva rompe estos tests.
+- Más de 20 aplicaciones contando las inactivas (`reports.spec.ts`, paginación): las dejan las
+  aplicaciones desechables de ejecuciones anteriores.
 
 ## Casos que el backend real no puede producir
 
@@ -61,6 +73,11 @@ Se quitaron del e2e; los cubren los tests unitarios indicados en cada spec.
 - Rol `NOT_VALIDATED` y su "Validar manualment": `recalculateValidation` no tiene ningún llamador.
 - Personas de Soffid sin código de usuario.
 - Combinaciones de discrepancias y aplicaciones no validadas al acabar la auditoría DIR3.
+- Sincronización DIR3CAIB en curso (`RUNNING`), fallida (`KO`) o con cambios que paginar: la
+  sincronización real termina `OK` y normalmente sin cambios. El e2e comprueba la tabla de cambios
+  solo si la ejecución real encuentra alguno; los demás estados los cubren
+  `administrative-units-sync.spec.ts`, `administrative-units-sync-summary.spec.ts` y
+  `administrative-unit-sync-differences-table.spec.ts`.
 
 ## Convenciones de locators
 
@@ -71,6 +88,10 @@ Se quitaron del e2e; los cubren los tests unitarios indicados en cada spec.
   `<p aria-labelledby="<id>-label">`; nunca `disabled`.
 - La lista, POST, PUT y reactivate de aplicación devuelven el DTO reducido (sin `status` ni
   `description`); el detalle (`GET /application/{id}`) trae el completo.
+- Los chips de un `p-autocomplete` múltiple también son `role="option"` con el nombre de la opción:
+  buscar las sugerencias dentro de `.p-autocomplete-overlay`.
+- Un `p-multiselect` con valor tiene en el centro el chip de la opción y su icono para quitarla:
+  abrirlo por su flecha (`.p-multiselect-dropdown`). Mientras carga sus opciones ignora los clics.
 
 ## 1. Tests desfasados reparados
 
@@ -124,6 +145,61 @@ Se quitaron del e2e; los cubren los tests unitarios indicados en cada spec.
   aviso de cambios sin guardar, editar una subcategoría, categoría inactiva —
   `document-categories.spec.ts`
 
+### Unitats orgàniques (`administrative-units.spec.ts`)
+
+- [x] Lista (superusuario): abre en el árbol completo de las vigentes (`GET adm-unit/tree`,
+  `state=V`, `minLevel=1`, sin paginar) con el chip «Estat: Vigent» y sin las columnas Estat, Nivell
+  y Unitat superior; resumen de la última sincronización
+- [x] Búsqueda por nombre o código; quitar el chip del estado lista todos los estados y muestra la
+  columna Estat; «Neteja» vuelve al árbol inicial (servido desde la caché del servicio)
+- [x] Árbol: una búsqueda trae las coincidencias con sus superiores hasta el Govern, todas desplegadas
+  (`data-depth`), y se pliegan y despliegan; sin búsqueda, el Govern desplegado y las consellerias
+  plegadas, sin paginador; el botón de la barra despliega todas las unidades y las vuelve a plegar
+  (solo queda el Govern). Las unidades son solo para INV_SUPER; que los demás perfiles no vean la
+  pestaña ni la entrada del menú y que sus URL lleven a «Manteniments» no tiene e2e (el usuario e2e
+  es superusuario): lo cubren los unitarios de la pestaña, el menú lateral y el guard
+- [x] Selector de columnas: Nivell y Unitat superior, con el nivel y el código de la superior en la fila
+- [x] Abrir una unidad desde «Consulta» de las acciones de su fila y con Enter en la fila con el foco
+- [x] Detalle: datos básicos, jerarquía (unidad raíz y superior), miga de pan con la versión, vuelta
+  al árbol; aplicaciones asociadas con una aplicación desechable asignada a la unidad; el Govern
+  (nivel 1, su propia raíz, superior «Cap») y una unidad extinguida
+- [x] Aplicaciones asociadas: los filtros no ofrecen la unidad (es la de la página); búsqueda sin
+  resultados y con la aplicación desechable, chips, contador de filtros y «Neteja»; si no cargan,
+  aviso y la unidad se sigue mostrando
+- [x] Unidad inexistente (400 estructurado del backend): diálogo de error y aviso en la página
+- [x] Sincronización real desde la lista: estado «Sincronitzant…» (petición retenida), aviso con los
+  recuentos, página de la sincronización con resultado, tipo, autor y recuentos
+- [x] Errores: lista que no carga, sincronización con 500 (aviso y recarga de la última) y con 400
+  estructurado (diálogo de error, sin aviso duplicado)
+- [x] Menú lateral (primera sección de «Manteniments» y su pestaña), miga de pan y redirección de
+  las URL anteriores (`/unitats-organiques…` a `/manteniments/unitats-organiques…`)
+
+### Informes (`reports.spec.ts`)
+
+- [x] Abre con los filtros visibles, «Estat: Actiu» y las columnas por defecto con los nombres y el
+  orden del backend; quitar el estado muestra la columna Estat
+- [x] Filtro por nombre de una aplicación desechable: una fila con su unidad orgánica resuelta,
+  chips, contador de filtros y apertura de la ficha con un clic
+- [x] Búsqueda rápida, orden por Nom, columna Descripció añadida y Tecnologies quitada desde el
+  selector, y exportación CSV (cuerpo con filtros y columnas visibles en su orden, `sort` en la URL,
+  contenido del fichero sin la columna quitada)
+- [x] «Més filtres»: carga de los catálogos al abrir un panel, contador del panel, búsqueda sin
+  resultados, exportación vacía sin petición, «Neteja». Mientras un catálogo carga, su selector
+  muestra el spinner e ignora los clics (PrimeNG): la prueba espera a que acabe antes de abrirlo
+- [x] Filtros de personas con una persona externa desechable, responsable y autorizada de la
+  aplicación: «Responsables» (autocompletar), «Autoritzats» en «Més filtres», quitar un chip vuelve
+  a buscar con el otro, y «Responsable (nom o correu)» por su correo
+- [x] Catálogo «Categories» (otra categoría deja fuera la aplicación, la suya la encuentra) e
+  interruptor «Dades incompletes» (una aplicación nueva está incompleta)
+- [x] Paginación sin el estado (las aplicaciones inactivas de ejecuciones anteriores llenan varias
+  páginas): página siguiente y 20 filas por página
+- [x] Errores: informe que no carga y exportación que falla
+- [x] Filtro por unidad administrativa elegida en su autocompletar: código en la petición, nombre en
+  el chip y quitarlo vuelve a buscar sin él
+- [ ] Vista «Gràfiques» (rama `feat/reports`): aún no está en `sprint/sprint8`
+- [ ] Usuario sin todos los permisos: ni columnas ni filtros de las pestañas que no puede leer (la
+  sesión del e2e es `INV_SUPER`; de momento lo cubren las pruebas unitarias)
+
 ### Shell y transversal
 
 - [x] Login sin sesión, logout, tamaño de letra, idioma, sidebar, diálogo de error 400 y
@@ -145,6 +221,9 @@ Se quitaron del e2e; los cubren los tests unitarios indicados en cada spec.
 - [x] Botones contextuales y scroll (`help-context-buttons.spec.ts`): apertura desde cabecera
   y formulario, tema correspondiente, Escape conserva el formulario y devuelve el foco,
   scroll independiente del índice y artículo con buscador fijo, reflujo móvil y Axe de la ayuda.
+- [x] Escaneo axe WCAG 2.2 AA de la lista de unidades orgánicas (con y sin filtro de estado), el
+  detalle de una unidad, la página de sincronización y el informe de aplicaciones (con «Més filtres»
+  y un panel abierto) — `accessibility-scan.spec.ts`
 - [x] Escaneo axe WCAG 2.2 AA de la lista, las 9 pestañas del detalle, las 8 de mantenimientos y el
   centro de ayuda abierto en el tema de la pantalla, con otro tema elegido, con los temas de
   «Primers passos», los de Desarrollo, Accesibilidad y Seguridad y con un grupo plegado
@@ -157,6 +236,15 @@ Se quitaron del e2e; los cubren los tests unitarios indicados en cada spec.
 
 ## 3. Bugs de la app detectados (marcados con `test.fixme` o como infracción conocida)
 
+- [ ] Backend (visto en la suite completa del 02/12/2026): `GET /application` responde 500
+  (`NullPointerException`) cuando ninguna aplicación de la página tiene unidad administrativa.
+  `AdmUnitServiceFacadeBean.getAdmUnitsByCodes` devuelve `Map.of()` si no hay códigos y
+  `ApplicationServiceFacadeBean.getAll` le pide la unidad con un código `null`. En la pantalla, una
+  búsqueda en la lista que solo encuentra aplicaciones sin unidad da error. En el e2e rompía la
+  búsqueda de prefijo libre de `disposableApplication`: las aplicaciones Y50 y V20 (ids 128 y 301,
+  inactivas) se quedaron sin unidad en ejecuciones anteriores de «does not check the DIR3 of an
+  application without an administrative unit», que ahora le devuelve una unidad en su limpieza.
+  Siguen sin unidad en la base de datos local.
 - [ ] Diálogos CRUD (visto al documentar el correo en la ayuda 5.4): el diálogo de «Envia per correu»
   tiene un encabezado visible, pero carece de nombre accesible. La cabecera de `crud-entity-dialog`
   no enlaza su `h2` con el `aria-labelledby` del `p-dialog`. Se localiza por su encabezado en la
@@ -215,6 +303,12 @@ Se quitaron del e2e; los cubren los tests unitarios indicados en cada spec.
 - [ ] General de la ficha (visto al documentar la ayuda): «Data de creació» se muestra como
   «06-11-2026» y la fecha de la comisión como «12/01/2026»; dos formatos de fecha en la misma
   pestaña.
+- [ ] Informe d'aplicacions (visto al documentar la ayuda, 02/12/2026): el botón de exportar se
+  llama «Exporta l'informe a CSV» y descarga un CSV, pero su tooltip dice «Exporta excel (.xls)»:
+  `section-actions` lo tiene fijo en la plantilla y no acepta otro. La ayuda lo explica así.
+- [ ] Sincronització amb DIR3CAIB (visto en las capturas de ayuda, 02/12/2026): el **Motiu** de una
+  sincronización fallida sale tal como lo guarda el back-end, en inglés y con la clave del error
+  («DIR3CAIB could not be queried (exception.admunit.dir3.unavailable)»), en las dos versiones.
 - [x] Diálogos (visto en la fase 3b de la ayuda): el ✕ de cuatro `p-dialog` no tenía nombre
   (axe `button-name`, crítico) porque PrimeNG solo lo nombra con `closeAriaLabel`. Corregido el
   06/11/2026 en el diálogo de errores del servidor, el aviso de cambios sin desar de la ficha, el
@@ -226,6 +320,20 @@ Se quitaron del e2e; los cubren los tests unitarios indicados en cada spec.
   opción de reintento; no se verifica una transferencia ni una revocación real.
 - El correo de Personal extern tiene un límite efectivo de 150 caracteres en el formulario,
   mientras el mensaje de longitud menciona 254. La ayuda documenta el límite efectivo.
+- [x] Informes (visto en el e2e del 27/11/2026): los filtros «Unitats administratives»,
+  «Responsables» y «Autoritzats» no filtraban. Su `p-autocomplete` no tiene `optionValue`, así que
+  PrimeNG guardaba en el formulario `option.value` (el código o el id) en lugar de la opción que
+  espera `toReportCriteria`; la petición llevaba `admUnitCodes=undefined` y el chip mostraba el
+  código. Corregido el 27/11/2026: la opción remota lleva `id` en lugar de `value`, y
+  `report-filters-form.spec.ts` lo comprueba sobre el `p-autocomplete` real.
+- [ ] Informes (escaneo axe del 27/11/2026): esos mismos `p-autocomplete` múltiples dan
+  `aria-input-field-name` y `nested-interactive` (graves): PrimeNG nombra el input interior y no el
+  `listbox` de los chips, y mete el input en un elemento `role="option"`. Registrados como
+  infracción conocida en `accessibility-scan.spec.ts`.
+- [ ] Unitats orgàniques (visto en el e2e del 27/11/2026): con un código que no existe, el 400
+  estructurado abre el diálogo de error del servidor y además la página muestra «No s'ha pogut
+  carregar la unitat orgànica.»; dos avisos para el mismo error. Revisar si el resolver debe
+  silenciar el diálogo.
 
 ## Ayuda 5.6: hallazgos previos revisados (06/11/2026)
 

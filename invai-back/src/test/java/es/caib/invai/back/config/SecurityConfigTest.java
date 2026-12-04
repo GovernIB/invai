@@ -45,7 +45,7 @@ class SecurityConfigTest {
 
     private static final String CLIENT_ID = "soffid-client";
 
-    private static final String LOGIN_SUCCESS_URL = "https://invai.example.com/invaifront/ca/aplicacions";
+    private static final String LOGIN_SUCCESS_URL = "https://invai.example.com/invaiback/ca/aplicacions";
 
     @Mock
     private JwtDecoder jwtDecoder;

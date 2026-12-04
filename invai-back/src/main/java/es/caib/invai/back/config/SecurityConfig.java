@@ -99,7 +99,7 @@ public class SecurityConfig {
                         auth -> auth
                                 .requestMatchers("/login/oauth2/code/*").permitAll()
                                 .requestMatchers("/oauth2/**").permitAll()
-                                .requestMatchers("/api/auth/**").permitAll()
+                                .requestMatchers("/auth/login").permitAll()
                                 .requestMatchers("/", "/index.html", "/swagger-ui/**", "/swagger.json", "/v3/api-docs/**").authenticated()
                                 .requestMatchers("/auth/**").authenticated()
                                 .requestMatchers("/**").hasAnyRole(Constants.ALL_ROLES)

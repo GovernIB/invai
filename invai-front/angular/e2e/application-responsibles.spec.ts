@@ -21,6 +21,7 @@ import {
 import { type DisposableApplication, expect, test } from './support/application.fixture';
 import type { CleanupRegistry } from './support/cleanup-registry';
 import { apiUrl, failApiRequest } from './support/http';
+import { dialogFooterButton } from './support/ui';
 
 const MANUAL_REASON = 'Responsabilitat transversal';
 const EDIT_SECTION = "Editar Responsables de l'aplicació";
@@ -30,7 +31,7 @@ const OBSERVATION_REQUIRED = 'Les observacions són obligatòries.';
 const TEXT_TOO_LONG =
   'El text supera la mida màxima permesa. Redueix-lo (els accents i el format també ocupen espai).';
 const REQUIRED = 'Aquest camp és obligatori.';
-const DIR3_CHECK = /^\/invaiback\/application\/dir3\/check\/\d+$/;
+const DIR3_CHECK = /^\/invaiback\/api\/application\/dir3\/check\/\d+$/;
 
 type Kind = 'responsible' | 'authorized';
 
@@ -73,7 +74,7 @@ async function seedResponsibles(
   const [security, systems] = types.filter((type) => !type.requiresPersonalCaib);
   const [authorizations, company] = await Promise.all([
     authorizationTypes(page),
-    activeCatalogItem(page, '/invaiback/company'),
+    activeCatalogItem(page, '/invaiback/api/company'),
   ]);
   await setApplicationUnit(page, application, unit);
   const external = await createExternalPerson(page, cleanup, testInfo, company);
@@ -132,7 +133,7 @@ async function openResponsibles(
   await before?.();
   page.on('request', (request) => {
     const url = new URL(request.url());
-    const path = url.pathname.replace('/invaiback/', '');
+    const path = url.pathname.replace('/invaiback/api/', '');
     const method = request.method();
     const assignment = path.match(/^application\/(responsible|authorized)(?:\/\d+)?$/);
     if (path === 'person/soffid-search') tab.soffidSearches.push(url.searchParams);
@@ -206,7 +207,7 @@ test('deactivates a responsible only with an observation, sent in the DELETE bod
 }, testInfo) => {
   const seed = await seedResponsibles(page, cleanupRegistry, disposableApplication, testInfo);
   const tab = await openResponsibles(page, disposableApplication, seed, async () => {
-    await failApiRequest(page, 'DELETE', /^\/invaiback\/application\/responsible\/\d+$/, {
+    await failApiRequest(page, 'DELETE', /^\/invaiback\/api\/application\/responsible\/\d+$/, {
       status: 500,
       json: { message: 'Delete test failure' },
     });
@@ -275,7 +276,7 @@ test('deactivates an authorized person with the observation in the DELETE body',
   );
   const observation = dialog.getByRole('textbox', { name: 'Observacions', exact: true });
   await observation.fill('Ja no hi participa');
-  await dialog.getByRole('button', { name: 'Cancel·la la baixa del registre' }).click();
+  await dialogFooterButton(dialog, 'Cancel·la la baixa del registre').click();
   await expect(dialog).toBeHidden();
   expect(tab.writes).toEqual([]);
 
@@ -644,6 +645,11 @@ test('does not check the DIR3 of an application without an administrative unit',
 }, testInfo) => {
   const seed = await seedResponsibles(page, cleanupRegistry, disposableApplication, testInfo);
   await setApplicationUnit(page, disposableApplication, null);
+  // A page of applications with no unit at all answers 500 (back-end bug, see COVERAGE.md): left
+  // without one, this application broke the prefix search of the fixture in later runs.
+  cleanupRegistry.register('give the application a unit back', () =>
+    setApplicationUnit(page, disposableApplication, OTHER_UNIT),
+  );
   const tab = await openResponsibles(page, disposableApplication, seed);
   await page.getByRole('button', { name: CHECK_DIR3, exact: true }).click();
 
@@ -664,7 +670,7 @@ test('offers no DIR3 check nor edition for an inactive application', async ({
 }, testInfo) => {
   const seed = await seedResponsibles(page, cleanupRegistry, disposableApplication, testInfo);
   const deactivated = await page.request.delete(
-    apiUrl(page, `/invaiback/application/${disposableApplication.id}`),
+    apiUrl(page, `/invaiback/api/application/${disposableApplication.id}`),
   );
   expect(deactivated.ok(), await deactivated.text()).toBeTruthy();
   await openResponsibles(page, disposableApplication, seed);

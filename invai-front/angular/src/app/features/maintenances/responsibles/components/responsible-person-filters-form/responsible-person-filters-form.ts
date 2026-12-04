@@ -18,6 +18,12 @@ export interface ResponsiblePersonFilterLabels {
   companyFilterAriaLabel: string;
 }
 
+export const RESPONSIBLE_PERSON_ORIGIN_LABEL = $localize`:@@personOrigin:Origen`;
+export const RESPONSIBLE_PERSON_ORIGIN_OPTIONS = [
+  { label: $localize`:@@externalPeople:Persones externes`, value: false },
+  { label: $localize`Personal CAIB`, value: true },
+];
+
 @Component({
   selector: 'app-responsible-person-filters-form',
   standalone: true,
@@ -29,10 +35,7 @@ export class ResponsiblePersonFiltersForm {
   form = input.required<ResponsiblePersonFiltersFormGroup>();
   labels = input.required<ResponsiblePersonFilterLabels>();
   companyOptions = input.required<ResponsibleCompanyOption[]>();
-  protected readonly originLabel = $localize`:@@personOrigin:Origen`;
-  protected readonly originOptions = [
-    { label: $localize`:@@externalPeople:Persones externes`, value: false },
-    { label: $localize`Personal CAIB`, value: true },
-  ];
+  protected readonly originLabel = RESPONSIBLE_PERSON_ORIGIN_LABEL;
+  protected readonly originOptions = RESPONSIBLE_PERSON_ORIGIN_OPTIONS;
   protected readonly statusOptions = SOFT_DELETE_STATUS_OPTIONS;
 }

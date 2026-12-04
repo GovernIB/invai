@@ -68,6 +68,27 @@ export class ApplicationsService extends BaseApiService {
     return cachedRequest(this._applicationsCache, this.pageCacheKey(params), requestFactory);
   }
 
+  /**
+   * The applications assigned to exactly this administrative unit (GET adm-unit/{code}/applications),
+   * with the filters of the list; the unit of the route prevails over `admUnitCode`. INV_SUPER only.
+   */
+  getAdministrativeUnitPage(
+    admUnitCode: string,
+    params?: ApplicationPageParams,
+  ): Observable<SpringPage<Application>> {
+    return this.http
+      .get<SpringPage<ApplicationOutput>>(
+        `${this.apiUri}/adm-unit/${encodeURIComponent(admUnitCode)}/applications`,
+        { params: this.toHttpParams(params) },
+      )
+      .pipe(
+        map((page) => ({
+          ...page,
+          content: page.content.map((application) => this.toApplication(application)),
+        })),
+      );
+  }
+
   getById(id: number): Observable<ApplicationOutput> {
     return cachedRequest(
       this.detailsCache,

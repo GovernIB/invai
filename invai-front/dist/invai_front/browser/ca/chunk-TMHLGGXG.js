@@ -1,0 +1,1 @@
+var t={1:"Actiu",2:"Inactiu"},E=[{label:t[1],value:1},{label:t[2],value:2}];function o(e){return t[e?2:1];}export{t as a,E as b,o as c};/**i18n:4b716d77d93dcb87661a2e5387c37fdde63163c97979a250c9cd1309daa5e294*/

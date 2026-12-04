@@ -7,7 +7,7 @@ import {
   contentDispositionFileName,
 } from './application-documentation.service';
 
-const DOCUMENTATION_URL = '/invaiback/application/documentation';
+const DOCUMENTATION_URL = '/invaiback/api/application/documentation';
 
 // jsdom's Blob has no text().
 function readText(blob: Blob): Promise<string> {

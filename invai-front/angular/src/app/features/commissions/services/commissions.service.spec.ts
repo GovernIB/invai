@@ -6,7 +6,7 @@ import { SoftDeleteStatus } from '@models/soft-delete-status.model';
 import { CommissionInput, CommissionType } from '../commissions.model';
 import { CommissionsService } from './commissions.service';
 
-const COMMISSIONS_URL = '/invaiback/commission';
+const COMMISSIONS_URL = '/invaiback/api/commission';
 
 describe('CommissionsService', () => {
   let service: CommissionsService;
@@ -128,6 +128,39 @@ describe('CommissionsService', () => {
     httpTesting
       .expectOne((req) => !req.params.has('statusId'))
       .flush(page([]));
+  });
+
+  it('sends the quick search as the back-end search and does not cache it', () => {
+    service.getAll({ page: 0, size: 10, search: ' EXP-42 ' }).subscribe();
+    service.getAll({ page: 0, size: 10, search: ' EXP-42 ' }).subscribe();
+
+    const requests = httpTesting.match((req) => req.url === COMMISSIONS_URL);
+    expect(requests).toHaveLength(2);
+    requests.forEach((request) => {
+      expect(request.request.params.get('search')).toBe('EXP-42');
+      expect(request.request.params.has('quickSearch')).toBe(false);
+      request.flush(page([]));
+    });
+  });
+
+  it('reactivates a commission and clears the cached pages', () => {
+    const result = vi.fn();
+    const refreshedResult = vi.fn();
+
+    service.getAll().subscribe();
+    httpTesting.expectOne(COMMISSIONS_URL).flush(page([{ id: 1, name: 'A' }]));
+
+    service.reactivate(1).subscribe(result);
+    const request = httpTesting.expectOne(`${COMMISSIONS_URL}/reactivate/1`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toBeNull();
+    request.flush({ id: 1, name: 'A', deletedAt: null });
+
+    service.getAll().subscribe(refreshedResult);
+    httpTesting.expectOne(COMMISSIONS_URL).flush(page([{ id: 1, name: 'A' }]));
+
+    expect(result).toHaveBeenCalledWith(expect.objectContaining({ id: 1, deletedAt: null }));
+    expect(refreshedResult).toHaveBeenCalledWith(expect.objectContaining({ totalElements: 1 }));
   });
 
   it('retries loading commissions after a failed cached request', () => {

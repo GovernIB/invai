@@ -9,8 +9,8 @@ import {
 import { registerSoftDeleteCleanup } from './support/systems';
 import { selectOption, selectRowAction } from './support/ui';
 
-const WEB_CONTEXTS_API = '/invaiback/web-context';
-const DEVELOPMENT_CONTEXTS_API = '/invaiback/application/development/web-context';
+const WEB_CONTEXTS_API = '/invaiback/api/web-context';
+const DEVELOPMENT_CONTEXTS_API = '/invaiback/api/application/development/web-context';
 
 interface CatalogEntry {
   id: number;
@@ -45,7 +45,7 @@ test('manages web contexts in Development and only consults or verifies them in 
     const path = new URL(request.url()).pathname;
     const method = request.method();
     if (path.startsWith(DEVELOPMENT_CONTEXTS_API) && method !== 'GET') mutations.push(method);
-    if (/^\/invaiback\/application\/security\/web-context\/validate\/\d+$/.test(path)) {
+    if (/^\/invaiback\/api\/application\/security\/web-context\/validate\/\d+$/.test(path)) {
       expect(method).toBe('PUT');
       expect(request.postDataJSON()).toEqual({ reason: 'Context comprovat' });
       mutations.push('VALIDATE');

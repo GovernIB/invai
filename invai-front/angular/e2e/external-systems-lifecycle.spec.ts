@@ -29,8 +29,8 @@ const PANEL_TITLE = 'Sistemes externs';
 const FILTERS_BUTTON = 'Mostra o amaga els filtres';
 const ROW_ACTIONS_BUTTON = 'Obrir les accions del sistema extern';
 const API = {
-  externalSystems: '/invaiback/external-system',
-  companies: '/invaiback/company',
+  externalSystems: '/invaiback/api/external-system',
+  companies: '/invaiback/api/company',
 } as const;
 
 interface CompanyRecord {
@@ -127,13 +127,13 @@ test.describe('external systems lifecycle', () => {
         await expect(row).toContainText(companyName);
       });
 
-      await test.step('double click consults name and company as read-only values', async () => {
+      await test.step('single click consults name and company as read-only values', async () => {
         const detailPromise = waitForApiResponse(
           page,
           'GET',
           `${API.externalSystems}/${system.id}`,
         );
-        await findRow(panel, initialName).dblclick();
+        await findRow(panel, initialName).click();
         await expectJsonResponse<ExternalSystemRecord>(await detailPromise);
         await expect(
           dialog.getByRole('heading', { name: 'Consultar sistema extern', exact: true }),

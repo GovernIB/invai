@@ -87,6 +87,15 @@ describe('ApplicationFiltersForm', () => {
     expect(toggle.inputId).toBe('applications-filter-incomplete');
     expect(toggle.ariaLabelledBy).toBe('applications-filter-incomplete-label');
     expect(toggleDebug.nativeElement.parentElement.classList.contains('items-center')).toBe(true);
+
+    // Estat closes the panel, after the switch, as in every filter panel.
+    const lastRow = fixture.nativeElement.querySelector(
+      '.application-filter-row--state',
+    ) as HTMLElement;
+    expect(lastRow.firstElementChild?.contains(toggleDebug.nativeElement)).toBe(true);
+    expect(
+      lastRow.lastElementChild?.querySelector('#applications-filter-status-label'),
+    ).not.toBeNull();
   });
 
   it('should float the administrative unit label like the other filters', () => {
@@ -103,6 +112,22 @@ describe('ApplicationFiltersForm', () => {
     fixture.detectChanges();
 
     expect(select.classList.contains('p-inputwrapper-filled')).toBe(true);
+  });
+
+  it('leaves the administrative unit filter out when no unit search is given', () => {
+    const identityRow = fixture.nativeElement.querySelector(
+      '.application-filter-row--identity',
+    ) as HTMLElement;
+    expect(identityRow.classList.contains('application-filter-row--without-unit')).toBe(false);
+
+    fixture.componentRef.setInput('dir3', null);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#applications-filter-administrative-unit')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#applications-filter-scope')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('#applications-filter-responsible')).toBeTruthy();
+    // The other five filters of the row share the width of the missing one.
+    expect(identityRow.classList.contains('application-filter-row--without-unit')).toBe(true);
   });
 
   it('should use the application and infrastructure catalog options', () => {

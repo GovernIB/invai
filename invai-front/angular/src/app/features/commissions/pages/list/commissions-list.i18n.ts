@@ -26,6 +26,11 @@ export const COMMISSION_SAVE_ERROR_DETAIL =
   $localize`No s'ha pogut desar la comissió informàtica.`;
 export const COMMISSION_DELETE_ERROR_DETAIL =
   $localize`No s'ha pogut eliminar la comissió informàtica.`;
+export const COMMISSION_RESTORE_SUCCESS_TITLE = $localize`Comissió restaurada`;
+export const COMMISSION_RESTORE_SUCCESS_DETAIL =
+  $localize`La comissió informàtica s'ha restaurat correctament.`;
+export const COMMISSION_RESTORE_ERROR_DETAIL =
+  $localize`No s'ha pogut restaurar la comissió informàtica.`;
 export const COMMISSION_DELETE_DIALOG_TITLE = $localize`Eliminar la comissió informàtica?`;
 export const COMMISSION_DELETE_DIALOG_MESSAGE = (name: string) =>
   $localize`Estàs a punt d'eliminar «${name}:commissionName:».`;

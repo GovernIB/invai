@@ -24,7 +24,7 @@ En la ficha de la aplicación, elija la pestaña **Documentación** (vea
   **Descargar** descarga el fichero de la versión vigente y **Eliminar** pide confirmación para
   eliminar el documento. **Descargar** solo aparece si el documento tiene una versión vigente.
 
-El documento también se abre con doble clic o con <kbd>Intro</kbd> en la fila.
+El documento también se abre con un clic o con <kbd>Intro</kbd> en la fila.
 
 ##### Enlaces
 
@@ -35,8 +35,8 @@ El documento también se abre con doble clic o con <kbd>Intro</kbd> en la fila.
   confirmación para eliminarlo.
 - La **URL** abre la web en una pestaña nueva.
 
-En la consulta del enlace, **Editar** permite modificarlo. La consulta también se abre con doble
-clic o con <kbd>Intro</kbd> en la fila.
+En la consulta del enlace, **Editar** permite modificarlo. La consulta también se abre con un clic
+o con <kbd>Intro</kbd> en la fila.
 
 #### Búsqueda y filtrado
 

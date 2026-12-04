@@ -20,7 +20,7 @@ export class CategoriesService extends BaseApiService {
         params: this.toHttpParams(params),
       });
 
-    if (params?.quickSearch?.trim()) return requestFactory();
+    if (params?.search?.trim()) return requestFactory();
 
     return cachedRequest(this._categoriesCache, this.pageCacheKey(params), requestFactory);
   }
@@ -41,6 +41,12 @@ export class CategoriesService extends BaseApiService {
     return this.http.delete<void>(this.url(id)).pipe(tap(() => this.clearCache()));
   }
 
+  reactivate(id: number): Observable<Category> {
+    return this.http
+      .put<Category>(this.url('reactivate', id), null)
+      .pipe(tap(() => this.clearCache()));
+  }
+
   clearCache(): void {
     this._categoriesCache.clear();
   }
@@ -49,14 +55,15 @@ export class CategoriesService extends BaseApiService {
     if (!params) return undefined;
 
     let httpParams = toPageHttpParams(params) ?? new HttpParams();
-    const criteria: Record<string, string | undefined> = {
-      quickSearch: params.quickSearch?.trim() || undefined,
+    const criteria: Record<string, string | number | undefined> = {
       name: params.name,
       nameEs: params.nameEs,
+      statusId: params.statusId,
+      search: params.search?.trim() || undefined,
     };
 
     Object.entries(criteria).forEach(([key, value]) => {
-      if (value !== undefined && value !== '') httpParams = httpParams.set(key, value);
+      if (value !== undefined && value !== '') httpParams = httpParams.set(key, String(value));
     });
 
     return httpParams.keys().length ? httpParams : undefined;
@@ -71,6 +78,7 @@ export class CategoriesService extends BaseApiService {
       sort,
       name: params?.name ?? '',
       nameEs: params?.nameEs ?? '',
+      statusId: params?.statusId ?? null,
     });
   }
 }

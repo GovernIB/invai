@@ -14,13 +14,16 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ConfirmationDialogComponent } from '@components/confirmation-dialog/confirmation-dialog.component';
 import { CrudEntityDialogMode } from '@components/crud-entity-dialog/crud-entity-dialog';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
 import { SearchFilterGridDirective } from '@components/search-filters/search-filter-grid.directive';
 import { SearchFiltersComponent } from '@components/search-filters/search-filters.component';
 import { SectionActionsComponent } from '@components/section-actions/section-actions.component';
 import { isStructuredBadRequest } from '@core/models/api-error.model';
+import { ActiveFilterField } from '@models/active-filter.model';
 import { SpringPage } from '@models/page.model';
 import { SoftDeleteStatus } from '@models/soft-delete-status.model';
 import { ActionParams, PaginatedList } from '@models/table.model';
+import { ActiveFiltersState } from '@shared/classes/active-filters-state';
 import { PAGINATOR_ROWS } from '@shared/constants/table.constants';
 import { TEXT_FIELD_MAX_BYTES_ERROR } from '@shared/constants/text-field.i18n';
 import { RichTextAria } from '@shared/directives/rich-text-aria.directive';
@@ -168,6 +171,7 @@ function toRoleOption(
   selector: 'app-application-security-section',
   standalone: true,
   imports: [InputText,
+    ActiveFiltersComponent,
     ApplicationDetailSectionActions,
     ApplicationDetailSectionLayout,
     ApplicationSecurityResourceDialog,
@@ -333,6 +337,15 @@ export class ApplicationSecuritySection implements OnInit {
   // The resolver loads the first page with the default filters and no quick search.
   private appliedRoleCriteria = this.roleCriteria();
   private appliedRoleQuickSearch: string | undefined;
+  private readonly roleActiveFilterFields: ActiveFilterField<'securityRoleName' | 'system'>[] = [
+    { key: 'securityRoleName', label: this.roleFilterLabels.securityRoleName },
+    { key: 'system', label: this.roleFilterLabels.system },
+  ];
+  private readonly roleActiveFilters = new ActiveFiltersState(
+    () => this.roleActiveFilterFields,
+    this.locale,
+  );
+  protected readonly roleActiveFilterChips = this.roleActiveFilters.chips;
   private readonly roleQuickSearchChanges = new Subject<string>();
   private readonly soffidRoleQueries = new Subject<string>();
   private readonly cancelRolePage = new Subject<void>();
@@ -365,6 +378,7 @@ export class ApplicationSecuritySection implements OnInit {
   );
 
   ngOnInit(): void {
+    this.roleActiveFilters.apply(this.appliedRoleCriteria);
     const resolved = this.route.snapshot.data[
       APPLICATION_SECURITY_RESOLVE_KEY
     ] as ApplicationSecurityResolvedData;
@@ -400,7 +414,13 @@ export class ApplicationSecuritySection implements OnInit {
 
   protected applyRoleFilters(): void {
     this.appliedRoleCriteria = this.roleCriteria();
+    this.roleActiveFilters.apply(this.appliedRoleCriteria);
     this.loadFirstRolePage();
+  }
+
+  /** Takes a role filter out with its chip: clears its field and searches again. */
+  protected onRoleFilterRemove(key: string): void {
+    if (this.roleActiveFilters.clear(this.roleFilters, key)) this.applyRoleFilters();
   }
 
   protected resetRoleFilters(): void {

@@ -14,7 +14,7 @@ import { type DisposableApplication, expect, test } from './support/application.
 import { failApiRequest } from './support/http';
 import { selectOption } from './support/ui';
 
-const MANUAL_VALIDATE = /^\/invaiback\/application\/dir3-validation\/manual-validate\/\d+$/;
+const MANUAL_VALIDATE = /^\/invaiback\/api\/application\/dir3-validation\/manual-validate\/\d+$/;
 
 interface Dir3Counts {
   checks: number;
@@ -46,11 +46,11 @@ async function openWithPendingDir3(
   }
   page.on('request', (request) => {
     const url = new URL(request.url());
-    if (url.pathname === '/invaiback/person/dir3-check') {
+    if (url.pathname === '/invaiback/api/person/dir3-check') {
       counts.checks++;
       expect(url.searchParams.get('admUnitCode')).toBe(OTHER_UNIT);
     } else if (
-      url.pathname === '/invaiback/application/responsible' &&
+      url.pathname === '/invaiback/api/application/responsible' &&
       request.method() === 'POST'
     ) {
       counts.posts++;

@@ -22,7 +22,7 @@ En la ficha de la aplicación, elija la pestaña **Desarrollo** (vea
 - El botón **+** de **Contextos web**, **Proveedor** y **Tecnología**, en edición: añade un registro.
 - Los tres puntos de cada fila, en edición: **Consultar**, **Editar** y **Dar de baja**.
 
-En consulta, cada registro se abre con doble clic o con <kbd>Intro</kbd> en la fila.
+En consulta, cada registro se abre con un clic o con <kbd>Intro</kbd> en la fila.
 
 #### Tabla de resultados
 

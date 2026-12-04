@@ -16,14 +16,14 @@ import java.io.IOException;
  */
 @Tag(name = "Inici de sessió", description = "Servei d'entrada per iniciar el flux d'autenticació OAuth2/OIDC amb el proveïdor Soffid.")
 @RestController
-@RequestMapping("api/auth")
+@RequestMapping("auth")
 public class LoginController {
 
     /**
      * Intercepts login requests and initiates an HTTP 302 redirection to this deployment's own
      * Spring Security OpenID Connect filter endpoint associated with the corporate Soffid provider.
      * Built from {@link HttpServletRequest#getContextPath()} rather than a hardcoded literal, since
-     * this module's own context-root (currently {@code /invaiback}) is not the same as
+     * this module's own context-root (currently {@code /invaiback/api}) is not the same as
      * {@code invai-api-interna}'s.
      *
      * @param request  the underlying servlet request, used to resolve this deployment's context-root

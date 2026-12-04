@@ -1,0 +1,62 @@
+<app-section-container [header]="header">
+  <app-section-actions
+    appearance="on-primary"
+    [(isFiltersCollapsed)]="isFiltersCollapsed"
+    [(quickSearchValue)]="quickSearchTerm"
+    [(selectedColumns)]="selectedColumns"
+    [availableColumns]="selectableColumns()"
+    [exportButtonAriaLabel]="exportAriaLabel"
+    [filtersSelected]="selectedFilters()"
+    [hideAddButton]="true"
+    [isExportLoading]="isExporting()"
+    [isSearchLoading]="isSearchIndicatorLoading()"
+    [quickSearchAriaLabel]="quickSearchAriaLabel"
+    (onExport)="onExport()"
+    (onQuickSearchChange)="onQuickSearchChange($event)"
+    right-top
+  />
+
+  @if (!isFiltersCollapsed()) {
+    <app-search-filters
+      [isDisable]="isLoading()"
+      [isLoading]="isLoading()"
+      (onReset)="reset()"
+      (onSearch)="onFilterSearch()"
+    >
+      <app-report-filters-form
+        part="application"
+        [form]="filtersForm"
+        [groups]="filterGroups"
+        [loadingOptions]="loadingOptions()"
+        [options]="filterOptions()"
+        [remoteLoading]="remoteLoading()"
+        [remoteSuggestions]="remoteSuggestions()"
+        (remoteSearch)="onRemoteSearch($event)"
+      />
+      <app-report-filters-form
+        more-filters
+        part="tabs"
+        [form]="filtersForm"
+        [groups]="filterGroups"
+        [loadingOptions]="loadingOptions()"
+        [options]="filterOptions()"
+        [remoteLoading]="remoteLoading()"
+        [remoteSuggestions]="remoteSuggestions()"
+        (groupOpened)="onGroupOpened($event)"
+        (remoteSearch)="onRemoteSearch($event)"
+      />
+    </app-search-filters>
+  }
+
+  <app-active-filters [chips]="activeFilterChips()" (remove)="onRemoveFilter($event)" />
+
+  <app-reports-table
+    [columns]="sortedSelectedColumns()"
+    [first]="tableFirst()"
+    [isInitialLoading]="isInitialTableLoading()"
+    [isLoading]="isLoading()"
+    [itemsList]="itemsList()"
+    (onPageChange)="onPageChange($event)"
+    (onSelectAction)="onRowAction($event)"
+  />
+</app-section-container>

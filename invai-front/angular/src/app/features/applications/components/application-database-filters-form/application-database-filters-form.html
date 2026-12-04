@@ -1,5 +1,5 @@
 <form class="invai-search-filter-grid--semantic" appSearchFilterGrid [formGroup]="form()">
-  <div class="invai-filter-field--standard">
+  <div class="invai-filter-field--compact">
     <p-floatlabel class="w-full">
       <p-select
         inputId="application-databases-filter-environment"
@@ -22,7 +22,7 @@
     </p-floatlabel>
   </div>
 
-  <div class="invai-filter-field--wide">
+  <div class="invai-filter-field--standard">
     <p-floatlabel class="w-full">
       <input
         id="application-databases-filter-server"
@@ -40,7 +40,7 @@
     </p-floatlabel>
   </div>
 
-  <div class="invai-filter-field--standard">
+  <div class="invai-filter-field--compact">
     <p-floatlabel class="w-full">
       <input
         id="application-databases-filter-version"
@@ -58,7 +58,7 @@
     </p-floatlabel>
   </div>
 
-  <div class="invai-filter-field--wide">
+  <div class="invai-filter-field--standard">
     <p-floatlabel class="w-full">
       <p-select
         inputId="application-databases-filter-database"
@@ -81,7 +81,7 @@
     </p-floatlabel>
   </div>
 
-  <div class="invai-filter-field--standard">
+  <div class="invai-filter-field--compact">
     <p-floatlabel class="w-full">
       <input
         id="application-databases-filter-service"
@@ -115,7 +115,7 @@
     </p-floatlabel>
   </div>
 
-  <div class="invai-filter-field--standard">
+  <div class="invai-filter-field--compact">
     <p-floatlabel class="w-full">
       <input
         id="application-databases-filter-type"
@@ -126,6 +126,24 @@
       />
       <label id="application-databases-filter-type-label" for="application-databases-filter-type">
         {{ labels().type }}
+      </label>
+    </p-floatlabel>
+  </div>
+
+  <div class="invai-filter-field--standard">
+    <p-floatlabel class="w-full">
+      <input
+        id="application-databases-filter-observations"
+        class="w-full"
+        type="text"
+        formControlName="observations"
+        pInputText
+      />
+      <label
+        id="application-databases-filter-observations-label"
+        for="application-databases-filter-observations"
+      >
+        {{ labels().observations }}
       </label>
     </p-floatlabel>
   </div>
@@ -147,24 +165,6 @@
         for="application-databases-filter-status"
       >
         {{ labels().status }}
-      </label>
-    </p-floatlabel>
-  </div>
-
-  <div class="invai-filter-field--full">
-    <p-floatlabel class="w-full">
-      <input
-        id="application-databases-filter-observations"
-        class="w-full"
-        type="text"
-        formControlName="observations"
-        pInputText
-      />
-      <label
-        id="application-databases-filter-observations-label"
-        for="application-databases-filter-observations"
-      >
-        {{ labels().observations }}
       </label>
     </p-floatlabel>
   </div>

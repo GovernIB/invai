@@ -10,8 +10,8 @@ interface AuthenticatedUser {
 test('shows the full name of the signed-in user with the username below it', async ({ page }) => {
   await page.goto('/');
   const me = await expectApiJsonResponse<AuthenticatedUser>(
-    await page.request.get(apiUrl(page, '/invaiback/auth/me')),
-    'GET /invaiback/auth/me',
+    await page.request.get(apiUrl(page, '/invaiback/api/auth/me')),
+    'GET /invaiback/api/auth/me',
   );
   expect(me.fullName, 'The E2E user needs a full name in the IdP').toBeTruthy();
 

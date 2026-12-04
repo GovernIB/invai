@@ -28,10 +28,16 @@ describe('applicationDocumentationResolver', () => {
     });
   });
 
-  it('reads the first page of attachments and links of the application of the route', async () => {
+  it('reads every attachment and the first page of links of the application of the route', async () => {
     await expect(resolve('7')).resolves.toEqual({ applicationId: 7, attachments, links });
     expect(getAttachments).toHaveBeenCalledWith(7, APPLICATION_ATTACHMENTS_INITIAL_PARAMS);
-    expect(APPLICATION_ATTACHMENTS_INITIAL_PARAMS).toMatchObject({ page: 0, deleted: false });
+    // The attachments are not paginated: a single page holds them all.
+    expect(APPLICATION_ATTACHMENTS_INITIAL_PARAMS).toMatchObject({
+      page: 0,
+      size: 1000,
+      sort: ['category,asc', 'subcategory,asc'],
+      deleted: false,
+    });
     expect(getLinks).toHaveBeenCalledWith(7, APPLICATION_LINKS_INITIAL_PARAMS);
     expect(APPLICATION_LINKS_INITIAL_PARAMS).toMatchObject({ page: 0, deleted: false });
   });

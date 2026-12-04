@@ -55,7 +55,7 @@ async function createExamplePerson(
   token: string,
 ): Promise<PersonRecord> {
   const person = await expectApiJsonResponse<PersonRecord>(
-    await page.request.post(apiUrl(page, '/invaiback/person'), {
+    await page.request.post(apiUrl(page, '/invaiback/api/person'), {
       data: {
         companyId: company.id,
         firstName,
@@ -64,13 +64,13 @@ async function createExamplePerson(
         personalCaib: false,
       },
     }),
-    'POST /invaiback/person',
+    'POST /invaiback/api/person',
   );
   registerSoftDeleteCleanup<PersonRecord>({
     page,
     cleanup,
     label: `help example person ${firstName}`,
-    pathname: '/invaiback/person',
+    pathname: '/invaiback/api/person',
     target: { id: person.id, matches: (item) => item.id === person.id },
   });
   return person;
@@ -184,7 +184,7 @@ test('the detail of an application: its tabs, General, Responsables and Sistemes
 
     // Responsables: one external responsible and one authorized person, both fictitious. The
     // types only CAIB staff can fill stay vacant, so no real person appears.
-    const company = await activeCatalogItem(page, '/invaiback/company');
+    const company = await activeCatalogItem(page, '/invaiback/api/company');
     const assignable = {
       appResponsibleAuthorizedId: anchors.appResponsibleAuthorizedId,
     } as DisposableApplication;

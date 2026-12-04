@@ -6,25 +6,17 @@
       }
     </div>
   }
+  <!-- Every document is listed, so there is no paginator; sorting is still the back-end's. -->
   <p-table
     dataKey="id"
-    paginatorDropdownAppendTo="body"
-    styleClass="invai-scrollable-table"
+    styleClass="invai-scrollable-table application-attachments-table"
     [columns]="columns()"
-    [currentPageReportTemplate]="CURRENT_PAGE_REPORT_TEMPLATE"
-    [first]="first()"
     [lazy]="true"
     [lazyLoadOnInit]="false"
-    [paginator]="true"
-    [paginatorStyleClass]="PAGINATOR_STYLE_CLASS"
     [pt]="{ table: { 'aria-label': texts.caption } }"
     [rowHover]="true"
-    [rows]="PAGINATOR_ROWS"
-    [rowsPerPageOptions]="ROWS_PER_PAGE_OPTIONS"
     [scrollable]="true"
-    [showCurrentPageReport]="true"
     [stripedRows]="true"
-    [totalRecords]="totalRecords()"
     [value]="value()"
     (onLazyLoad)="onPage($event)"
   >
@@ -45,44 +37,103 @@
     </ng-template>
 
     <ng-template let-attachment let-columns="columns" pTemplate="body">
-      <tr
-        class="invai-table-consultable-row"
-        tabindex="0"
-        (dblclick)="onRowActivate($event, Action.View, attachment)"
-        (keydown.enter)="onRowActivate($event, Action.View, attachment)"
-      >
-        @for (column of columns; track column.key) {
-          <td [style.min-width]="column.minWidth">
-            @if (column.key === 'state') {
-              <app-application-attachment-state-tag [status]="attachment.status" />
-            } @else {
+      @let groups = rowGroups().get(attachment.id)!;
+      @let categoryExpanded = expandedGroups().has(groups.categoryKey);
+      @let subgroupExpanded = !groups.subgroupKey || expandedGroups().has(groups.subgroupKey);
+      @if (groups.category; as header) {
+        <tr class="application-attachments-group application-attachments-group--category">
+          <th scope="rowgroup" [attr.colspan]="columns.length + 1">
+            <button
+              type="button"
+              class="application-attachments-group__toggle"
+              [attr.aria-expanded]="categoryExpanded"
+              (click)="toggleGroup(header.key)"
+            >
               <span
-                class="invai-table-cell-content"
-                [class.invai-table-cell-content--wrap]="column.wrap"
-                [style.max-width]="column.wrap ? (column.maxWidth ?? '24rem') : null"
-              >
-                {{ cellText(attachment, column.key) }}
-              </span>
-            }
-          </td>
-        }
-        <td class="invai-table-actions-column">
-          <p-button
-            severity="secondary"
-            [ariaLabel]="texts.rowActions(attachment.title)"
-            [icon]="icons.ELLIPSIS_H"
-            [pt]="{
-              root: {
-                'aria-haspopup': 'menu',
-                'aria-expanded': menuVisible() && selectedRow()?.id === attachment.id,
-                'aria-controls': rowMenu.id
+                aria-hidden="true"
+                [class]="categoryExpanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+              ></span>
+              <span
+                aria-hidden="true"
+                [class]="categoryExpanded ? 'pi pi-folder-open' : 'pi pi-folder'"
+              ></span>
+              <span class="sr-only">{{ texts.categoryFilter }}: </span>
+              <span>{{ header.label }}</span>
+            </button>
+          </th>
+        </tr>
+      }
+      @if (categoryExpanded && groups.subgroup; as header) {
+        <tr class="application-attachments-group application-attachments-group--subcategory">
+          <th scope="rowgroup" [attr.colspan]="columns.length + 1">
+            <button
+              type="button"
+              class="application-attachments-group__toggle"
+              [attr.aria-expanded]="subgroupExpanded"
+              (click)="toggleGroup(header.key)"
+            >
+              <span
+                aria-hidden="true"
+                [class]="subgroupExpanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+              ></span>
+              <span
+                aria-hidden="true"
+                [class]="subgroupExpanded ? 'pi pi-folder-open' : 'pi pi-folder'"
+              ></span>
+              @if (!header.withoutSubcategory) {
+                <span class="sr-only">{{ texts.subcategoryFilter }}: </span>
               }
-            }"
-            [text]="true"
-            (onClick)="openActionsMenu($event, attachment, rowMenu)"
-          />
-        </td>
-      </tr>
+              <span>{{ header.label }}</span>
+            </button>
+          </th>
+        </tr>
+      }
+      @if (categoryExpanded && subgroupExpanded) {
+        <tr
+          class="invai-table-consultable-row"
+          [class.application-attachments-row--in-subcategory]="groups.subgroupKey"
+          tabindex="0"
+          (click)="onRowActivate($event, Action.View, attachment)"
+          (keydown.enter)="onRowActivate($event, Action.View, attachment)"
+        >
+          @for (column of columns; track column.key; let first = $first) {
+            <td [class.application-attachments-cell--first]="first" [style.min-width]="column.minWidth">
+              @if (column.key === 'state') {
+                <app-application-attachment-state-tag [status]="attachment.status" />
+              } @else if (column.key === 'mimeType' && attachment.mimeType) {
+                <span class="application-attachments-type">
+                  <span aria-hidden="true" [class]="documentTypeIcon(attachment.mimeType.id)"></span>
+                  <span>{{ attachment.mimeType.name }}</span>
+                </span>
+              } @else {
+                <span
+                  class="invai-table-cell-content"
+                  [class.invai-table-cell-content--wrap]="column.wrap"
+                  [style.max-width]="column.wrap ? (column.maxWidth ?? '24rem') : null"
+                >
+                  {{ cellText(attachment, column.key) }}
+                </span>
+              }
+            </td>
+          }
+          <td class="invai-table-actions-column">
+            <p-button
+              severity="secondary"
+              [ariaLabel]="texts.rowActions(attachment.title)"
+              [icon]="icons.ELLIPSIS_H"
+              [pt]="{
+                root: {
+                  'aria-haspopup': 'menu',
+                  'aria-expanded': menuVisible() && selectedRow()?.id === attachment.id,
+                  'aria-controls': rowMenu.id
+                }
+              }"
+              [text]="true"
+              (onClick)="openActionsMenu($event, attachment, rowMenu)"
+            />
+          </td>
+        </tr>
+      }
     </ng-template>
 
     <ng-template pTemplate="emptymessage">

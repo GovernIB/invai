@@ -3,6 +3,7 @@ package es.caib.invai.back.ejb.application.dir3;
 import es.caib.invai.back.config.BackgroundJobAuthentication;
 import es.caib.invai.back.config.UserSessionTokenProvider;
 import es.caib.invai.back.exception.BusinessRuleException;
+import es.caib.invai.back.exception.ServiceAccountTokenException;
 import es.caib.invai.back.exception.UserSessionTokenException;
 import es.caib.invai.back.interna.application.dir3.DTO.ApplicationDir3MismatchOutputDTO;
 import es.caib.invai.back.service.model.application.dir3.Dir3MismatchAuditState;
@@ -40,8 +41,10 @@ import java.util.Objects;
  * carries the launching user's name (for the audit fields) and their login authentication, whose
  * token - renewed as it expires - the calls to {@code invai-api-interna} are made with. The audit
  * therefore depends on that user's login session staying valid at the identity provider; if it is
- * lost, the audit stops and ends {@code FAILED} with the reason. The state lives in this
- * instance's memory, so it is per application server node and is lost on restart.
+ * lost, the audit stops and ends {@code FAILED} with the reason. A scheduled audit has no user: it
+ * runs under a {@link BackgroundJobAuthentication#ofSystem system} one, attributed to the system, and its calls carry the
+ * token of the integration account; if the account can't get one, it ends {@code FAILED} too. The
+ * state lives in this instance's memory, so it is per application server node and is lost on restart.
  * </p>
  *
  * @since 1.0.6
@@ -99,7 +102,35 @@ public class Dir3BackgroundAuditServiceFacadeBean implements Dir3BackgroundAudit
             return snapshot();
         }
         Authentication userAuthentication = verifyUserSession();
+        return launch(startedBy, BackgroundJobAuthentication.ofUser(startedBy, userAuthentication));
+    }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * There is no user to check: the worker acts as the system, and its first call to {@code invai-api-interna}
+     * asks for the token of the integration account. If the account can't get one, the audit ends {@code FAILED}
+     * with the reason, like any other audit that loses its credentials.
+     * </p>
+     */
+    @Override
+    public synchronized Dir3MismatchAuditStatusOutputDTO startScheduled() {
+        if (state == Dir3MismatchAuditState.RUNNING) {
+            log.debug("Facade: DIR3 audit already running, not starting the scheduled one");
+            return snapshot();
+        }
+        return launch(Constants.SYSTEM_USER_FALLBACK, BackgroundJobAuthentication.ofSystem(Constants.SYSTEM_USER_FALLBACK));
+    }
+
+    /**
+     * Resets the state and hands the audit to the worker thread. Callers hold the lock on {@code this} and have
+     * checked that no audit is running.
+     *
+     * @param startedBy         name the audit is attributed to
+     * @param jobAuthentication authentication the worker thread acts under
+     * @return the status of the audit just started
+     */
+    private Dir3MismatchAuditStatusOutputDTO launch(String startedBy, Authentication jobAuthentication) {
         this.state = Dir3MismatchAuditState.RUNNING;
         this.startedBy = startedBy;
         this.startedAt = LocalDateTime.now();
@@ -111,7 +142,7 @@ public class Dir3BackgroundAuditServiceFacadeBean implements Dir3BackgroundAudit
         this.failedApplicationIds.clear();
 
         log.debug("Facade: Launching the background DIR3 audit requested by {}", startedBy);
-        executor.execute(() -> run(startedBy, userAuthentication));
+        executor.execute(() -> run(jobAuthentication));
         return snapshot();
     }
 
@@ -149,11 +180,12 @@ public class Dir3BackgroundAuditServiceFacadeBean implements Dir3BackgroundAudit
     }
 
     /**
-     * Body of the worker: audits every application, one at a time, under the launching user.
+     * Body of the worker: audits every application, one at a time, under the given authentication (the launching
+     * user's, or the system's for a scheduled audit).
      */
-    private void run(String username, Authentication userAuthentication) {
+    private void run(Authentication jobAuthentication) {
         SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(new BackgroundJobAuthentication(username, userAuthentication));
+        context.setAuthentication(jobAuthentication);
         SecurityContextHolder.setContext(context);
         try {
             List<Long> applicationIds = applicationService.getAllApplicationIds();
@@ -169,8 +201,10 @@ public class Dir3BackgroundAuditServiceFacadeBean implements Dir3BackgroundAudit
             }
             finish(Dir3MismatchAuditState.COMPLETED, null);
         } catch (UserSessionTokenException ex) {
-            log.error("Facade: DIR3 audit stopped, the user's session is no longer valid", ex);
-            finish(Dir3MismatchAuditState.FAILED, Constants.ERR_DIR3AUDIT_SESSION);
+            log.error("Facade: DIR3 audit stopped, its credentials are no longer valid", ex);
+            finish(Dir3MismatchAuditState.FAILED, ex instanceof ServiceAccountTokenException
+                    ? Constants.ERR_DIR3AUDIT_SERVICE_ACCOUNT
+                    : Constants.ERR_DIR3AUDIT_SESSION);
         } catch (BusinessRuleException ex) {
             log.error("Facade: DIR3 audit aborted: {}", ex.getMessage());
             finish(Dir3MismatchAuditState.FAILED, ex.getMessage());
@@ -255,6 +289,9 @@ public class Dir3BackgroundAuditServiceFacadeBean implements Dir3BackgroundAudit
         this.state = finalState;
         this.failureReason = reason;
         this.finishedAt = LocalDateTime.now();
+        log.info("Facade: DIR3 audit started by {} ended {}: {} of {} applications processed, {} mismatching, {} failed{}",
+                startedBy, finalState, processedApplications, totalApplications, mismatchedApplications.size(),
+                failedApplicationIds.size(), Objects.nonNull(reason) ? ", reason: " + reason : "");
     }
 
     /** Immutable copy of the current state; callers must hold the lock on {@code this}. */

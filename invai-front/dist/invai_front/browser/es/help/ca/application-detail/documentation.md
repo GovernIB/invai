@@ -24,7 +24,7 @@ A la fitxa de l'aplicació, trieu la pestanya **Documentació** (vegeu
   **Descarrega** baixa el fitxer de la versió vigent i **Elimina** demana confirmació per eliminar
   el document. **Descarrega** només surt si el document té una versió vigent.
 
-El document també s'obre amb doble clic o amb <kbd>Intro</kbd> a la fila.
+El document també s'obre amb un clic o amb <kbd>Intro</kbd> a la fila.
 
 ##### Enllaços
 
@@ -35,7 +35,7 @@ El document també s'obre amb doble clic o amb <kbd>Intro</kbd> a la fila.
   confirmació per eliminar-lo.
 - La **URL** obre la web en una pestanya nova.
 
-En consulta de l'enllaç, **Editar** permet modificar-lo. La consulta també s'obre amb doble clic o
+En consulta de l'enllaç, **Editar** permet modificar-lo. La consulta també s'obre amb un clic o
 amb <kbd>Intro</kbd> a la fila.
 
 #### Cerca i filtres

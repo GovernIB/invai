@@ -1,0 +1,2 @@
+import{a as t,e as p}from"./chunk-6RDRSTQK.js";import{Ec as o,pa as l}from"./chunk-LKYCDCNC.js";var a=class{constructor(e,r){this.fields=e;this.locale=r}applied=l(null);chips=o(()=>t(this.applied(),this.fields(),this.locale));apply(e){this.applied.set(e)}clear(e,r){let i=e.get(r);return i?(p(i,this.fields().find(d=>d.key===r)),!0):!1}};export{a};
+/**i18n:4b716d77d93dcb87661a2e5387c37fdde63163c97979a250c9cd1309daa5e294*/

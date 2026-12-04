@@ -82,7 +82,7 @@ async function openIntegrations(
   };
   page.on('request', (request) => {
     const url = new URL(request.url());
-    const resource = url.pathname.replace(/^\/invaiback\//, '');
+    const resource = url.pathname.replace(/^\/invaiback\/api\//, '');
     const method = request.method();
     if (resource === 'application' && method === 'GET') tab.applicationSearches.push(url);
     else if (resource === 'security-role/soffid-search') tab.roleSearches.push(url);
@@ -258,7 +258,7 @@ test('flags a role mismatch next to the system name without opening the row', as
   await page.screenshot({ path: testInfo.outputPath('integrations-roles-mismatch.png') });
 
   await page.keyboard.press('Enter');
-  await warning.dblclick();
+  await warning.click();
   await settle(page);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
@@ -286,7 +286,7 @@ test('edits a connection from the pickers loaded with the edit form', async ({
   await expect(rows(page)).toHaveCount(1);
   await startEditing(page);
 
-  await rows(page).first().dblclick();
+  await rows(page).first().click();
   const view = dialogTitled(page, 'Consultar connexió');
   await expect(view).toBeVisible();
   tab.roleSearches.length = 0;
@@ -362,7 +362,7 @@ test('adds a connection to another active application of the inventory', async (
   // INVAI itself is part of the reference data of every environment.
   const invai = await findApiCatalogItem<ApplicationRecord>({
     page,
-    pathname: '/invaiback/application',
+    pathname: '/invaiback/api/application',
     params: { statusId: ACTIVE_STATUS_ID, quickSearch: 'INVAI' },
     matches: (application) => application.code === 'INVAI',
   });
@@ -382,7 +382,7 @@ test('adds a connection to another active application of the inventory', async (
   const ownSearch = waitForApiResponse(
     page,
     'GET',
-    '/invaiback/application',
+    '/invaiback/api/application',
     (url) => url.searchParams.get('quickSearch') === disposableApplication.code,
   );
   await search.fill(disposableApplication.code);
@@ -395,7 +395,7 @@ test('adds a connection to another active application of the inventory', async (
   const invaiSearch = waitForApiResponse(
     page,
     'GET',
-    '/invaiback/application',
+    '/invaiback/api/application',
     (url) => url.searchParams.get('quickSearch') === 'INVAI',
   );
   await search.fill('INVAI');

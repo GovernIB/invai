@@ -25,7 +25,7 @@ import es.caib.invai.back.persistence.repository.application.responsibleAuthoriz
 import es.caib.invai.back.persistence.repository.application.security.core.AppSecurityRepository;
 import es.caib.invai.back.persistence.repository.application.integration.core.AppIntegrationRepository;
 import es.caib.invai.back.persistence.repository.catalog.responsibleType.ResponsibleTypeRepository;
-import es.caib.invai.back.interna.catalog.admUnit.DTO.AdmUnitOutputDTO;
+import es.caib.invai.back.interna.admUnit.DTO.AdmUnitOutputDTO;
 import es.caib.invai.back.interna.maintenance.responsible.person.DTO.PersonDir3CheckOutputDTO;
 import es.caib.invai.back.service.facade.application.security.ensClassification.AppEnsClassificationService;
 import es.caib.invai.back.service.facade.application.security.risk.AppSecurityRiskService;
@@ -33,7 +33,7 @@ import es.caib.invai.back.service.facade.application.security.webContext.AppWebC
 import es.caib.invai.back.service.facade.application.system_database.database.AppDatabaseService;
 import es.caib.invai.back.service.facade.application.system_database.system.AppSystemService;
 import es.caib.invai.back.persistence.repository.application.integration.connection.AppIntegrationConnectionRepository;
-import es.caib.invai.back.service.facade.catalog.admUnit.AdmUnitService;
+import es.caib.invai.back.service.facade.admUnit.AdmUnitService;
 import es.caib.invai.back.service.facade.maintenance.responsible.person.PersonService;
 import es.caib.invai.back.service.mapper.application.core.ApplicationMapper;
 import es.caib.invai.back.service.model.application.accessibility.AppAccessibility;
@@ -1235,6 +1235,89 @@ class ApplicationServiceFacadeBeanTest {
         verify(appResponsibleRepository, never()).findAll(any(), any(), any());
         verify(appAuthorizedRepository, never()).findAllActiveByAppResponsibleAuthorized(any());
         verify(personService, never()).checkDir3(any(), any());
+    }
+
+    @Test
+    void update_admUnitCodeUnchanged_doesNotValidateIt() {
+        // The unit may have been removed or extinguished by a synchronization: keeping its code must not fail.
+        ApplicationInputDTO inputDTO = buildInputDTO();
+        inputDTO.setAdmUnitCode("REMOVED_UNIT");
+        stubUpdateWithAdmUnitCodeChange("REMOVED_UNIT", "REMOVED_UNIT");
+
+        ApplicationOutputDTO result = applicationServiceFacadeBean.update(1L, inputDTO);
+
+        assertNotNull(result);
+        verify(admUnitService, never()).validateAdmUnitCode(any());
+    }
+
+    @Test
+    void update_admUnitCodeUnchangedAndUnitRemoved_detailHasNoAdmUnit() {
+        ApplicationInputDTO inputDTO = buildInputDTO();
+        inputDTO.setAdmUnitCode("REMOVED_UNIT");
+        stubUpdateWithAdmUnitCodeChange("REMOVED_UNIT", "REMOVED_UNIT");
+        when(admUnitService.resolveByCode("REMOVED_UNIT")).thenReturn(null);
+
+        ApplicationOutputDTO result = applicationServiceFacadeBean.update(1L, inputDTO);
+
+        assertNull(result.getAdmUnit());
+    }
+
+    @Test
+    void update_admUnitCodeReplaced_validatesNewCodeAndStoresIt() {
+        ApplicationInputDTO inputDTO = buildInputDTO();
+        inputDTO.setAdmUnitCode("NEW_UNIT");
+        stubUpdateWithAdmUnitCodeChange("OLD_UNIT", "NEW_UNIT");
+        when(appResponsibleRepository.findAll(any(), any(), any())).thenReturn(Page.empty());
+        when(appAuthorizedRepository.findAllActiveByAppResponsibleAuthorized(any())).thenReturn(List.of());
+
+        ApplicationOutputDTO result = applicationServiceFacadeBean.update(1L, inputDTO);
+
+        verify(admUnitService).validateAdmUnitCode("NEW_UNIT");
+        verify(applicationMapper).updateModelFromInput(inputDTO, activeApplication);
+        assertEquals("NEW_UNIT", result.getAdmUnit().getCode());
+    }
+
+    @Test
+    void update_admUnitCodeReplacedByInvalidOne_isRejectedBeforeSaving() {
+        ApplicationInputDTO inputDTO = buildInputDTO();
+        inputDTO.setAdmUnitCode("UNKNOWN");
+        activeApplication.setAdmUnitCode("OLD_UNIT");
+        when(applicationRepository.findById(1L)).thenReturn(activeApplication);
+        doThrow(new BusinessRuleException(Constants.ERR_ADMUNIT_NOT_FOUND)).when(admUnitService).validateAdmUnitCode("UNKNOWN");
+
+        BusinessRuleException ex = assertThrows(BusinessRuleException.class, () -> applicationServiceFacadeBean.update(1L, inputDTO));
+
+        assertEquals(Constants.ERR_ADMUNIT_NOT_FOUND, ex.getMessage());
+        verify(applicationRepository, never()).update(any(), any());
+    }
+
+    @Test
+    void update_admUnitCodeCleared_validatesBlankAndRecalculatesStatuses() {
+        ApplicationInputDTO inputDTO = buildInputDTO();
+        inputDTO.setAdmUnitCode(null);
+        stubUpdateWithAdmUnitCodeChange("OLD_UNIT", null);
+        when(admUnitService.resolveByCode(null)).thenReturn(null);
+        when(appResponsibleRepository.findAll(eq(9L), any(), any())).thenReturn(Page.empty());
+        when(appAuthorizedRepository.findAllActiveByAppResponsibleAuthorized(9L)).thenReturn(List.of());
+
+        ApplicationOutputDTO result = applicationServiceFacadeBean.update(1L, inputDTO);
+
+        verify(admUnitService).validateAdmUnitCode(null);
+        verify(appResponsibleRepository).findAll(eq(9L), any(), any());
+        assertNull(result.getAdmUnit());
+    }
+
+    @Test
+    void update_admUnitCodeAssignedForTheFirstTime_isValidated() {
+        ApplicationInputDTO inputDTO = buildInputDTO();
+        inputDTO.setAdmUnitCode("NEW_UNIT");
+        stubUpdateWithAdmUnitCodeChange(null, "NEW_UNIT");
+        when(appResponsibleRepository.findAll(any(), any(), any())).thenReturn(Page.empty());
+        when(appAuthorizedRepository.findAllActiveByAppResponsibleAuthorized(any())).thenReturn(List.of());
+
+        applicationServiceFacadeBean.update(1L, inputDTO);
+
+        verify(admUnitService).validateAdmUnitCode("NEW_UNIT");
     }
 
     @Test

@@ -49,7 +49,7 @@ lista aparecerá con las columnas de siempre.
 - **Ordenar**: haga clic en el título de una columna con flechas; otro clic invierte el orden. Solo
   se ordena por una columna a la vez. Con el teclado, llegue al título con <kbd>Tab</kbd> y pulse
   <kbd>Intro</kbd> o <kbd>Espacio</kbd>.
-- **Abrir un registro**: haga doble clic en la fila, o sitúese en ella con <kbd>Tab</kbd> y pulse
+- **Abrir un registro**: haga un clic en la fila, o sitúese en ella con <kbd>Tab</kbd> y pulse
   <kbd>Intro</kbd>.
 - **Acciones de un registro**: los tres puntos del final de la fila abren el menú del registro, por
   ejemplo **Consultar** y **Editar**.
@@ -95,4 +95,4 @@ Si una búsqueda no encuentra nada, la tabla dice «No se han encontrado resulta
 - <kbd>Esc</kbd>: cierra el desplegable o la ventana abierta, primero el desplegable.
 - <kbd>Intro</kbd>: abre la fila de la tabla en la que está, u ordena por la columna en la que está.
 - <kbd>Tab</kbd> y <kbd>Mayús</kbd> + <kbd>Tab</kbd>: pasan al control siguiente o al anterior.
-- Flechas: recorren las opciones de los desplegables, de los menús de las filas y del menú lateral.
+- Flechas: recorren las opciones de los desplegables y de los menús de las filas.

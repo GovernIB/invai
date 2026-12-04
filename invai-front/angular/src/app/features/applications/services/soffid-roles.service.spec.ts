@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { SoffidRolesService } from './soffid-roles.service';
 
-const URL = '/invaiback/security-role/soffid-search';
+const URL = '/invaiback/api/security-role/soffid-search';
 
 describe('SoffidRolesService', () => {
   let service: SoffidRolesService;

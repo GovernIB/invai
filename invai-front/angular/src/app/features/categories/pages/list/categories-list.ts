@@ -11,17 +11,14 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { ConfirmationDialogComponent } from '@components/confirmation-dialog/confirmation-dialog.component';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
 import { SearchFiltersComponent } from '@components/search-filters/search-filters.component';
 import { SectionActionsComponent } from '@components/section-actions/section-actions.component';
 import { isStructuredBadRequest } from '@core/models/api-error.model';
 import { ActionParams } from '@models/table.model';
+import { ActiveFilterField } from '@models/active-filter.model';
 import { SearchComponentBase } from '@shared/classes/search-component-base';
-import {
-  SOFT_DELETE_STATUS_UNSUPPORTED_DETAIL,
-  SOFT_DELETE_STATUS_UNSUPPORTED_SUMMARY,
-} from '@shared/constants/soft-delete-status.constants';
-import { observeUnsupportedSoftDeleteStatus } from '@shared/utils/unsupported-soft-delete-status.utils';
-import { showRestorePending } from '@shared/utils/soft-delete-actions.utils';
+import { fnSoftDeleteStatusFilterField } from '@shared/utils/active-filters.utils';
 import { TableLazyLoadEvent } from 'primeng/table';
 import {
   catchError,
@@ -79,6 +76,9 @@ import {
   CATEGORY_DELETE_SUCCESS_DETAIL,
   CATEGORY_DELETE_SUCCESS_TITLE,
   CATEGORY_LOAD_ERROR_DETAIL,
+  CATEGORY_RESTORE_ERROR_DETAIL,
+  CATEGORY_RESTORE_SUCCESS_DETAIL,
+  CATEGORY_RESTORE_SUCCESS_TITLE,
   CATEGORY_SAVE_ERROR_DETAIL,
   CATEGORY_UPDATE_SUCCESS_DETAIL,
   CATEGORY_UPDATE_SUCCESS_TITLE,
@@ -95,6 +95,7 @@ const QUICK_SEARCH_DEBOUNCE_MS = 400;
   standalone: true,
   selector: 'app-categories-list',
   imports: [
+    ActiveFiltersComponent,
     CategoriesTable,
     CategoryDialog,
     CategoryFiltersForm,
@@ -116,6 +117,13 @@ export class CategoriesList
     nameEs: CATEGORIES_FILTER_NAME_ES,
     status: $localize`Estat`,
   };
+  protected override readonly ACTIVE_FILTER_FIELDS: ActiveFilterField<
+    keyof CategoryFilters
+  >[] = [
+    { key: 'name', label: this.filterLabels.name },
+    { key: 'nameEs', label: this.filterLabels.nameEs },
+    fnSoftDeleteStatusFilterField(this.filterLabels.status),
+  ];
   protected readonly quickSearchPlaceholder = CATEGORIES_QUICK_SEARCH_PLACEHOLDER;
   protected readonly quickSearchAriaLabel = CATEGORIES_QUICK_SEARCH_ARIA_LABEL;
   protected readonly addAriaLabel = CATEGORIES_ADD_ARIA_LABEL;
@@ -161,7 +169,6 @@ export class CategoriesList
   override ngOnInit(): void {
     this.observeSearchRequests();
     this.observeQuickSearch();
-    this.observeUnsupportedStatus();
     super.ngOnInit();
   }
 
@@ -201,7 +208,7 @@ export class CategoriesList
     this.quickSearchChanges.next(value);
   }
 
-  protected onFilterSearch(): void {
+  protected override onFilterSearch(): void {
     this.tableFirst.set(0);
     this.applyFiltersAndSearch();
   }
@@ -242,7 +249,7 @@ export class CategoriesList
         this.isDeleteDialogVisible.set(true);
         break;
       case CategoryTableAction.Restore:
-        this.restoreSelectedEntity();
+        this.restoreSelectedEntity(event.params);
         break;
     }
   }
@@ -286,8 +293,34 @@ export class CategoriesList
     this.isDeleteDialogVisible.set(true);
   }
 
-  protected restoreSelectedEntity(): void {
-    showRestorePending(this.messageService);
+  protected restoreSelectedEntity(category: Category | null = this.selectedEntity()): void {
+    if (!category || this.hasMutationInProgress()) return;
+
+    this.isSaving.set(true);
+    this.categoriesService
+      .reactivate(category.id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isSaving.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          this.isDialogVisible.set(false);
+          this.selectedEntityId.set(null);
+          this.selectedEntity.set(null);
+          this.selectedEntityCanRestore.set(false);
+          this.messageService.add({
+            severity: 'success',
+            summary: CATEGORY_RESTORE_SUCCESS_TITLE,
+            detail: CATEGORY_RESTORE_SUCCESS_DETAIL,
+          });
+          this.resetAfterMutation();
+        },
+        error: (error: unknown) => {
+          if (isStructuredBadRequest(error)) return;
+          this.showError(CATEGORY_RESTORE_ERROR_DETAIL);
+        },
+      });
   }
 
   protected submitEntity(): void {
@@ -458,19 +491,6 @@ export class CategoriesList
     });
   }
 
-  private observeUnsupportedStatus(): void {
-    observeUnsupportedSoftDeleteStatus(
-      this.filtersForm.controls.status,
-      this.destroyRef,
-      () =>
-        this.messageService.add({
-          severity: 'info',
-          summary: SOFT_DELETE_STATUS_UNSUPPORTED_SUMMARY,
-          detail: SOFT_DELETE_STATUS_UNSUPPORTED_DETAIL,
-        }),
-    );
-  }
-
   private observeSearchRequests(): void {
     this.searchRequests
       .pipe(
@@ -502,7 +522,7 @@ export class CategoriesList
     const size = event?.rows ?? DEFAULT_PAGE_SIZE;
     const sortField = Array.isArray(event?.sortField) ? event.sortField[0] : event?.sortField;
     const sortDirection = event?.sortOrder === -1 ? 'desc' : event?.sortOrder === 1 ? 'asc' : null;
-    const quickSearch = this.quickSearchTerm.trim();
+    const search = this.quickSearchTerm.trim();
 
     return {
       page: Math.floor(first / size),
@@ -510,7 +530,8 @@ export class CategoriesList
       sort: sortField && sortDirection ? `${sortField},${sortDirection}` : undefined,
       name: filters.name || undefined,
       nameEs: filters.nameEs || undefined,
-      quickSearch: quickSearch || undefined,
+      statusId: filters.status ?? undefined,
+      search: search || undefined,
     };
   }
 }

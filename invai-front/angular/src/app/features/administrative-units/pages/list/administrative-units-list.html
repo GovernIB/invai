@@ -1,0 +1,60 @@
+<section class="flex flex-column gap-4" [attr.aria-label]="header">
+  @if (syncSummary(); as sync) {
+    <app-administrative-units-sync-summary
+      [last]="sync.last"
+      [loadFailed]="sync.loadFailed"
+      [synchronizing]="isSynchronizing()"
+      (synchronize)="synchronize()"
+    />
+  }
+
+  <!--
+    Inside the maintenances frame, so its toolbar sits in the body, above the filters and the table it
+    governs, as in the other maintenance lists.
+  -->
+  <app-section-actions
+    class="flex justify-content-end"
+    columnsInputId="administrative-units-columns"
+    [(isFiltersCollapsed)]="isFiltersCollapsed"
+    [(selectedColumns)]="selectedColumns"
+    [availableColumns]="selectableColumns()"
+    [filtersSelected]="selectedFilters()"
+    [hideAddButton]="true"
+    [hideExportButton]="true"
+    [hideQuickSearch]="true"
+  >
+    <!-- Unfolds or folds every loaded unit with children; the table keeps which are unfolded. -->
+    <app-expand-all-button
+      before-buttons
+      [collapseLabel]="collapseAllLabel"
+      [disabled]="!unitsTable.hasExpandableUnits()"
+      [expandLabel]="expandAllLabel"
+      [expanded]="unitsTable.allExpanded()"
+      (toggleAll)="unitsTable.toggleAll()"
+    />
+  </app-section-actions>
+
+  @if (!isFiltersCollapsed()) {
+    <app-search-filters
+      [hideMoreFiltersButton]="true"
+      [isDisable]="isLoading()"
+      [isLoading]="isLoading()"
+      (onReset)="reset()"
+      (onSearch)="onFilterSearch()"
+    >
+      <app-administrative-unit-filters-form [form]="filtersForm" [labels]="filterLabels" />
+    </app-search-filters>
+  }
+
+  <app-active-filters [chips]="activeFilterChips()" (remove)="onRemoveFilter($event)" />
+
+  <app-administrative-units-table
+    #unitsTable
+    [columns]="sortedSelectedColumns()"
+    [expandAll]="hasAppliedSearch()"
+    (onSelectAction)="onUnitAction($event)"
+    [isInitialLoading]="isInitialTableLoading()"
+    [isLoading]="isLoading()"
+    [itemsList]="itemsList()"
+  />
+</section>

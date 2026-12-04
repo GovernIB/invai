@@ -9,6 +9,12 @@ import { Select } from 'primeng/select';
 import { PhysicalServerFiltersFormGroup } from '../../forms/physical-server-filters-form.factory';
 import { INFRASTRUCTURE_STATUS_OPTIONS } from '../../systems.constants';
 
+export const PHYSICAL_SERVER_FILTER_LABELS = {
+  name: $localize`Servidor`,
+  environment: $localize`Entorn`,
+  status: $localize`Estat`,
+};
+
 @Component({
   selector: 'app-physical-server-filters-form',
   standalone: true,
@@ -27,9 +33,5 @@ export class PhysicalServerFiltersForm {
   environmentOptions = input.required<EnvironmentCatalogOption[]>();
 
   protected readonly statusOptions = INFRASTRUCTURE_STATUS_OPTIONS;
-  protected readonly labels = {
-    name: $localize`Servidor`,
-    environment: $localize`Entorn`,
-    status: $localize`Estat`,
-  };
+  protected readonly labels = PHYSICAL_SERVER_FILTER_LABELS;
 }

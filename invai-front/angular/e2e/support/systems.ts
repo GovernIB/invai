@@ -8,12 +8,12 @@ export const ACTIVE_STATUS_ID = 1;
 export const INACTIVE_STATUS_ID = 2;
 
 export const SYSTEMS_API = {
-  environments: '/invaiback/environment',
-  servers: '/invaiback/server',
-  systems: '/invaiback/system',
-  databaseVendors: '/invaiback/database-vendor',
-  databases: '/invaiback/database',
-  serverTypes: '/invaiback/server-type',
+  environments: '/invaiback/api/environment',
+  servers: '/invaiback/api/server',
+  systems: '/invaiback/api/system',
+  databaseVendors: '/invaiback/api/database-vendor',
+  databases: '/invaiback/api/database',
+  serverTypes: '/invaiback/api/server-type',
 } as const;
 
 export type ServerTypeCode = 'APPLICATION' | 'DATABASE';

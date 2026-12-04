@@ -54,7 +54,7 @@
           },
           "configurations": {
             "production": {
-              "baseHref": "/invaifront/",
+              "baseHref": "/invaiback/",
               "budgets": [
                 {
                   "type": "initial",

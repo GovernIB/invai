@@ -16,8 +16,8 @@ import { ACTIVE_STATUS_ID, registerSoftDeleteCleanup } from './support/systems';
 import { selectFilteredOption, selectRowAction } from './support/ui';
 
 const API = {
-  externalSystems: '/invaiback/external-system',
-  companies: '/invaiback/company',
+  externalSystems: '/invaiback/api/external-system',
+  companies: '/invaiback/api/company',
 } as const;
 const PANEL_TITLE = 'Sistemes externs';
 

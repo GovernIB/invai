@@ -1,0 +1,49 @@
+<section
+  class="administrative-unit-applications"
+  aria-labelledby="administrative-unit-applications-title"
+>
+  <div class="administrative-unit-applications__header">
+    <h2 id="administrative-unit-applications-title">{{ title() }}</h2>
+    <app-section-actions
+      [(isFiltersCollapsed)]="isFiltersCollapsed"
+      [filtersSelected]="selectedFilters()"
+      [hideAddButton]="true"
+      [hideColumnsButton]="true"
+      [hideExportButton]="true"
+      [hideQuickSearch]="true"
+    />
+  </div>
+
+  @if (!isFiltersCollapsed()) {
+    <app-search-filters
+      [headingLevel]="3"
+      [hideMoreFiltersButton]="true"
+      [isDisable]="isLoading()"
+      [isLoading]="isLoading()"
+      (onReset)="reset()"
+      (onSearch)="onFilterSearch()"
+    >
+      <app-application-filters-form
+        [form]="filtersForm"
+        [infrastructureOptions]="infrastructureOptions()"
+        [labels]="filterLabels"
+        [options]="options()"
+        [responsibleLoading]="isResponsibleSearchLoading()"
+        [responsibleOptions]="responsibleOptions()"
+        (responsibleSearch)="onResponsibleSearch($event)"
+      />
+    </app-search-filters>
+  }
+
+  <app-active-filters [chips]="activeFilterChips()" (remove)="onRemoveFilter($event)" />
+
+  <app-applications-table
+    [columns]="sortedSelectedColumns()"
+    [first]="tableFirst()"
+    [isInitialLoading]="isInitialTableLoading()"
+    [isLoading]="isLoading()"
+    [itemsList]="itemsList()"
+    (onPageChange)="onPageChange($event)"
+    (onSelectAction)="onApplicationAction($event)"
+  />
+</section>

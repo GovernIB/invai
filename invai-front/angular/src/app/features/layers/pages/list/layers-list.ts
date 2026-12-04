@@ -12,11 +12,14 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { ConfirmationDialogComponent } from '@components/confirmation-dialog/confirmation-dialog.component';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
 import { SearchFiltersComponent } from '@components/search-filters/search-filters.component';
 import { SectionActionsComponent } from '@components/section-actions/section-actions.component';
 import { isStructuredBadRequest } from '@core/models/api-error.model';
 import { ActionParams } from '@models/table.model';
+import { ActiveFilterField } from '@models/active-filter.model';
 import { SearchComponentBase } from '@shared/classes/search-component-base';
+import { fnSoftDeleteStatusFilterField } from '@shared/utils/active-filters.utils';
 import { TableLazyLoadEvent } from 'primeng/table';
 import {
   catchError,
@@ -75,6 +78,7 @@ const QUICK_SEARCH_DEBOUNCE_MS = 400;
   selector: 'app-layers-list',
   standalone: true,
   imports: [
+    ActiveFiltersComponent,
     ConfirmationDialogComponent,
     LayerDialog,
     LayerFiltersForm,
@@ -90,6 +94,12 @@ export class LayersList extends SearchComponentBase<Layer, LayerFilters> impleme
   protected override readonly ALL_TABLE_COLUMNS = LAYERS_TABLE_COLUMNS;
   protected readonly title = LAYERS_LIST_TITLE;
   protected readonly filterLabels = { name: LAYERS_FILTER_NAME, status: LAYERS_FILTER_STATUS };
+  protected override readonly ACTIVE_FILTER_FIELDS: ActiveFilterField<
+    keyof LayerFilters
+  >[] = [
+    { key: 'name', label: this.filterLabels.name },
+    fnSoftDeleteStatusFilterField(this.filterLabels.status),
+  ];
   protected readonly quickSearchPlaceholder = LAYERS_QUICK_SEARCH_PLACEHOLDER;
   protected readonly quickSearchAriaLabel = LAYERS_QUICK_SEARCH_ARIA_LABEL;
   protected readonly addAriaLabel = LAYERS_ADD_ARIA_LABEL;
@@ -160,7 +170,7 @@ export class LayersList extends SearchComponentBase<Layer, LayerFilters> impleme
     this.quickSearchChanges.next(value);
   }
 
-  protected onFilterSearch(): void {
+  protected override onFilterSearch(): void {
     this.tableFirst.set(0);
     this.applyFiltersAndSearch();
   }

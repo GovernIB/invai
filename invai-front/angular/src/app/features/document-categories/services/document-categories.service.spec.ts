@@ -8,7 +8,7 @@ import { documentCategoriesPage, documentCategory } from '../document-categories
 import { DocumentCategoriesService } from './document-categories.service';
 
 describe('DocumentCategoriesService', () => {
-  const url = '/invaiback/documentation/category';
+  const url = '/invaiback/api/documentation/category';
   let service: DocumentCategoriesService;
   let http: HttpTestingController;
 

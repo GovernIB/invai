@@ -21,7 +21,7 @@ A la fitxa de l'aplicació, trieu la pestanya **Integracions** (vegeu
 - Els tres punts de cada fila, en edició: **Consulta**, **Edita** i **Dona de baixa**.
 - **Torna a carregar les integracions**: torna a provar de carregar les dades de la pestanya.
 
-En consulta, feu doble clic o premeu <kbd>Intro</kbd> a la fila per obrir **Consultar connexió**.
+En consulta, feu un clic o premeu <kbd>Intro</kbd> a la fila per obrir **Consultar connexió**.
 
 #### Taula de resultats
 

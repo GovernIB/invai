@@ -35,13 +35,13 @@ describe('DIR3 HTTP contracts', () => {
     const service = TestBed.inject(ApplicationDir3ValidationService);
     service.validateManually(501, 'Motiu').subscribe({ error: () => {} });
     http
-      .expectOne('/invaiback/application/dir3-validation/manual-validate/501')
+      .expectOne('/invaiback/api/application/dir3-validation/manual-validate/501')
       .flush(null, { status: 500, statusText: 'Error' });
     expect(responsibles).not.toHaveBeenCalled();
     expect(authorized).not.toHaveBeenCalled();
     service.validateManually(501, 'Motiu').subscribe();
     const request = http.expectOne(
-      '/invaiback/application/dir3-validation/manual-validate/501',
+      '/invaiback/api/application/dir3-validation/manual-validate/501',
     );
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual({ reason: 'Motiu' });

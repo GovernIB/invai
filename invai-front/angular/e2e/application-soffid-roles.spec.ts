@@ -17,8 +17,8 @@ import { uniqueToken } from './support/data';
 import { apiUrl, expectJsonResponse, failApiRequest, waitForApiResponse } from './support/http';
 import { selectFirstOption } from './support/ui';
 
-const APPLICATION_API = '/invaiback/application';
-const ASSIGN_ROLES = /^\/invaiback\/application\/assign-roles\/\d+$/;
+const APPLICATION_API = '/invaiback/api/application';
+const ASSIGN_ROLES = /^\/invaiback\/api\/application\/assign-roles\/\d+$/;
 const ROLES_FAILURE = {
   status: 400,
   json: { error: 'Error de Soffid', message: "No s'ha pogut consultar Soffid." },
@@ -32,7 +32,7 @@ function recordApplicationCalls(page: Page): string[] {
     const method = request.method();
     if (
       (path === APPLICATION_API && method === 'POST') ||
-      /^\/invaiback\/application\/(\d+|assign-roles\/\d+|reactivate\/\d+)$/.test(path)
+      /^\/invaiback\/api\/application\/(\d+|assign-roles\/\d+|reactivate\/\d+)$/.test(path)
     ) {
       calls.push(`${method} ${path}`);
     }

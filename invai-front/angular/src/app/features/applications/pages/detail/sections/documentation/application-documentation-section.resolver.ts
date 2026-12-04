@@ -12,14 +12,21 @@ import {
 } from '../../../../application-documentation.model';
 import { ApplicationDocumentationService } from '../../../../services/application-documentation.service';
 import { ApplicationLinksService } from '../../../../services/application-links.service';
+import {
+  APPLICATION_ATTACHMENTS_GROUP_SORT,
+  APPLICATION_ATTACHMENTS_LISTING_SIZE,
+} from './application-documentation.constants';
 
 export const APPLICATION_DOCUMENTATION_RESOLVE_KEY = 'applicationDocumentation';
 
 export const APPLICATION_DOCUMENTATION_INITIAL_PARAMS = { page: 0, size: PAGINATOR_ROWS };
 
-// The attachments listing leaves out the deleted documents.
+// The attachments listing leaves out the deleted documents, is grouped by category and
+// subcategory and is not paginated.
 export const APPLICATION_ATTACHMENTS_INITIAL_PARAMS: ApplicationAttachmentPageParams = {
-  ...APPLICATION_DOCUMENTATION_INITIAL_PARAMS,
+  page: 0,
+  size: APPLICATION_ATTACHMENTS_LISTING_SIZE,
+  sort: [...APPLICATION_ATTACHMENTS_GROUP_SORT],
   deleted: false,
 };
 

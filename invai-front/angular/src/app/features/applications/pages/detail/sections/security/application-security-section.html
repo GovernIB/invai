@@ -84,6 +84,10 @@
           </form>
         </app-search-filters>
       }
+      <app-active-filters
+        [chips]="roleActiveFilterChips()"
+        (remove)="onRoleFilterRemove($event)"
+      />
       <app-application-security-resource-table
         kind="role"
         [columns]="roleColumns"

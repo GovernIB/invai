@@ -11,12 +11,15 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '@components/confirmation-dialog/confirmation-dialog.component';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
 import { SearchFiltersComponent } from '@components/search-filters/search-filters.component';
 import { SectionActionsComponent } from '@components/section-actions/section-actions.component';
 import { isStructuredBadRequest } from '@core/models/api-error.model';
 import { SpringPage } from '@models/page.model';
 import { ActionParams } from '@models/table.model';
+import { ActiveFilterField } from '@models/active-filter.model';
 import { SearchComponentBase } from '@shared/classes/search-component-base';
+import { fnSoftDeleteStatusFilterField } from '@shared/utils/active-filters.utils';
 import { TableLazyLoadEvent } from 'primeng/table';
 import {
   catchError,
@@ -90,6 +93,7 @@ const kindOf = (category: DocumentCategory): DocumentCategoryKind =>
   selector: 'app-document-categories-list',
   standalone: true,
   imports: [
+    ActiveFiltersComponent,
     ConfirmationDialogComponent,
     DocumentCategoriesTable,
     DocumentCategoryDialog,
@@ -110,6 +114,12 @@ export class DocumentCategoriesList
     name: DOCUMENT_CATEGORIES_FILTER_NAME,
     status: DOCUMENT_CATEGORIES_FILTER_STATUS,
   };
+  protected override readonly ACTIVE_FILTER_FIELDS: ActiveFilterField<
+    keyof DocumentCategoryFilters
+  >[] = [
+    { key: 'name', label: this.filterLabels.name },
+    fnSoftDeleteStatusFilterField(this.filterLabels.status),
+  ];
   protected readonly quickSearchPlaceholder = DOCUMENT_CATEGORIES_QUICK_SEARCH_PLACEHOLDER;
   protected readonly quickSearchAriaLabel = DOCUMENT_CATEGORIES_QUICK_SEARCH_ARIA_LABEL;
   protected readonly addAriaLabel = DOCUMENT_CATEGORIES_ADD_ARIA_LABEL;
@@ -199,7 +209,7 @@ export class DocumentCategoriesList
     this.quickSearchChanges.next(value);
   }
 
-  protected onFilterSearch(): void {
+  protected override onFilterSearch(): void {
     this.tableFirst.set(0);
     this.applyFiltersAndSearch();
   }

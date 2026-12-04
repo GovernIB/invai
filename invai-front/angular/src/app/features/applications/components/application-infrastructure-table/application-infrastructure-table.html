@@ -57,7 +57,7 @@
       <tr
         class="invai-table-consultable-row"
         tabindex="0"
-        (dblclick)="onRowActivate($event, ApplicationInfrastructureTableAction.View, rowData)"
+        (click)="onRowActivate($event, ApplicationInfrastructureTableAction.View, rowData)"
         (keydown.enter)="onRowActivate($event, ApplicationInfrastructureTableAction.View, rowData)"
       >
         @for (column of columns; track column.key) {

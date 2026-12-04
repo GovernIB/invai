@@ -215,9 +215,9 @@ export async function runNamedResourceLifecycle(
       await expect(findRow(panel, initial.name)).toBeVisible();
     });
 
-    await test.step('double click consults the record in read-only mode', async () => {
+    await test.step('single click consults the record in read-only mode', async () => {
       const detailPromise = waitForApiResponse(page, 'GET', `${resource.apiPath}/${target.id}`);
-      await findRow(panel, initial.name).dblclick();
+      await findRow(panel, initial.name).click();
       await expectJsonResponse<NamedResourceRecord>(await detailPromise);
       await expect(
         dialog.getByRole('heading', { name: `Consultar ${resource.singular}`, exact: true }),
@@ -305,7 +305,7 @@ export async function runNamedResourceLifecycle(
       await expect(row).toBeVisible();
       await expect(row.getByRole('button', { name: INACTIVE_ROW_ACTIONS_BUTTON })).toBeVisible();
 
-      await row.dblclick();
+      await row.click();
       await expect(
         dialog.getByRole('heading', { name: `Consultar ${resource.singular}`, exact: true }),
       ).toBeVisible();

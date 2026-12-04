@@ -26,11 +26,15 @@ import { ResponsibleAuthorizationTypesService } from '../../services/responsible
 import { toResponsibleAuthorizationPageParams } from '../../responsibles.utils';
 import { localizedName } from '@shared/utils/localized-name.utils';
 import { ResponsibleMaintenanceListBase } from '../responsible-maintenance-list.base';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
+import { ActiveFilterField } from '@models/active-filter.model';
+import { fnSoftDeleteStatusFilterField } from '@shared/utils/active-filters.utils';
 
 @Component({
   selector: 'app-responsible-authorizations-list',
   standalone: true,
   imports: [
+    ActiveFiltersComponent,
     ConfirmationDialogComponent,
     ResponsibleAuthorizationsTable,
     ResponsibleAuthorizationDialog,
@@ -57,6 +61,11 @@ export class ResponsibleAuthorizationsList extends ResponsibleMaintenanceListBas
     nameEs: this.copy.nameEs,
     status: RESPONSIBLE_COMMON_COPY.status,
   };
+  protected override readonly ACTIVE_FILTER_FIELDS: ActiveFilterField<keyof ResponsibleAuthorizationFilters>[] = [
+    { key: 'name', label: this.filterLabels.name },
+    { key: 'nameEs', label: this.filterLabels.nameEs },
+    fnSoftDeleteStatusFilterField(this.filterLabels.status),
+  ];
 
   private readonly service = inject(ResponsibleAuthorizationTypesService);
   private readonly locale = inject(LOCALE_ID);

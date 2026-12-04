@@ -79,7 +79,7 @@ i triar quantes files es veuen (10 per defecte).
 
 ![Menú d'accions d'una fila obert, amb les opcions Consulta i Edita](imgs/row-actions.webp)
 
-Per obrir una aplicació, feu doble clic a la fila, o situeu-vos-hi amb <kbd>Tab</kbd> i premeu
+Per obrir una aplicació, feu un clic a la fila, o situeu-vos-hi amb <kbd>Tab</kbd> i premeu
 <kbd>Intro</kbd>: s'obre la seva fitxa, a la pestanya **General**. Els tres punts del final de la
 fila obren el menú de l'aplicació:
 

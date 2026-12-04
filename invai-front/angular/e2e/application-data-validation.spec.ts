@@ -193,7 +193,7 @@ test('keeps the tab read-only for an inactive application', async ({
 }, testInfo) => {
   const record = await prepareDataAnchor(page, disposableApplication);
   const deactivated = await page.request.delete(
-    apiUrl(page, `/invaiback/application/${disposableApplication.id}`),
+    apiUrl(page, `/invaiback/api/application/${disposableApplication.id}`),
   );
   expect(deactivated.ok(), await deactivated.text()).toBeTruthy();
   await gotoDataTab(page, disposableApplication);

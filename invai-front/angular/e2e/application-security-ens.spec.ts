@@ -25,18 +25,18 @@ interface NamedItem {
 
 // Identifiers of the reference data of the security catalogues, looked up by name.
 async function catalogIds(page: Page, pathname: string, names: string[]) {
-  const response = await page.request.get(apiUrl(page, `/invaiback/${pathname}`), {
+  const response = await page.request.get(apiUrl(page, `/invaiback/api/${pathname}`), {
     params: { page: 0, size: 100, statusId: 1 },
   });
   const body = await expectApiJsonResponse<NamedItem[] | { content: NamedItem[] }>(
     response,
-    `GET /invaiback/${pathname}`,
+    `GET /invaiback/api/${pathname}`,
   );
   const items = Array.isArray(body) ? body : body.content;
   return Object.fromEntries(
     names.map((name) => {
       const item = items.find((candidate) => candidate.name === name);
-      if (!item) throw new Error(`/invaiback/${pathname} has no ${name}`);
+      if (!item) throw new Error(`/invaiback/api/${pathname} has no ${name}`);
       return [name, item.id];
     }),
   );
@@ -377,7 +377,7 @@ test('creates, consults and deactivates a security risk', async ({
   const created = rows.filter({ hasText: text });
   await expect(created.locator('td')).toHaveText(['Alt', text, 'Salut Pública', '']);
 
-  await created.dblclick();
+  await created.click();
   const consult = dialogTitled(page, 'Consulta el risc de seguretat');
   await expect(consult.getByLabel('Nivell')).toHaveText('Alt');
   await expect(consult.getByLabel('Àmbit')).toHaveText('Salut Pública');

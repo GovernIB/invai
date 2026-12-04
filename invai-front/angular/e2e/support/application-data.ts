@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import type { DisposableApplication } from './application.fixture';
 import { apiUrl, expectApiJsonResponse } from './http';
 
-export const DATA_API = '/invaiback/application/data';
+export const DATA_API = '/invaiback/api/application/data';
 // The back-end checks each URL for real: the CAIB home page answers, while the default URLs derived
 // from the code of a new application and the reserved example.* domains never do.
 export const ANSWERING_URL = 'https://www.caib.es/';
@@ -48,7 +48,7 @@ export async function prepareDataAnchor(
 }
 
 // Requests of the data tab: `checks` holds the URLs asked with check-url, `requests` every other
-// read or write of the anchor, with its path relative to /invaiback/.
+// read or write of the anchor, with its path relative to /invaiback/api/.
 export function recordDataRequests(page: Page): { requests: DataRequest[]; checks: string[] } {
   const recorded = { requests: [] as DataRequest[], checks: [] as string[] };
   page.on('request', (request) => {
@@ -60,7 +60,7 @@ export function recordDataRequests(page: Page): { requests: DataRequest[]; check
     }
     recorded.requests.push({
       method: request.method(),
-      path: url.pathname.replace('/invaiback/', ''),
+      path: url.pathname.replace('/invaiback/api/', ''),
       body: request.method() === 'GET' ? null : request.postDataJSON(),
     });
   });

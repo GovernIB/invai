@@ -1,0 +1,1 @@
+var i={BASE:"unidades-organicas",SYNC:"sincronizacion"},t={BASE:"Ut. Org\xE1nica",SYNC:"Sincronizaci\xF3n"};export{i as a,t as b};/**i18n:4b716d77d93dcb87661a2e5387c37fdde63163c97979a250c9cd1309daa5e294*/

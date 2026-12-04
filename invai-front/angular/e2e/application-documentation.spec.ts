@@ -11,7 +11,7 @@ import { signedInUsername } from './support/application-security';
 import { type DisposableApplication, expect, test } from './support/application.fixture';
 import type { CleanupRegistry } from './support/cleanup-registry';
 import { apiUrl, expectJsonResponse, failApiRequest, waitForApiResponse } from './support/http';
-import { selectOption } from './support/ui';
+import { dialogFooterButton, selectOption } from './support/ui';
 
 interface DocumentationTab {
   documentation: Documentation;
@@ -29,7 +29,7 @@ async function openDocumentationTab(
   const documentation = await seedDocumentation(page, cleanup, application, test.info());
   if (inactive) {
     const deactivated = await page.request.delete(
-      apiUrl(page, `/invaiback/application/${application.id}`),
+      apiUrl(page, `/invaiback/api/application/${application.id}`),
     );
     expect(deactivated.ok(), await deactivated.text()).toBeTruthy();
   }
@@ -37,7 +37,7 @@ async function openDocumentationTab(
     await failApiRequest(
       page,
       'GET',
-      '/invaiback/mime-type',
+      '/invaiback/api/mime-type',
       { status: 500, json: {} },
       { times: Number.POSITIVE_INFINITY },
     );
@@ -49,6 +49,10 @@ async function openDocumentationTab(
 }
 
 const attachments = (page: Page) => page.getByRole('table', { name: "Adjunts de l'aplicació" });
+// The rows of the documents, without the header rows of their category and subcategory groups.
+const documentRows = (page: Page) => attachments(page).locator('tbody tr.invai-table-consultable-row');
+const groupToggle = (page: Page, level: 'Categoria' | 'Subcategoria', name: string) =>
+  attachments(page).getByRole('button', { name: `${level}: ${name}`, exact: true });
 const links = (page: Page) => page.getByRole('table', { name: "Enllaços de l'aplicació" });
 const documentUrl = (application: DisposableApplication, id: number) =>
   new RegExp(`/aplicacions/${application.id}/documentation/${id}$`);
@@ -59,7 +63,26 @@ const today = () => {
   return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${String(now.getFullYear()).slice(2)}`;
 };
 
+// The toolbar button that unfolds every group of the attachments, or folds them all once they all
+// are; its name tells which.
+const expandAllGroups = (page: Page) =>
+  page.getByRole('button', { name: "Desplega tots els grups d'adjunts", exact: true });
+const collapseAllGroups = (page: Page) =>
+  page.getByRole('button', { name: "Plega tots els grups d'adjunts", exact: true });
+
+// Every group of the attachments starts folded: unfold them all, the subgroups each category shows
+// included, once the listing is shown, unless they all already are.
+async function expandAttachmentGroups(page: Page) {
+  await expect(attachments(page).locator('.application-attachments-group__toggle').first()).toBeVisible();
+  if (await expandAllGroups(page).isVisible()) await expandAllGroups(page).click();
+  await expect(collapseAllGroups(page)).toBeVisible();
+  await expect(
+    attachments(page).locator('.application-attachments-group__toggle[aria-expanded="false"]'),
+  ).toHaveCount(0);
+}
+
 async function rowAction(page: Page, kind: "l'adjunt" | "l'enllaç", title: string, action: string) {
+  if (kind === "l'adjunt") await expandAttachmentGroups(page);
   await page.getByRole('button', { name: `Accions de ${kind} «${title}»` }).click();
   await page.getByRole('menuitem', { name: action, exact: true }).click();
 }
@@ -81,21 +104,72 @@ test('shows the attachments and links of an application in its Documentació tab
   await expect(page.getByRole('heading', { level: 3, name: 'Enllaços' })).toBeVisible();
 
   await expect(attachments(page).locator('thead th')).toHaveText([
-    'Títol',
+    'Nom',
     'Tipus doc.',
-    'Categoria',
-    'Subcategoria',
     'Versió',
     'Estat',
     'Accions',
   ]);
-  await expect(attachments(page).locator('tbody tr')).toHaveCount(10);
+  // Every document is listed at once: they are folded into groups instead of paginated.
+  await expect(page.locator('app-application-attachments-table .p-paginator')).toHaveCount(0);
+
+  // The documents are grouped by category and subcategory, and every group starts folded. A
+  // document of a deleted category is still listed under it.
+  const { categories } = documentation;
+  const technical = groupToggle(page, 'Categoria', categories.technical.name);
+  const manuals = groupToggle(page, 'Subcategoria', categories.manuals.name);
   const manual = attachments(page).getByRole('row', { name: /Manual API v2/ });
+  await expect(attachments(page).locator('tbody tr')).toHaveText([
+    `Categoria: ${categories.procurement.name}`,
+    `Categoria: ${categories.regulations.name}`,
+    `Categoria: ${categories.protection.name}`,
+    `Categoria: ${categories.technical.name}`,
+  ]);
+  await expect(documentRows(page)).toHaveCount(0);
+  await expect(technical).toHaveAttribute('aria-expanded', 'false');
+
+  // Unfolding a category shows its subcategories, folded too; the keyboard works as on any button.
+  await technical.press('Enter');
+  await expect(technical).toHaveAttribute('aria-expanded', 'true');
+  await expect(manuals).toHaveAttribute('aria-expanded', 'false');
+  await expect(manual).toHaveCount(0);
+  await manuals.press('Space');
+  await expect(manuals).toHaveAttribute('aria-expanded', 'true');
   await expect(manual).toContainText('PDF');
-  await expect(manual).toContainText(documentation.categories.technical.name);
-  await expect(manual).toContainText(documentation.categories.manuals.name);
+  await expect(manual.locator('.pi-file-pdf')).toBeVisible();
   await expect(manual).toContainText('Vigent');
-  await expect(page.getByText('Mostrant 1 a 10 de 12 registres')).toBeVisible();
+  await manuals.click();
+  await expect(manual).toHaveCount(0);
+  await technical.click();
+  await expect(manuals).toHaveCount(0);
+
+  // The toolbar button unfolds every group at once, subgroups included, and keeps the focus while
+  // its name turns to folding them all. The documents without a subcategory come after those of
+  // the subcategories, under a header of their own.
+  await expandAllGroups(page).click();
+  await expect(collapseAllGroups(page)).toBeFocused();
+  await expect(documentRows(page)).toHaveCount(12);
+  await expect(
+    attachments(page).locator('.application-attachments-group__toggle[aria-expanded="false"]'),
+  ).toHaveCount(0);
+  const bodyRows = attachments(page).locator('tbody tr');
+  const [withoutSubcategory, last] = await bodyRows.evaluateAll((rows) =>
+    rows.slice(-2).map((row) => row.textContent?.replace(/\s+/g, ' ').trim()),
+  );
+  expect(withoutSubcategory).toBe('Sense subcategoria');
+  expect(last).toContain('Diagrama de la infraestructura');
+
+  // Pressing it again folds them all; the keyboard works as on any button.
+  await collapseAllGroups(page).press('Enter');
+  await expect(expandAllGroups(page)).toBeFocused();
+  await expect(bodyRows).toHaveText([
+    `Categoria: ${categories.procurement.name}`,
+    `Categoria: ${categories.regulations.name}`,
+    `Categoria: ${categories.protection.name}`,
+    `Categoria: ${categories.technical.name}`,
+  ]);
+  await expandAttachmentGroups(page);
+  await expect(documentRows(page)).toHaveCount(12);
 
   await expect(links(page).locator('tbody tr')).toHaveCount(6);
   await expect(links(page).locator('thead th')).toHaveText([
@@ -131,29 +205,34 @@ test('searches by title, filters by state and sorts the attachments', async ({
   disposableApplication,
 }) => {
   await openDocumentationTab(page, cleanupRegistry, disposableApplication);
+  await expandAttachmentGroups(page);
 
   await expect(page.getByRole('textbox', { name: "Cerca ràpida d'adjunts" })).toHaveAttribute(
     'placeholder',
     'Cerca per títol',
   );
   await page.getByRole('textbox', { name: "Cerca ràpida d'adjunts" }).fill('manual');
-  await expect(attachments(page).locator('tbody tr')).toHaveCount(3);
+  await expect(documentRows(page)).toHaveCount(3);
+
+  // A column orders the documents within their group: these three share a subcategory.
+  await attachments(page).getByRole('columnheader', { name: /Nom/ }).click();
+  await expect(documentRows(page).first()).toContainText('Manual API v2');
+  await attachments(page).getByRole('columnheader', { name: /Nom/ }).click();
+  await expect(documentRows(page).first()).toContainText('Manual de seguretat informàtica');
+
   await page.getByRole('textbox', { name: "Cerca ràpida d'adjunts" }).fill('');
-  await expect(attachments(page).locator('tbody tr')).toHaveCount(10);
+  await expect(documentRows(page)).toHaveCount(12);
 
   await page.getByRole('button', { name: /Filtres dels adjunts/ }).click();
   await selectOption(page, 'application-attachments-filter-state', 'Obsolet');
   await page.getByRole('button', { name: /^\W*Cerca$/ }).click();
-  await expect(attachments(page).locator('tbody tr')).toHaveCount(2);
+  await expect(documentRows(page)).toHaveCount(2);
 
-  await attachments(page).getByRole('columnheader', { name: /Títol/ }).click();
-  await expect(attachments(page).locator('tbody tr').first()).toContainText(
-    'Documentació per als usuaris finals',
-  );
+  // Sorting by version keeps the groups: the documents stay under their category.
   await attachments(page)
     .getByRole('columnheader', { name: /Versió/ })
     .click();
-  await expect(attachments(page).locator('tbody tr').first()).toContainText('1.0');
+  await expect(documentRows(page).first()).toContainText('Plec de prescripcions tècniques');
 });
 
 test('filters the attachments by type of document, category and subcategory', async ({
@@ -166,13 +245,15 @@ test('filters the attachments by type of document, category and subcategory', as
   } = await openDocumentationTab(page, cleanupRegistry, disposableApplication);
   const filters = page.getByRole('button', { name: /Filtres dels adjunts/ });
   const search = page.getByRole('button', { name: /^\W*Cerca$/ });
-  const rows = attachments(page).locator('tbody tr');
+  const rows = documentRows(page);
   const subcategory = page.locator('#application-attachments-filter-subcategory');
 
+  await expandAttachmentGroups(page);
   await filters.click();
   await expect(subcategory).toHaveAttribute('aria-disabled', 'true');
 
-  // A category also lists the documents of its subcategories.
+  // A category also lists the documents of its subcategories, and those without one, unfolded as
+  // they were before the search.
   await selectOption(page, 'application-attachments-filter-category', categories.technical.name);
   await search.click();
   await expect(rows).toHaveCount(8);
@@ -198,7 +279,7 @@ test('filters the attachments by type of document, category and subcategory', as
   await expect(rows.first()).toContainText("Declaració d'accessibilitat");
 
   await page.getByRole('button', { name: /Neteja/ }).click();
-  await expect(rows).toHaveCount(10);
+  await expect(rows).toHaveCount(12);
   await expect(subcategory).toHaveAttribute('aria-disabled', 'true');
 });
 
@@ -292,12 +373,23 @@ test('adds an attachment classified in an active category', async ({
   });
   await expect(dialog).toHaveCount(0);
   expect(writes).toContainEqual({ method: 'POST', path: '/application/documentation' });
+  // The list is read again, whole, in its grouping order: the first category by name opens it.
+  await expect(attachments(page).locator('tbody tr').first()).toHaveText(
+    `Categoria: ${categories.procurement.name}`,
+  );
+  await expandAttachmentGroups(page);
+  await expect(documentRows(page)).toHaveCount(13);
   await page.getByRole('textbox', { name: "Cerca ràpida d'adjunts" }).fill('pla de proves');
+  await expect(documentRows(page)).toHaveCount(1);
   const added = attachments(page).getByRole('row', { name: /Pla de proves/ });
-  await expect(added).toContainText(categories.technical.name);
   await expect(added).toContainText('Word');
-  await expect(added).toContainText(categories.manuals.name);
   await expect(added).toContainText('Vigent');
+  // It is listed under its category and its subcategory, the only rows the search leaves.
+  await expect(attachments(page).locator('tbody tr')).toHaveText([
+    `Categoria: ${categories.technical.name}`,
+    `Subcategoria: ${categories.manuals.name}`,
+    /Pla de proves/,
+  ]);
 });
 
 test('reflows the new attachment design and preserves keyboard access and focus return', async ({
@@ -425,6 +517,7 @@ test('saves the document, adds versions and opens and downloads their files', as
   );
   const username = await signedInUsername(page);
   const manualId = documentation.documents['Manual API v2'];
+  await expandAttachmentGroups(page);
   const row = attachments(page).getByRole('row', { name: /Manual API v2/ });
   await row.focus();
   await page.keyboard.press('Enter');
@@ -506,6 +599,7 @@ test('saves the document, adds versions and opens and downloads their files', as
   await expect(popup.locator('body')).toContainText('version 3 document contents');
   await popup.close();
   await page.getByRole('button', { name: 'Tornar', exact: true }).click();
+  await expandAttachmentGroups(page);
   await expect(attachments(page).getByRole('row', { name: /Manual revisat/ })).toContainText('3.0');
 });
 
@@ -527,11 +621,12 @@ test('guards unsaved document changes and opens a document directly at mobile wi
   await page.getByRole('button', { name: 'Tornar', exact: true }).click();
   const confirmation = page.getByRole('dialog');
   await expect(confirmation.getByText('Canvis sense desar', { exact: true })).toBeVisible();
-  await confirmation.getByRole('button', { name: 'Continua editant', exact: true }).click();
+  await dialogFooterButton(confirmation, 'Continua editant').click();
   await expect(page.getByLabel('Títol', { exact: true })).toHaveValue('Canvis pendents');
   await page.getByRole('button', { name: 'Tornar', exact: true }).click();
   await page.getByRole('button', { name: 'Descarta els canvis', exact: true }).click();
   await expect(page).toHaveURL(/\/documentation$/);
+  await expandAttachmentGroups(page);
   await expect(attachments(page)).toContainText('Manual API v2');
   await page.goto(detailPath);
   await expect(page.getByLabel('Títol', { exact: true })).toHaveValue('Manual API v2');
@@ -825,6 +920,9 @@ test('matches the new link dialog design across sizes with keyboard access and f
   await expect(dialog.getByRole('button', { name: /Cancel·la/ })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(dialog.getByRole('button', { name: 'Desa', exact: true })).toBeFocused();
+  // The header buttons close the cycle: help, then close.
+  await page.keyboard.press('Tab');
+  await expect(dialog.getByRole('button', { name: 'Obrir ajuda', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(
     dialog.getByRole('button', { name: "Tanca el formulari de l'enllaç" }),
@@ -860,6 +958,7 @@ test('only lets consult and download the documentation of an inactive applicatio
 
   await expect(page.getByRole('button', { name: 'Afegeix un adjunt' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Afegeix un enllaç' })).toHaveCount(0);
+  await expandAttachmentGroups(page);
   await page.getByRole('button', { name: "Accions de l'adjunt «Manual API v2»" }).click();
   await expect(page.locator('.maintenance-row-menu').getByRole('menuitem')).toHaveText([
     'Consulta',

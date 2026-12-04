@@ -17,7 +17,7 @@ Abra **Mantenimientos** → **Sistemas y BD**. Pulse el título de un apartado p
 - El selector de columnas permite elegir las columnas visibles.
 - La cruz de la búsqueda rápida limpia el texto.
 - El menú de tres puntos de una fila permite consultar, editar o dar de baja; la baja pide confirmación.
-- Doble clic o <kbd>Intro</kbd> sobre una fila abre la consulta.
+- Un clic o <kbd>Intro</kbd> sobre una fila abre la consulta.
 - En un registro inactivo, la restauración permite recuperarlo.
 - El botón de ayuda del formulario y <kbd>Ctrl</kbd> + <kbd>K</kbd> abren este tema.
 

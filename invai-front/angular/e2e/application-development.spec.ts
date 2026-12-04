@@ -324,7 +324,7 @@ test.describe('application development', () => {
     ).toBe(0);
     const initialRow = applicationRow(providers, initialName);
     await initialRow.focus();
-    await initialRow.dblclick();
+    await initialRow.click();
     await expect(page.getByRole('heading', { name: 'Editar proveïdor' })).toBeVisible();
     await expect(page.locator('#application-provider-dialog-company-name')).toBeEnabled();
     await page.locator('#application-provider-dialog-company-name').fill('Canvi cancel·lat');

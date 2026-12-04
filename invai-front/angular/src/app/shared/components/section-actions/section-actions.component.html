@@ -41,6 +41,7 @@
   }
 
   <div class="section-actions__buttons">
+    <ng-content select="[before-buttons]"></ng-content>
     @if (!hideCollapseButton()) {
       <!-- pBadge also accepts PrimeNG's pt input, so it would copy the button's aria-expanded. -->
       <span

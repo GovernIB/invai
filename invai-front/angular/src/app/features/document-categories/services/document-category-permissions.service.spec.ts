@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { DocumentCategoryPermissionsService } from './document-category-permissions.service';
 
-const PERMISSIONS_URL = '/invaiback/documentation/role-permission';
+const PERMISSIONS_URL = '/invaiback/api/documentation/role-permission';
 
 const RESPONSE = [
   {

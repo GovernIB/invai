@@ -93,13 +93,13 @@ describe('DocumentSubcategoriesTable', () => {
     expect(openMenu('API')).toEqual(['Consulta']);
   });
 
-  it('emits the selected action and opens a subcategory on double click', () => {
+  it('emits the selected action and opens a subcategory on a single click', () => {
     openMenu('API');
     const table = host.table() as unknown as { rowActions: () => MenuItem[] };
     table.rowActions()[1].command?.({} as never);
     root()
       .querySelector('tbody tr')!
-      .dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(host.actions).toEqual([
       { action: DocumentCategoryTableAction.Restore, params: API },

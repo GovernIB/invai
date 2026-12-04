@@ -6,8 +6,8 @@ import { uniqueToken } from './data';
 import { apiUrl, expectApiJsonResponse } from './http';
 import { registerSoftDeleteCleanup } from './systems';
 
-export const DOCUMENTATION_API = '/invaiback/application/documentation';
-const CATEGORIES_API = '/invaiback/documentation/category';
+export const DOCUMENTATION_API = '/invaiback/api/application/documentation';
+const CATEGORIES_API = '/invaiback/api/documentation/category';
 
 interface Entry {
   id: number;
@@ -118,8 +118,8 @@ export async function seedDocumentation(
   // Only the subcategories carry it, so they never collide within their category.
   const key = token.split('').reverse().join('').toLowerCase();
   const [statuses, mimeTypes] = await Promise.all([
-    getJson<Entry[]>(page, '/invaiback/document-status'),
-    getJson<MimeType[]>(page, '/invaiback/mime-type'),
+    getJson<Entry[]>(page, '/invaiback/api/document-status'),
+    getJson<MimeType[]>(page, '/invaiback/api/mime-type'),
   ]);
   const byCode = (entries: Entry[]) =>
     Object.fromEntries(entries.map(({ code, id }) => [code, id]));
@@ -267,7 +267,7 @@ export function recordDocumentationWrites(page: Page): DocumentationWrite[] {
   page.on('request', (request) => {
     const url = new URL(request.url());
     if (request.method() === 'GET' || !url.pathname.startsWith(DOCUMENTATION_API)) return;
-    const path = url.pathname.replace('/invaiback', '');
+    const path = url.pathname.replace('/invaiback/api', '');
     const json = request.headers()['content-type']?.startsWith('application/json');
     writes.push(
       json

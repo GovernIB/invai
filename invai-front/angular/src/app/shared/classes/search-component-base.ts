@@ -1,9 +1,11 @@
-import { computed, Directive, inject, OnInit, signal } from '@angular/core';
+import { computed, Directive, inject, LOCALE_ID, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { EMPTY_LIST } from '@shared/constants/table.constants';
 import { KeyLabel, PaginatedBodyInfo, PaginatedList } from '@models/table.model';
+import { ActiveFilterField } from '@models/active-filter.model';
+import { ActiveFiltersState } from '@shared/classes/active-filters-state';
 import {
   fnCountSelectedFilters,
   fnGetPaginatedBody,
@@ -20,6 +22,8 @@ export abstract class SearchComponentBase<TItem, TFilters extends object> implem
   protected readonly DEFAULT_TABLE_COLUMNS: KeyLabel[] | null = null;
   protected readonly DEFAULT_HIDDEN_TABLE_COLUMN_KEYS: string[] = [STATUS_COLUMN_KEY];
   protected readonly REQUIRED_TABLE_COLUMN_KEYS: string[] = [];
+  /** The filters shown as chips over the table once applied, in this order; none by default. */
+  protected readonly ACTIVE_FILTER_FIELDS: readonly ActiveFilterField[] = [];
 
   protected readonly fb = inject(FormBuilder);
   protected readonly messageService = inject(MessageService);
@@ -35,6 +39,12 @@ export abstract class SearchComponentBase<TItem, TFilters extends object> implem
   filterExport: TFilters | null = null;
   paginatedBodyInfo: PaginatedBodyInfo | null = null;
   private appliedStatusFilter: unknown;
+  /** The filters of the last search, which the chips show; not the ones still being typed. */
+  private readonly activeFilters = new ActiveFiltersState(
+    () => this.ACTIVE_FILTER_FIELDS,
+    inject(LOCALE_ID),
+  );
+  readonly activeFilterChips = this.activeFilters.chips;
 
   selectableColumns = computed(() =>
     this.ALL_TABLE_COLUMNS.filter(
@@ -77,6 +87,7 @@ export abstract class SearchComponentBase<TItem, TFilters extends object> implem
     this.synchronizeStatusColumnSelection();
     const filters = this.parseFormToFilters();
     this.filterExport = filters;
+    this.activeFilters.apply(filters);
     this.paginatedBodyInfo = fnGetPaginatedBody($event);
     this.selectedFilters.set(fnCountSelectedFilters(this.filtersForm));
     this.isSubmitted.set(true);
@@ -87,6 +98,19 @@ export abstract class SearchComponentBase<TItem, TFilters extends object> implem
     this.filtersForm.reset();
     this.synchronizeStatusColumnSelection(true);
     this.applyFiltersAndSearch();
+  }
+
+  /** Applies the filters of the form; the pages that page the table go back to its first page. */
+  protected onFilterSearch(): void {
+    this.applyFiltersAndSearch();
+  }
+
+  /**
+   * Takes a filter out with its chip: clears its field and searches again, with the rest of the
+   * form as it is.
+   */
+  protected onRemoveFilter(key: string): void {
+    if (this.activeFilters.clear(this.filtersForm, key)) this.onFilterSearch();
   }
 
   protected synchronizeStatusColumnSelection(force = false): void {

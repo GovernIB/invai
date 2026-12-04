@@ -2,6 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page, TestInfo } from '@playwright/test';
 
 import { expect, test } from './support/auth.fixture';
+import { openMaintenancePanel, waitForInitialLoader } from './support/maintenance-resources';
+import { selectRowAction } from './support/ui';
 
 // Automated checks only support the WCAG 2.2 AA target: keyboard, zoom, contrast of states and
 // screen-reader passes stay manual.
@@ -27,6 +29,11 @@ const KNOWN_VIOLATIONS = [
   // The disabled source-code link is a <span> with aria-label, which ARIA prohibits on generic
   // elements (application-development-section.html).
   { rule: 'aria-prohibited-attr', target: '.application-development__external-link' },
+  // The multiple p-autocomplete of the report filters (Unitats administratives, Responsables,
+  // Autoritzats): PrimeNG names the inner input, not the listbox that wraps the chips, and puts that
+  // input inside an element with role="option" (report-filters-form.html).
+  { rule: 'aria-input-field-name', target: '.p-autocomplete-input-multiple' },
+  { rule: 'nested-interactive', target: '.p-autocomplete-input-multiple' },
 ];
 
 const DETAIL_TABS = [
@@ -117,12 +124,30 @@ test('the applications list has no automatically detectable WCAG violations', as
   await expectNoViolations(page, testInfo, 'applications-list');
 });
 
+test('the new application form has no automatically detectable WCAG violations', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  await page.goto('/aplicacions/new');
+  await expectNoViolations(page, testInfo, 'application-create');
+
+  // The field errors only show once the empty form is submitted.
+  await page.getByRole('button', { name: "Afegeix l'aplicació" }).click();
+  await expect(page.locator('#create-application-category-error')).toBeVisible();
+  await expectNoViolations(page, testInfo, 'application-create-errors');
+
+  // Quill only exposes the options of a toolbar picker while it is open.
+  await page.getByRole('button', { name: 'Color del text: #000000' }).click();
+  await expect(page.getByRole('button', { name: '#e60000', exact: true })).toBeVisible();
+  await expectNoViolations(page, testInfo, 'application-create-editor-picker');
+});
+
 test('every application detail tab has no automatically detectable WCAG violations', async ({
   page,
 }, testInfo) => {
   test.setTimeout(180_000);
   await page.goto('/');
-  const response = await page.request.get('/invaiback/application', {
+  const response = await page.request.get('/invaiback/api/application', {
     params: { page: 0, size: 1, statusId: 1 },
   });
   expect(response.ok()).toBeTruthy();
@@ -144,6 +169,99 @@ test('every maintenance tab has no automatically detectable WCAG violations', as
     await expectNoViolations(page, testInfo, `maintenance-${tab}`);
     await expectHoveredPanelHeaderContrast(page, `maintenance-${tab}`);
   }
+});
+
+// Every maintenance shares the CRUD dialog and the unsaved changes warning, and the tab scans above
+// never open them. Each dialog is looked up by its name, so a dialog without one fails here too.
+test('the maintenance CRUD dialogs have no automatically detectable WCAG violations', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  const singular = 'situació de compliment';
+  await page.goto('/manteniments/accessibilitat#compliance-situations');
+  await waitForInitialLoader(page);
+  const panel = await openMaintenancePanel(page, 'Situacions de compliment');
+
+  await panel.getByRole('button', { name: `Afegeix: ${singular}`, exact: true }).click();
+  const create = page.getByRole('dialog', { name: `Afegir ${singular}` });
+  await expect(create).toBeVisible();
+  await expectNoViolations(page, testInfo, 'maintenance-dialog-create');
+  await create.getByRole('button', { name: `Cancel·la els canvis: ${singular}` }).click();
+  await expect(create).toBeHidden();
+
+  const activeRow = panel
+    .locator('tbody tr')
+    .filter({
+      has: page.getByRole('button', { name: 'Obrir les accions del registre', exact: true }),
+    })
+    .first();
+  // The row menu fades out while the dialog opens and is removed once it has: a scan that caught
+  // it half transparent would report its labels as low contrast.
+  const rowMenu = page.locator('.maintenance-row-menu');
+
+  await selectRowAction(page, activeRow, 'Consulta');
+  await expect(rowMenu).toHaveCount(0);
+  const view = page.getByRole('dialog', { name: `Consultar ${singular}` });
+  await expect(view.getByRole('textbox', { name: 'Nom', exact: true })).not.toBeEditable();
+  await expectNoViolations(page, testInfo, 'maintenance-dialog-view');
+  await view.getByRole('button', { name: `Accepta la consulta: ${singular}` }).click();
+  await expect(view).toBeHidden();
+
+  await selectRowAction(page, activeRow, 'Edita');
+  await expect(rowMenu).toHaveCount(0);
+  const edit = page.getByRole('dialog', { name: `Editar ${singular}` });
+  const name = edit.getByRole('textbox', { name: 'Nom', exact: true });
+  await expect(name).toBeEditable();
+  await expectNoViolations(page, testInfo, 'maintenance-dialog-edit');
+
+  // A change followed by a close brings up the warning; discarding it leaves the record untouched.
+  await name.fill(`${await name.inputValue()} e2e`);
+  await edit.getByRole('button', { name: `Tanca el formulari: ${singular}` }).click();
+  const unsaved = page.getByRole('dialog', { name: 'Canvis sense desar' });
+  await expect(unsaved).toBeVisible();
+  await expectNoViolations(page, testInfo, 'maintenance-dialog-unsaved-changes');
+  await unsaved.getByRole('button', { name: 'Descarta els canvis i tanca el formulari' }).click();
+  await expect(edit).toBeHidden();
+});
+
+test('the organizational units have no automatically detectable WCAG violations', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  await page.goto('/manteniments/unitats-organiques');
+  await expectNoViolations(page, testInfo, 'administrative-units-list');
+
+  // Without the state filter the state column and its tags show too.
+  await page.getByRole('button', { name: 'Treu el filtre Estat: Vigent' }).click();
+  await expect(
+    page.locator('app-administrative-units-table').getByRole('columnheader', { name: 'Estat' }),
+  ).toBeVisible();
+  await expectNoViolations(page, testInfo, 'administrative-units-list-every-state');
+
+  // A unit with superior units and the table of its applications.
+  await page.goto('/manteniments/unitats-organiques/A04027006');
+  await expect(page.getByRole('region', { name: 'Aplicacions associades' })).toBeVisible();
+  await expectNoViolations(page, testInfo, 'administrative-unit-detail');
+
+  await page.goto('/manteniments/unitats-organiques/sincronitzacio');
+  await expect(page.getByRole('region', { name: 'Última sincronització' })).toBeVisible();
+  await expectNoViolations(page, testInfo, 'administrative-units-sync');
+});
+
+test('the applications report has no automatically detectable WCAG violations', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  await page.goto('/informes');
+  await expectNoViolations(page, testInfo, 'reports');
+
+  // The filters of the tabs, with a panel open and its catalogs loaded.
+  await page.getByRole('button', { name: /Més filtres$/ }).click();
+  const documentation = page.getByRole('button', { name: /^Documentació/ });
+  await documentation.click();
+  await expect(documentation).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#reports-filter-documentSearch')).toBeVisible();
+  await expectNoViolations(page, testInfo, 'reports-more-filters');
 });
 
 test('the help centre has no automatically detectable WCAG violations', async ({

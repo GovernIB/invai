@@ -55,7 +55,7 @@ describe('ApplicationTechnologiesTable', () => {
     fixture.detectChanges();
   });
 
-  it('opens view with double click and keeps consultation in read-only mode', () => {
+  it('opens view with a single click and keeps consultation in read-only mode', () => {
     const emitted: ActionParams<ApplicationTechnologyOutput>[] = [];
     component.onSelectAction.subscribe((event) => emitted.push(event));
     fixture.componentRef.setInput('isReadOnly', true);
@@ -65,7 +65,7 @@ describe('ApplicationTechnologiesTable', () => {
     const row = fixture.nativeElement.querySelector(
       '.invai-table-consultable-row',
     ) as HTMLTableRowElement;
-    row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    row.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(emitted).toEqual([
       { action: ApplicationTechnologyTableAction.View, params: TECHNOLOGY },

@@ -1,0 +1,1 @@
+var t=i=>"versi\xF3n "+i+"",e=i=>"nivel "+i+"",n=i=>"Unidades dependientes de "+i+"",s=i=>"Abrir las acciones de "+i+"",I="Consultar";export{t as a,e as b,n as c,s as d,I as e};/**i18n:4b716d77d93dcb87661a2e5387c37fdde63163c97979a250c9cd1309daa5e294*/

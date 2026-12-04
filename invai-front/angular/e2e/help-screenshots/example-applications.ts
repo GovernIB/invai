@@ -5,7 +5,7 @@ import { findAvailableApplicationPrefix } from '../support/application-prefix';
 import type { CleanupRegistry } from '../support/cleanup-registry';
 import { apiUrl, expectApiJsonResponse } from '../support/http';
 
-export const APPLICATION_API_PATH = '/invaiback/application';
+export const APPLICATION_API_PATH = '/invaiback/api/application';
 const ACTIVE_STATUS_ID = 1;
 
 interface ApplicationDetail {

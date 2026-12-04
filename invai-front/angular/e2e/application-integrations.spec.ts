@@ -113,7 +113,7 @@ test('lists the backend connections with their role comparison', async ({
     .poll(() => tab.listRequests.at(-1)?.searchParams.getAll('sort'))
     .toEqual(['username,asc']);
 
-  await rows(page).first().dblclick();
+  await rows(page).first().click();
   const dialog = dialogTitled(page, 'Consultar connexió');
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel("Usuari d'integració")).toHaveValue(SOFFID_PERSON.userName);

@@ -11,9 +11,9 @@
   [style]="{ width: width(), maxWidth: 'calc(100vw - 2rem)' }"
   [visible]="visible()"
 >
-  <ng-template #header>
+  <ng-template #header let-titleId="ariaLabelledBy">
     <div class="flex min-w-0 flex-1 items-center justify-between gap-3">
-      <h2 class="m-0 min-w-0 text-base font-semibold">{{ title() }}</h2>
+      <h2 class="m-0 min-w-0 text-base font-semibold" [id]="titleId">{{ title() }}</h2>
       <div class="flex shrink-0 items-center gap-1">
         @if (helpTopic()) {
           <p-button

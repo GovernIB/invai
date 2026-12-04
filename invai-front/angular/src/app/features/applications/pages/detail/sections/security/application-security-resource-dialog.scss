@@ -1,0 +1,10 @@
+// Labels sit on their own line above the control, as in the attachment and email dialogs.
+.application-security-dialog__form {
+  label,
+  .application-security-dialog__label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--p-text-muted-color);
+    font-size: 0.875rem;
+  }
+}

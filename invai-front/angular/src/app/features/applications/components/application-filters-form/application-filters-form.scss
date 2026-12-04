@@ -13,7 +13,8 @@
   align-items: start;
 }
 
-.application-filter-row--state > :last-child {
+// The switch comes before Estat, which closes every filter panel.
+.application-filter-toggle {
   align-self: center;
 }
 
@@ -26,6 +27,12 @@
 @container (min-width: 72rem) {
   .application-filter-row--identity {
     grid-template-columns: minmax(0, 1fr) repeat(4, minmax(0, 2fr)) minmax(0, 3fr);
+  }
+
+  // A list bound to one unit has no unit filter: the other five share its 3fr equally, so the
+  // row still fills the panel.
+  .application-filter-row--without-unit {
+    grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 2.6fr));
   }
 
   .application-filter-row--resources {

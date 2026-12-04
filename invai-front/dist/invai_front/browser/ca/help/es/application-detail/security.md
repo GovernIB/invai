@@ -23,7 +23,7 @@ En la ficha de la aplicación, elija la pestaña **Seguridad** (vea
   **Validar manualmente** para un rol no validado.
 - **Verificar**, en edición, en cada contexto web pendiente de verificar.
 
-En consulta, la ventana **Consulta** de cada registro se abre con doble clic o con <kbd>Intro</kbd>
+En consulta, la ventana **Consulta** de cada registro se abre con un clic o con <kbd>Intro</kbd>
 en la fila.
 
 #### Búsqueda y filtrado

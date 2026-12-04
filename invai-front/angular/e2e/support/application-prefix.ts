@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import type { CleanupRegistry } from './cleanup-registry';
 import { apiUrl, expectApiJsonResponse } from './http';
 
-const APPLICATION_API_PATH = '/invaiback/application';
+const APPLICATION_API_PATH = '/invaiback/api/application';
 const ACTIVE_STATUS_ID = 1;
 const INACTIVE_STATUS_ID = 2;
 const PREFIX_RADIX = 36;
@@ -50,7 +50,7 @@ export async function isApplicationPrefixAvailable(page: Page, prefix: string): 
   return true;
 }
 
-export const SOFFID_ROLES_API = '/invaiback/security-role/soffid-search';
+export const SOFFID_ROLES_API = '/invaiback/api/security-role/soffid-search';
 
 export interface SoffidRoleCandidate {
   roleId: number;

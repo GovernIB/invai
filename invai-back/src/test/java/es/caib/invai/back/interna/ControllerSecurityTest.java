@@ -98,6 +98,10 @@ class ControllerSecurityTest {
         if (area.equals("application.dir3")) {
             return name.equals("startDir3MismatchAudit") ? SUPER : ALL;
         }
+        if (area.equals("admUnit")) {
+            // the list backs the unit picker of the application form; the detail and the synchronization are only for INV_SUPER
+            return name.equals("getAll") ? ALL : SUPER;
+        }
         if (area.startsWith("application.documentation") || area.startsWith("catalog")) {
             return ALL;
         }
@@ -124,6 +128,10 @@ class ControllerSecurityTest {
         }
         if (area.startsWith("application.accessibility")) {
             return ACCESSIBILITY;
+        }
+        if (area.startsWith("report.")) {
+            // every role can open the report; the facade limits what each one filters by, sees and exports to the sections of its tabs
+            return ALL;
         }
         return fail("No roles listed for " + controller.getName() + ": add its area to this test");
     }

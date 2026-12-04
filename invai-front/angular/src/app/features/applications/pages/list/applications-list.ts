@@ -2,6 +2,7 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { isStructuredBadRequest } from '@core/models/api-error.model';
+import { ActiveFiltersComponent } from '@components/active-filters/active-filters.component';
 import { SearchFiltersComponent } from '@components/search-filters/search-filters.component';
 import { SectionActionsComponent } from '@components/section-actions/section-actions.component';
 import { SectionContainerComponent } from '@components/section-container/section-container.component';
@@ -9,9 +10,11 @@ import { AdministrativeUnitSearchState } from '@features/administrative-units/ad
 import { ResponsiblePersonOption } from '@features/maintenances/responsibles/responsibles.model';
 import { toResponsiblePersonOption } from '@features/maintenances/responsibles/responsibles.utils';
 import { ResponsiblePeopleService } from '@features/maintenances/responsibles/services/responsible-people.service';
+import { ActiveFilterField } from '@models/active-filter.model';
 import { SoftDeleteStatus } from '@models/soft-delete-status.model';
 import { ActionParams } from '@models/table.model';
 import { SearchComponentBase } from '@shared/classes/search-component-base';
+import { fnOptionsFilterFormat } from '@shared/utils/active-filters.utils';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { Button } from 'primeng/button';
 import {
@@ -30,7 +33,7 @@ import {
   timer,
 } from 'rxjs';
 
-import { APPLICATIONS_TABLE_COLUMNS } from '../../applications.constants';
+import { APPLICATION_STATUS_OPTIONS, APPLICATIONS_TABLE_COLUMNS } from '../../applications.constants';
 import {
   Application,
   ApplicationFilters,
@@ -41,6 +44,7 @@ import {
 } from '../../applications.model';
 import { ApplicationFiltersForm, ApplicationsTable } from '../../components';
 import { ApplicationTableAction } from '../../components/applications-table/applications-table';
+import { toApplicationPageParams } from '../../forms/application-filters.params';
 import { createApplicationFiltersForm } from '../../forms/application-form.factory';
 import { ApplicationSelectOptions } from '../../services/application-options.service';
 import { ApplicationsService } from '../../services/applications.service';
@@ -96,6 +100,7 @@ const RESPONSIBLE_FILTER_PAGE_SIZE = 20;
   standalone: true,
   selector: 'app-applications-list',
   imports: [
+    ActiveFiltersComponent,
     ApplicationsTable,
     ApplicationFiltersForm,
     SearchFiltersComponent,
@@ -184,6 +189,55 @@ export class ApplicationsList
     signal<ApplicationInfrastructureFilterOptions | null>(null);
   protected readonly responsibleOptions = signal<ResponsiblePersonOption[]>([]);
   protected readonly isResponsibleSearchLoading = signal(false);
+  protected override readonly ACTIVE_FILTER_FIELDS: ActiveFilterField<keyof ApplicationFilters>[] = [
+    { key: 'prefix', label: this.filterLabels.prefix },
+    { key: 'application', label: this.filterLabels.application },
+    {
+      key: 'category',
+      label: this.filterLabels.category,
+      format: fnOptionsFilterFormat(() => this.filterOptions()?.categories),
+    },
+    {
+      key: 'informationSystem',
+      label: this.filterLabels.informationSystem,
+      format: fnOptionsFilterFormat(() => this.filterOptions()?.informationSystems),
+    },
+    {
+      key: 'scope',
+      label: this.filterLabels.scope,
+      format: fnOptionsFilterFormat(() => this.filterOptions()?.scopes),
+    },
+    {
+      key: 'administrativeUnit',
+      label: this.filterLabels.administrativeUnit,
+      format: (code) => {
+        const unit = this.dir3.options().find((option) => option.code === code);
+        return unit ? `${unit.name} (${unit.code})` : String(code);
+      },
+    },
+    { key: 'responsible', label: this.filterLabels.responsible },
+    {
+      key: 'server',
+      label: this.filterLabels.server,
+      format: fnOptionsFilterFormat(() => this.infrastructureFilterOptions()?.servers),
+    },
+    {
+      key: 'database',
+      label: this.filterLabels.database,
+      format: fnOptionsFilterFormat(() => this.infrastructureFilterOptions()?.databases),
+    },
+    {
+      key: 'environment',
+      label: this.filterLabels.environment,
+      format: fnOptionsFilterFormat(() => this.infrastructureFilterOptions()?.environments),
+    },
+    { key: 'incomplete', label: this.filterLabels.incomplete },
+    {
+      key: 'status',
+      label: this.filterLabels.status,
+      format: fnOptionsFilterFormat(() => APPLICATION_STATUS_OPTIONS),
+    },
+  ];
 
   override ngOnInit(): void {
     this.observeSearchRequests();
@@ -304,7 +358,7 @@ export class ApplicationsList
     this.quickSearchChanges.next(value);
   }
 
-  protected onFilterSearch(): void {
+  protected override onFilterSearch(): void {
     this.tableFirst.set(0);
     this.applyFiltersAndSearch();
   }
@@ -446,34 +500,11 @@ export class ApplicationsList
     filters: ApplicationFilters,
     event?: TableLazyLoadEvent,
   ): ApplicationPageParams {
-    const first = event?.first ?? 0;
-    const size = event?.rows ?? DEFAULT_PAGE_SIZE;
-    const sortFields = Array.isArray(event?.sortField)
-      ? event.sortField
-      : event?.sortField
-        ? [event.sortField]
-        : [];
-    const sortDirection = event?.sortOrder === -1 ? 'desc' : event?.sortOrder === 1 ? 'asc' : null;
-    const sort = sortDirection ? sortFields.map((field) => `${field},${sortDirection}`) : undefined;
     const quickSearch = this.quickSearchTerm.trim();
 
     return {
-      page: Math.floor(first / size),
-      incomplete: filters.incomplete ? true : undefined,
-      size,
-      sort: sort?.length === 1 ? sort[0] : sort,
-      prefix: filters.prefix || undefined,
-      applicationName: filters.application || undefined,
-      categoryId: filters.category ?? undefined,
-      systemTypeId: filters.informationSystem ?? undefined,
-      fieldId: filters.scope ?? undefined,
-      admUnitCode: filters.administrativeUnit ?? undefined,
-      statusId: filters.status ?? undefined,
+      ...toApplicationPageParams(filters, event, DEFAULT_PAGE_SIZE),
       quickSearch: quickSearch || undefined,
-      responsibleId: filters.responsible?.id,
-      databaseId: filters.database ?? undefined,
-      serverId: filters.server ?? undefined,
-      environmentId: filters.environment ?? undefined,
     };
   }
 }

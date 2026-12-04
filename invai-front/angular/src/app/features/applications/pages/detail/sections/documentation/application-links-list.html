@@ -55,6 +55,8 @@
     </app-search-filters>
   }
 
+  <app-active-filters [chips]="activeFilterChips()" (remove)="onRemoveFilter($event)" />
+
   <app-application-links-table
     [canManage]="canManage()"
     [columns]="sortedSelectedColumns()"
